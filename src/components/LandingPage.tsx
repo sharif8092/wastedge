@@ -343,7 +343,7 @@ export function LandingPage({
             className="flex items-center gap-2 cursor-pointer select-none active:scale-95 transition-transform duration-200 min-w-0"
             title="Double-click or multiple-click to verify console"
           >
-            <div className="bg-gradient-to-tr from-emerald-600 to-teal-500 p-1.5 sm:p-2 rounded-xl text-white shadow-md shadow-emerald-500/15 flex items-center justify-center shrink-0">
+            <div className="bg-gradient-to-tr from-emerald-600 to-teal-500 p-1.5 sm:p-2 rounded-xl text-gray-900 dark:text-white shadow-md shadow-emerald-500/15 flex items-center justify-center shrink-0">
               <Recycle size={15} className="animate-spin-slow sm:w-[18px] sm:h-[18px]" />
             </div>
             <div className="min-w-0">
@@ -376,7 +376,7 @@ export function LandingPage({
               <span className="text-slate-800">|</span>
               <div className="flex items-center gap-1">
                 <span className="text-slate-500">Locality:</span> 
-                <span className="text-gray-900 dark:text-white font-mono font-bold">Mumbai Metro</span>
+                <span className="text-gray-900 dark:text-gray-900 dark:text-white font-mono font-bold">Mumbai Metro</span>
               </div>
             </div>
 
@@ -392,7 +392,7 @@ export function LandingPage({
                     onNavigate("customer-dashboard");
                   }
                 }}
-                className="px-2.5 sm:px-4 py-1.5 sm:py-2 bg-gradient-to-r from-emerald-600 to-teal-600 hover:brightness-110 active:scale-95 text-white font-black text-[9px] sm:text-[10px] uppercase tracking-wider rounded-xl transition-all duration-200 flex items-center gap-1 sm:gap-1.5 cursor-pointer shadow-lg shadow-emerald-500/10 shrink-0"
+                className="px-2.5 sm:px-4 py-1.5 sm:py-2 bg-gradient-to-r from-emerald-600 to-teal-600 hover:brightness-110 active:scale-95 text-gray-900 dark:text-white font-black text-[9px] sm:text-[10px] uppercase tracking-wider rounded-xl transition-all duration-200 flex items-center gap-1 sm:gap-1.5 cursor-pointer shadow-lg shadow-emerald-500/10 shrink-0"
               >
                 <User size={10} className="text-emerald-100 sm:w-[11px] sm:h-[11px]" />
                 <span>Console</span>
@@ -402,7 +402,7 @@ export function LandingPage({
                 <button
                   type="button"
                   onClick={() => onNavigate("login")}
-                  className="px-2 sm:px-3 py-1.5 sm:py-2 text-[9.5px] sm:text-[11px] text-gray-600 dark:text-slate-350 hover:text-gray-900 dark:hover:text-gray-900 dark:text-white font-extrabold transition-all duration-200 rounded-lg hover:bg-white dark:bg-slate-900/40"
+                  className="px-2 sm:px-3 py-1.5 sm:py-2 text-[9.5px] sm:text-[11px] text-gray-500 dark:text-slate-350 hover:text-gray-900 dark:hover:text-gray-900 dark:text-white font-extrabold transition-all duration-200 rounded-lg hover:bg-gray-50 dark:hover:bg-slate-900/40"
                 >
                   Sign In
                 </button>
@@ -412,7 +412,7 @@ export function LandingPage({
                     onSetInitialRoleOnRegister("customer");
                     onNavigate("register");
                   }}
-                  className="px-2.5 sm:px-4 py-1.5 sm:py-2 bg-gradient-to-r from-emerald-600 to-teal-600 hover:brightness-110 active:scale-95 text-white font-black text-[9.5px] sm:text-[10px] uppercase tracking-wider rounded-xl transition-all duration-200 cursor-pointer shadow-lg shadow-emerald-500/15 border border-emerald-500/20"
+                  className="px-2.5 sm:px-4 py-1.5 sm:py-2 bg-gradient-to-r from-emerald-600 to-teal-600 hover:brightness-110 active:scale-95 text-gray-900 dark:text-white font-black text-[9.5px] sm:text-[10px] uppercase tracking-wider rounded-xl transition-all duration-200 cursor-pointer shadow-lg shadow-emerald-500/15 border border-emerald-500/20"
                 >
                   Sell
                 </button>
@@ -440,9 +440,9 @@ export function LandingPage({
                   handleToggleBasketItem(obj.id);
                   setAppSection("home");
                 }}
-                className="bg-white dark:bg-slate-900 hover:bg-slate-850 cursor-pointer border border-gray-200 dark:border-slate-805/60 px-2.5 py-1 rounded-lg flex items-center gap-2 transition shrink-0 hover:border-slate-700 active:scale-95"
+                className="bg-white dark:bg-slate-900 hover:bg-slate-850 cursor-pointer border border-gray-200 dark:border-slate-805/60 px-2.5 py-1 rounded-lg flex items-center gap-2 transition shrink-0 hover:border-gray-300 dark:hover:border-slate-700 active:scale-95"
               >
-                <span className="font-extrabold text-gray-600 dark:text-slate-350">{obj.popular_label}</span>
+                <span className="font-extrabold text-gray-500 dark:text-slate-350">{obj.popular_label}</span>
                 <span className="font-mono text-emerald-400 font-bold">₹{obj.rate}/{obj.unit}</span>
                 <span className="text-[8px] sm:text-[9px] text-emerald-500 font-bold font-mono px-1 py-0.2 bg-emerald-500/10 rounded">
                   {obj.trend_value}
@@ -483,7 +483,7 @@ export function LandingPage({
           </h1>
 
           {/* Description */}
-          <p className="text-xs sm:text-sm md:text-base text-gray-600 dark:text-slate-350 max-w-2xl mx-auto mt-5 sm:mt-6 leading-relaxed font-sans font-medium px-4 text-center">
+          <p className="text-xs sm:text-sm md:text-base text-gray-500 dark:text-slate-350 max-w-2xl mx-auto mt-5 sm:mt-6 leading-relaxed font-sans font-medium px-4 text-center">
             Zero rigging. Direct-market rates. Book an instant door-to-door dispatch slot. Our certified agents weigh scrap on <strong className="text-emerald-400 font-semibold font-mono">ISO-calibrated digital screens</strong> for immediate digital liquid asset settlement.
           </p>
 
@@ -510,13 +510,13 @@ export function LandingPage({
           <div className="flex flex-wrap justify-center items-center gap-2 sm:gap-3 mt-8 sm:mt-12 text-[10px] uppercase font-extrabold tracking-wider font-mono">
             <a 
               href="#how-it-works" 
-              className="px-3.5 py-2 bg-white dark:bg-slate-900/60 hover:bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-805/80 text-gray-500 dark:text-slate-400 hover:text-emerald-450 transition-all rounded-xl flex items-center gap-1.5 shadow-lg shadow-black/10 active:scale-95 hover:border-slate-700"
+              className="px-3.5 py-2 bg-white dark:bg-slate-900/60 hover:bg-gray-50 dark:hover:bg-slate-900 border border-gray-200 dark:border-slate-805/80 text-gray-500 dark:text-slate-400 hover:text-emerald-450 transition-all rounded-xl flex items-center gap-1.5 shadow-lg shadow-black/10 active:scale-95 hover:border-gray-300 dark:hover:border-slate-700"
             >
               ⚡ How it Works
             </a>
             <a 
               href="#categories" 
-              className="px-3.5 py-2 bg-white dark:bg-slate-900/60 hover:bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-805/80 text-gray-500 dark:text-slate-400 hover:text-emerald-450 transition-all rounded-xl flex items-center gap-1.5 shadow-lg shadow-black/10 active:scale-95 hover:border-slate-700"
+              className="px-3.5 py-2 bg-white dark:bg-slate-900/60 hover:bg-gray-50 dark:hover:bg-slate-900 border border-gray-200 dark:border-slate-805/80 text-gray-500 dark:text-slate-400 hover:text-emerald-450 transition-all rounded-xl flex items-center gap-1.5 shadow-lg shadow-black/10 active:scale-95 hover:border-gray-300 dark:hover:border-slate-700"
             >
               🏷️ Scrap Index
             </a>
@@ -547,25 +547,25 @@ export function LandingPage({
           {/* Micro stats dashboard counter nodes */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4 max-w-3xl mx-auto mt-8 sm:mt-14 w-full px-2">
             
-            <div className="bg-gray-50 dark:bg-slate-950/30 border border-gray-200 dark:border-slate-805 p-4 rounded-2xl text-center backdrop-blur-xs hover:border-emerald-500/20 hover:bg-gray-50 dark:bg-slate-950/50 transition-all duration-300 select-none">
+            <div className="bg-gray-50 dark:bg-slate-950/30 border border-gray-200 dark:border-slate-805 p-4 rounded-2xl text-center backdrop-blur-xs hover:border-emerald-500/20 hover:bg-gray-100 dark:hover:bg-slate-950/50 transition-all duration-300 select-none">
               <span className="text-[8px] md:text-[9px] text-slate-500 uppercase tracking-widest font-mono font-black block">RECYCLED VOLUME</span>
               <span className="text-lg md:text-2xl font-black text-gray-900 dark:text-white font-mono mt-1 block">85,420+ kg</span>
               <span className="text-[9.5px] text-emerald-505 font-bold block mt-1">✦ Live Registry</span>
             </div>
 
-            <div className="bg-gray-50 dark:bg-slate-950/30 border border-gray-200 dark:border-slate-805 p-4 rounded-2xl text-center backdrop-blur-xs hover:border-emerald-500/20 hover:bg-gray-50 dark:bg-slate-950/50 transition-all duration-300 select-none">
+            <div className="bg-gray-50 dark:bg-slate-950/30 border border-gray-200 dark:border-slate-805 p-4 rounded-2xl text-center backdrop-blur-xs hover:border-emerald-500/20 hover:bg-gray-100 dark:hover:bg-slate-950/50 transition-all duration-300 select-none">
               <span className="text-[8px] md:text-[9px] text-slate-500 uppercase tracking-widest font-mono font-black block">SETTLED PAYOUTS</span>
               <span className="text-lg md:text-2xl font-black text-emerald-400 font-mono mt-1 block">₹18.4 Lakhs</span>
               <span className="text-[9.5px] text-gray-500 dark:text-slate-400 font-semibold block mt-1">Direct Settlement</span>
             </div>
 
-            <div className="bg-gray-50 dark:bg-slate-950/30 border border-gray-200 dark:border-slate-805 p-4 rounded-2xl text-center backdrop-blur-xs hover:border-emerald-500/20 hover:bg-gray-50 dark:bg-slate-950/50 transition-all duration-300 select-none">
+            <div className="bg-gray-50 dark:bg-slate-950/30 border border-gray-200 dark:border-slate-805 p-4 rounded-2xl text-center backdrop-blur-xs hover:border-emerald-500/20 hover:bg-gray-100 dark:hover:bg-slate-950/50 transition-all duration-300 select-none">
               <span className="text-[8px] md:text-[9px] text-slate-500 uppercase tracking-widest font-mono font-black block">DISPATCH RESPONSE</span>
               <span className="text-lg md:text-2xl font-black text-gray-900 dark:text-white font-mono mt-1 block">&lt; 2 Hours</span>
               <span className="text-[9.5px] text-emerald-450 font-semibold block mt-1">Immediate Assignment</span>
             </div>
 
-            <div className="bg-gray-50 dark:bg-slate-950/30 border border-gray-200 dark:border-slate-805 p-4 rounded-2xl text-center backdrop-blur-xs hover:border-emerald-500/20 hover:bg-gray-50 dark:bg-slate-950/50 transition-all duration-300 select-none">
+            <div className="bg-gray-50 dark:bg-slate-950/30 border border-gray-200 dark:border-slate-805 p-4 rounded-2xl text-center backdrop-blur-xs hover:border-emerald-500/20 hover:bg-gray-100 dark:hover:bg-slate-950/50 transition-all duration-300 select-none">
               <span className="text-[8px] md:text-[9px] text-slate-500 uppercase tracking-widest font-mono font-black block">CARBON ABSTAINED</span>
               <span className="text-lg md:text-2xl font-black text-teal-400 font-mono mt-1 block">22.4 Tonnes</span>
               <span className="text-[9.5px] text-teal-450 font-semibold block mt-1">Certified Impact</span>
@@ -658,7 +658,7 @@ export function LandingPage({
 
               <div>
                 <span className="text-[9px] uppercase tracking-wider font-black text-slate-500 block mb-1">Pickup Address Coordinates</span>
-                <p className="text-xs text-gray-600 dark:text-slate-350 leading-relaxed font-mono">{bookedReceipt.addressStr}</p>
+                <p className="text-xs text-gray-500 dark:text-slate-350 leading-relaxed font-mono">{bookedReceipt.addressStr}</p>
               </div>
 
               {bookedReceipt.imagesCount > 0 ? (
@@ -782,7 +782,7 @@ export function LandingPage({
                               <button
                                 type="button"
                                 onClick={() => handleUpdateBasketItemWeight(obj.id, basketItem.weight - (obj.unit === "kg" ? 5 : 1))}
-                                className="p-1 text-gray-500 dark:text-slate-400 hover:text-gray-900 dark:hover:text-gray-900 dark:text-white rounded-lg transition active:scale-90 hover:bg-white dark:bg-slate-900"
+                                className="p-1 text-gray-500 dark:text-slate-400 hover:text-gray-900 dark:hover:text-gray-900 dark:text-white rounded-lg transition active:scale-90 hover:bg-gray-50 dark:hover:bg-slate-900"
                               >
                                 <Minus size={11} />
                               </button>
@@ -793,7 +793,7 @@ export function LandingPage({
                               <button
                                 type="button"
                                 onClick={() => handleUpdateBasketItemWeight(obj.id, basketItem.weight + (obj.unit === "kg" ? 5 : 1))}
-                                className="p-1 text-gray-500 dark:text-slate-400 hover:text-gray-900 dark:hover:text-gray-900 dark:text-white rounded-lg transition active:scale-90 hover:bg-white dark:bg-slate-900"
+                                className="p-1 text-gray-500 dark:text-slate-400 hover:text-gray-900 dark:hover:text-gray-900 dark:text-white rounded-lg transition active:scale-90 hover:bg-gray-50 dark:hover:bg-slate-900"
                               >
                                 <Plus size={11} />
                               </button>
@@ -810,7 +810,7 @@ export function LandingPage({
                             <button
                               type="button"
                               onClick={() => handleToggleBasketItem(obj.id)}
-                              className="px-2.5 py-1.5 bg-white dark:bg-slate-955 hover:bg-emerald-600 border border-gray-200 dark:border-slate-800 hover:border-transparent text-emerald-450 hover:text-gray-900 dark:hover:text-white text-[10px] font-black uppercase tracking-wider rounded-xl transition cursor-pointer flex items-center gap-1 active:scale-95"
+                              className="px-2.5 py-1.5 bg-white dark:bg-slate-955 hover:bg-emerald-600 border border-gray-200 dark:border-slate-800 hover:border-transparent text-emerald-450 hover:text-gray-900 dark:hover:text-gray-900 dark:text-white text-[10px] font-black uppercase tracking-wider rounded-xl transition cursor-pointer flex items-center gap-1 active:scale-95"
                             >
                               <Plus size={10} />
                               <span>Add</span>
@@ -1182,7 +1182,7 @@ export function LandingPage({
                           handleToggleBasketItem(obj.id);
                           setAppSection("home");
                         }}
-                        className="py-1.5 px-3 bg-emerald-600/10 hover:bg-emerald-600 text-emerald-400 hover:text-gray-900 dark:hover:text-white rounded-xl text-xs font-black transition cursor-pointer flex items-center gap-1.5"
+                        className="py-1.5 px-3 bg-emerald-600/10 hover:bg-emerald-600 text-emerald-400 hover:text-gray-900 dark:hover:text-gray-900 dark:text-white rounded-xl text-xs font-black transition cursor-pointer flex items-center gap-1.5"
                       >
                         Trade
                         <ArrowRight size={12} />
@@ -1390,7 +1390,7 @@ export function LandingPage({
               <button
                 type="button"
                 onClick={() => { setPostAuthImages([]); handleFinalBookingSubmit(); }}
-                className="py-3.5 bg-gray-50 dark:bg-slate-950 hover:bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 text-gray-500 dark:text-slate-400 hover:text-gray-900 dark:hover:text-gray-900 dark:text-white font-extrabold text-xs uppercase tracking-widest rounded-2xl transition cursor-pointer text-center"
+                className="py-3.5 bg-gray-50 dark:bg-slate-950 hover:bg-gray-50 dark:hover:bg-slate-900 border border-gray-200 dark:border-slate-800 text-gray-500 dark:text-slate-400 hover:text-gray-900 dark:hover:text-gray-900 dark:text-white font-extrabold text-xs uppercase tracking-widest rounded-2xl transition cursor-pointer text-center"
               >
                 Skip Upload & Schedule 
               </button>
