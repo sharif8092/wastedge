@@ -330,7 +330,7 @@ export function LandingPage({
     <div className="bg-white dark:bg-slate-900 text-slate-100 min-h-screen relative overflow-x-hidden font-sans flex flex-col justify-between">
       
       {/* Decorative cosmic neon glow effects inside the dark app canvas */}
-      <div className="absolute top-[-250px] left-[50%] transform -translate-x-[50%] w-[600px] h-[400px] bg-emerald-500/10 blur-[150px] rounded-full pointer-events-none"></div>
+      <div className="absolute top-[-250px] left-[50%] transform -translate-x-[50%] w-[600px] h-[400px] bg-brand-green-100 dark:bg-emerald-500/10 blur-[150px] rounded-full pointer-events-none"></div>
       <div className="absolute bottom-[10%] right-[-100px] w-[350px] h-[350px] bg-emerald-650/5 blur-[120px] rounded-full pointer-events-none"></div>
 
       {/* HEADER BAR */}
@@ -343,18 +343,18 @@ export function LandingPage({
             className="flex items-center gap-2 cursor-pointer select-none active:scale-95 transition-transform duration-200 min-w-0"
             title="Double-click or multiple-click to verify console"
           >
-            <div className="bg-gradient-to-tr from-emerald-600 to-teal-500 p-1.5 sm:p-2 rounded-xl text-gray-900 dark:text-white shadow-md shadow-emerald-500/15 flex items-center justify-center shrink-0">
+            <div className="bg-brand-green-600 dark:bg-gradient-to-tr dark:from-emerald-600 dark:to-teal-500 p-1.5 sm:p-2 rounded-xl text-gray-900 dark:text-white shadow-md shadow-emerald-500/15 flex items-center justify-center shrink-0">
               <Recycle size={15} className="animate-spin-slow sm:w-[18px] sm:h-[18px]" />
             </div>
             <div className="min-w-0">
               <span className="font-extrabold text-gray-900 dark:text-white text-[13px] sm:text-base tracking-tight font-display flex items-center gap-1 sm:gap-2 leading-none">
                 wastEdge 
-                <span className="inline-flex items-center gap-0.5 text-[8px] bg-emerald-500/10 text-emerald-400 font-extrabold px-1.5 py-0.5 rounded-full border border-emerald-500/10 tracking-wider font-mono">
+                <span className="inline-flex items-center gap-0.5 text-[8px] bg-brand-green-100 dark:bg-emerald-500/10 text-brand-green-700 dark:text-emerald-400 font-extrabold px-1.5 py-0.5 rounded-full border border-emerald-500/10 tracking-wider font-mono">
                   <span className="w-1 h-1 rounded-full bg-emerald-400 animate-pulse"></span>
                   Live
                 </span>
               </span>
-              <p className="text-[7.5px] text-slate-500 font-mono tracking-wider sm:tracking-widest uppercase mt-0.5 font-bold truncate">Certified Hub</p>
+              <p className="text-[7.5px] text-gray-500 dark:text-slate-500 font-mono tracking-wider sm:tracking-widest uppercase mt-0.5 font-bold truncate">Certified Hub</p>
             </div>
           </div>
 
@@ -368,14 +368,14 @@ export function LandingPage({
               <div className="flex items-center gap-1.5">
                 <span className="relative flex h-2 w-2">
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-brand-green-600 dark:bg-emerald-500"></span>
                 </span>
-                <span className="text-slate-300 font-bold font-mono">28</span>
+                <span className="text-gray-500 dark:text-slate-300 font-bold font-mono">28</span>
                 <span>Active Collectors</span>
               </div>
-              <span className="text-slate-800">|</span>
+              <span className="text-gray-800 dark:text-slate-800">|</span>
               <div className="flex items-center gap-1">
-                <span className="text-slate-500">Locality:</span> 
+                <span className="text-gray-500 dark:text-slate-500">Locality:</span> 
                 <span className="text-gray-900 dark:text-gray-900 dark:text-white font-mono font-bold">Mumbai Metro</span>
               </div>
             </div>
@@ -392,7 +392,7 @@ export function LandingPage({
                     onNavigate("customer-dashboard");
                   }
                 }}
-                className="px-2.5 sm:px-4 py-1.5 sm:py-2 bg-gradient-to-r from-emerald-600 to-teal-600 hover:brightness-110 active:scale-95 text-gray-900 dark:text-white font-black text-[9px] sm:text-[10px] uppercase tracking-wider rounded-xl transition-all duration-200 flex items-center gap-1 sm:gap-1.5 cursor-pointer shadow-lg shadow-emerald-500/10 shrink-0"
+                className="px-2.5 sm:px-4 py-1.5 sm:py-2 bg-brand-green-600 dark:bg-gradient-to-r dark:from-emerald-600 dark:to-teal-600 hover:brightness-110 active:scale-95 text-gray-900 dark:text-white font-black text-[9px] sm:text-[10px] uppercase tracking-wider rounded-xl transition-all duration-200 flex items-center gap-1 sm:gap-1.5 cursor-pointer shadow-lg shadow-emerald-500/10 shrink-0"
               >
                 <User size={10} className="text-emerald-100 sm:w-[11px] sm:h-[11px]" />
                 <span>Console</span>
@@ -412,7 +412,7 @@ export function LandingPage({
                     onSetInitialRoleOnRegister("customer");
                     onNavigate("register");
                   }}
-                  className="px-2.5 sm:px-4 py-1.5 sm:py-2 bg-gradient-to-r from-emerald-600 to-teal-600 hover:brightness-110 active:scale-95 text-gray-900 dark:text-white font-black text-[9.5px] sm:text-[10px] uppercase tracking-wider rounded-xl transition-all duration-200 cursor-pointer shadow-lg shadow-emerald-500/15 border border-emerald-500/20"
+                  className="px-2.5 sm:px-4 py-1.5 sm:py-2 bg-brand-green-600 dark:bg-gradient-to-r dark:from-emerald-600 dark:to-teal-600 hover:brightness-110 active:scale-95 text-gray-900 dark:text-white font-black text-[9.5px] sm:text-[10px] uppercase tracking-wider rounded-xl transition-all duration-200 cursor-pointer shadow-lg shadow-emerald-500/15 border border-brand-green-200 dark:border-emerald-500/20"
                 >
                   Sell
                 </button>
@@ -424,7 +424,7 @@ export function LandingPage({
 
       <section className="bg-gray-50 dark:bg-slate-950/45 border-b border-gray-200 dark:border-white/5 py-2 overflow-hidden">
         <div className="max-w-7xl mx-auto px-3 sm:px-4 flex items-center gap-2 sm:gap-3">
-          <span className="text-[8px] sm:text-[9.5px] uppercase font-black tracking-widest text-emerald-400 bg-emerald-500/15 py-1 px-2 rounded-lg border border-emerald-500/15 shrink-0 flex items-center gap-1 sm:gap-1.5 shadow-sm">
+          <span className="text-[8px] sm:text-[9.5px] uppercase font-black tracking-widest text-brand-green-700 dark:text-emerald-400 bg-brand-green-100 dark:bg-emerald-500/15 py-1 px-2 rounded-lg border border-brand-green-200 dark:border-emerald-500/15 shrink-0 flex items-center gap-1 sm:gap-1.5 shadow-sm">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0" />
             <TrendingUp size={10} className="hidden sm:inline" />
             <span>Live Price</span>
@@ -443,8 +443,8 @@ export function LandingPage({
                 className="bg-white dark:bg-slate-900 hover:bg-slate-850 cursor-pointer border border-gray-200 dark:border-slate-805/60 px-2.5 py-1 rounded-lg flex items-center gap-2 transition shrink-0 hover:border-gray-300 dark:hover:border-slate-700 active:scale-95"
               >
                 <span className="font-extrabold text-gray-500 dark:text-slate-350">{obj.popular_label}</span>
-                <span className="font-mono text-emerald-400 font-bold">₹{obj.rate}/{obj.unit}</span>
-                <span className="text-[8px] sm:text-[9px] text-emerald-500 font-bold font-mono px-1 py-0.2 bg-emerald-500/10 rounded">
+                <span className="font-mono text-brand-green-700 dark:text-emerald-400 font-bold">₹{obj.rate}/{obj.unit}</span>
+                <span className="text-[8px] sm:text-[9px] text-emerald-500 font-bold font-mono px-1 py-0.2 bg-brand-green-100 dark:bg-emerald-500/10 rounded">
                   {obj.trend_value}
                 </span>
               </div>
@@ -456,19 +456,19 @@ export function LandingPage({
       {/* PREMIUM HIGH-IMPACT HERO SECTION */}
       <section id="hero-section" className="relative px-4 py-16 md:py-24 text-center overflow-hidden flex flex-col items-center border-b border-gray-200 dark:border-white/5 bg-radial-gradient from-slate-900/40 via-transparent to-transparent">
         {/* Abstract background neon concentric mesh overlays */}
-        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[300px] bg-emerald-500/10 blur-[130px] rounded-full pointer-events-none animate-pulse duration-5000"></div>
+        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[300px] bg-brand-green-100 dark:bg-emerald-500/10 blur-[130px] rounded-full pointer-events-none animate-pulse duration-5000"></div>
         <div className="absolute top-1/2 left-1/3 w-[400px] h-[200px] bg-teal-500/5 blur-[100px] rounded-full pointer-events-none"></div>
         
         <div className="max-w-4xl mx-auto relative z-10 flex flex-col items-center w-full">
           {/* Top Pill Tag */}
           <div className="flex justify-center mb-8 animate-fade-in w-full">
-            <div className="inline-flex items-center justify-center text-center gap-2.5 bg-emerald-500/10 border border-emerald-500/20 px-4 py-2 rounded-full text-[10px] md:text-[11px] font-extrabold text-emerald-400 uppercase tracking-[0.15em] font-mono shadow-md backdrop-blur-md mx-auto">
+            <div className="inline-flex items-center justify-center text-center gap-2.5 bg-brand-green-100 dark:bg-emerald-500/10 border border-brand-green-200 dark:border-emerald-500/20 px-4 py-2 rounded-full text-[10px] md:text-[11px] font-extrabold text-brand-green-700 dark:text-emerald-400 uppercase tracking-[0.15em] font-mono shadow-md backdrop-blur-md mx-auto">
               <span className="relative flex h-2 w-2">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-450"></span>
               </span>
               <span className="flex items-center gap-1.5 justify-center">
-                <Sparkles size={11} className="text-emerald-450" />
+                <Sparkles size={11} className="text-brand-green-700 dark:text-emerald-450" />
                 India's ISO-Calibrated Recycle Network
               </span>
             </div>
@@ -477,31 +477,31 @@ export function LandingPage({
           {/* Majestic Hero Display Title */}
           <h1 className="text-3xl sm:text-5xl md:text-6.5xl font-black tracking-tight text-gray-900 dark:text-white leading-[1.1] font-display max-w-3xl mx-auto">
             Turn Household Scrap Into <br className="hidden sm:block" />
-            <span className="bg-gradient-to-r from-emerald-400 via-teal-400 to-emerald-300 bg-clip-text text-transparent font-sans">
+            <span className="bg-gradient-to-r from-brand-green-700 via-brand-green-600 to-brand-green-500 dark:from-emerald-400 dark:via-teal-400 dark:to-emerald-300 bg-clip-text text-transparent font-sans">
               Instant Physical Payouts
             </span>
           </h1>
 
           {/* Description */}
           <p className="text-xs sm:text-sm md:text-base text-gray-500 dark:text-slate-350 max-w-2xl mx-auto mt-5 sm:mt-6 leading-relaxed font-sans font-medium px-4 text-center">
-            Zero rigging. Direct-market rates. Book an instant door-to-door dispatch slot. Our certified agents weigh scrap on <strong className="text-emerald-400 font-semibold font-mono">ISO-calibrated digital screens</strong> for immediate digital liquid asset settlement.
+            Zero rigging. Direct-market rates. Book an instant door-to-door dispatch slot. Our certified agents weigh scrap on <strong className="text-brand-green-700 dark:text-emerald-400 font-semibold font-mono">ISO-calibrated digital screens</strong> for immediate digital liquid asset settlement.
           </p>
 
           {/* PRIMARY MOBILE-FIRST CTA BUTTON WITH DYNAMIC HALO GLOW & TACTILE RESPONSIVE FEEDBACK */}
           <div className="w-full max-w-none sm:max-w-md mt-8 sm:mt-10 px-4 relative group mx-auto flex flex-col items-center justify-center">
             {/* Passive Breathing Ambient Glow (High visual pop on both mobile and desktop without needing hover) */}
-            <div className="absolute inset-x-4 inset-y-0 bg-emerald-500/20 rounded-2xl blur-xl group-hover:bg-emerald-500/30 transition-all duration-300 animate-pulse"></div>
+            <div className="absolute inset-x-4 inset-y-0 bg-brand-green-100 dark:bg-emerald-500/20 rounded-2xl blur-xl group-hover:bg-emerald-500/30 transition-all duration-300 animate-pulse"></div>
             
             <a 
               href="#booking-section" 
-              className="relative flex items-center justify-center gap-3 w-full py-4.5 sm:py-5 px-6 sm:px-8 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs sm:text-[13px] uppercase tracking-wider rounded-2xl shadow-xl shadow-emerald-500/20 hover:shadow-emerald-500/35 hover:-translate-y-0.5 active:translate-y-0.5 active:scale-[0.98] transition-all duration-200 text-center cursor-pointer font-sans select-none min-h-[56px] border border-emerald-400/10"
+              className="relative flex items-center justify-center gap-3 w-full py-4.5 sm:py-5 px-6 sm:px-8 bg-brand-green-600 dark:bg-emerald-500 hover:bg-brand-green-700 dark:hover:bg-emerald-400 text-white dark:text-slate-950 font-black text-xs sm:text-[13px] uppercase tracking-wider rounded-2xl shadow-xl shadow-emerald-500/20 hover:shadow-emerald-500/35 hover:-translate-y-0.5 active:translate-y-0.5 active:scale-[0.98] transition-all duration-200 text-center cursor-pointer font-sans select-none min-h-[56px] border border-emerald-400/10"
             >
-              <Recycle size={15} className="text-slate-950 animate-spin-slow group-hover:rotate-180 transition-transform duration-700 shrink-0" />
+              <Recycle size={15} className="text-white dark:text-slate-950 animate-spin-slow group-hover:rotate-180 transition-transform duration-700 shrink-0" />
               <span className="truncate">Book Doorstep Collection Slot</span>
-              <ArrowRight size={14} className="text-slate-950 group-hover:translate-x-1 transition-transform duration-200 shrink-0" />
+              <ArrowRight size={14} className="text-white dark:text-slate-950 group-hover:translate-x-1 transition-transform duration-200 shrink-0" />
             </a>
             
-            <p className="relative z-10 text-[9.5px] sm:text-[10px] text-slate-500 font-mono mt-3.5 uppercase tracking-wider select-none">
+            <p className="relative z-10 text-[9.5px] sm:text-[10px] text-gray-500 dark:text-slate-500 font-mono mt-3.5 uppercase tracking-wider select-none">
               ✦ Average collection agent arrives in under 2 hours
             </p>
           </div>
@@ -510,19 +510,19 @@ export function LandingPage({
           <div className="flex flex-wrap justify-center items-center gap-2 sm:gap-3 mt-8 sm:mt-12 text-[10px] uppercase font-extrabold tracking-wider font-mono">
             <a 
               href="#how-it-works" 
-              className="px-3.5 py-2 bg-white dark:bg-slate-900/60 hover:bg-gray-50 dark:hover:bg-slate-900 border border-gray-200 dark:border-slate-805/80 text-gray-500 dark:text-slate-400 hover:text-emerald-450 transition-all rounded-xl flex items-center gap-1.5 shadow-lg shadow-black/10 active:scale-95 hover:border-gray-300 dark:hover:border-slate-700"
+              className="px-3.5 py-2 bg-white dark:bg-slate-900/60 hover:bg-gray-50 dark:hover:bg-slate-900 border border-gray-200 dark:border-slate-805/80 text-gray-500 dark:text-slate-400 hover:text-brand-green-700 dark:text-emerald-450 transition-all rounded-xl flex items-center gap-1.5 shadow-lg shadow-black/10 active:scale-95 hover:border-gray-300 dark:hover:border-slate-700"
             >
               ⚡ How it Works
             </a>
             <a 
               href="#categories" 
-              className="px-3.5 py-2 bg-white dark:bg-slate-900/60 hover:bg-gray-50 dark:hover:bg-slate-900 border border-gray-200 dark:border-slate-805/80 text-gray-500 dark:text-slate-400 hover:text-emerald-450 transition-all rounded-xl flex items-center gap-1.5 shadow-lg shadow-black/10 active:scale-95 hover:border-gray-300 dark:hover:border-slate-700"
+              className="px-3.5 py-2 bg-white dark:bg-slate-900/60 hover:bg-gray-50 dark:hover:bg-slate-900 border border-gray-200 dark:border-slate-805/80 text-gray-500 dark:text-slate-400 hover:text-brand-green-700 dark:text-emerald-450 transition-all rounded-xl flex items-center gap-1.5 shadow-lg shadow-black/10 active:scale-95 hover:border-gray-300 dark:hover:border-slate-700"
             >
               🏷️ Scrap Index
             </a>
             <a 
               href="#booking-section" 
-              className="px-3.5 py-2 bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/15 text-emerald-400 hover:text-emerald-300 transition-all rounded-xl flex items-center gap-1.5 shadow-lg shadow-emerald-950/20 active:scale-95"
+              className="px-3.5 py-2 bg-brand-green-100 dark:bg-emerald-500/10 hover:bg-brand-green-100 dark:bg-emerald-500/20 border border-brand-green-200 dark:border-emerald-500/15 text-brand-green-700 dark:text-emerald-400 hover:text-brand-green-800 dark:hover:text-emerald-300 transition-all rounded-xl flex items-center gap-1.5 shadow-lg shadow-emerald-950/20 active:scale-95"
             >
               🔥 Instant Estimate
             </a>
@@ -531,15 +531,15 @@ export function LandingPage({
           {/* Quick core advantages widgets */}
           <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-4 mt-6 sm:mt-8 text-[10px] sm:text-[11px] font-semibold text-gray-500 dark:text-slate-400 font-sans">
             <div className="flex items-center gap-1.5 bg-gray-50 dark:bg-slate-950/40 border border-gray-200 dark:border-slate-805/60 px-3 py-2 rounded-xl backdrop-blur-xs select-none">
-              <ShieldCheck size={13} className="text-emerald-405 shrink-0" />
+              <ShieldCheck size={13} className="text-brand-green-700 dark:text-emerald-405 shrink-0" />
               <span>Certified Calibration</span>
             </div>
             <div className="flex items-center gap-1.5 bg-gray-50 dark:bg-slate-950/40 border border-gray-200 dark:border-slate-805/60 px-3 py-2 rounded-xl backdrop-blur-xs select-none">
-              <Coins size={13} className="text-emerald-405 shrink-0" />
+              <Coins size={13} className="text-brand-green-700 dark:text-emerald-405 shrink-0" />
               <span>UPI & Doorstep Cash</span>
             </div>
             <div className="flex items-center gap-1.5 bg-gray-50 dark:bg-slate-950/40 border border-gray-200 dark:border-slate-805/60 px-3 py-2 rounded-xl backdrop-blur-xs select-none">
-              <Truck size={13} className="text-emerald-450 shrink-0" />
+              <Truck size={13} className="text-brand-green-700 dark:text-emerald-450 shrink-0" />
               <span>Free Doorway Service</span>
             </div>
           </div>
@@ -547,26 +547,26 @@ export function LandingPage({
           {/* Micro stats dashboard counter nodes */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4 max-w-3xl mx-auto mt-8 sm:mt-14 w-full px-2">
             
-            <div className="bg-gray-50 dark:bg-slate-950/30 border border-gray-200 dark:border-slate-805 p-4 rounded-2xl text-center backdrop-blur-xs hover:border-emerald-500/20 hover:bg-gray-100 dark:hover:bg-slate-950/50 transition-all duration-300 select-none">
-              <span className="text-[8px] md:text-[9px] text-slate-500 uppercase tracking-widest font-mono font-black block">RECYCLED VOLUME</span>
+            <div className="bg-gray-50 dark:bg-slate-950/30 border border-gray-200 dark:border-slate-805 p-4 rounded-2xl text-center backdrop-blur-xs hover:border-brand-green-200 dark:border-emerald-500/20 hover:bg-gray-100 dark:hover:bg-slate-950/50 transition-all duration-300 select-none">
+              <span className="text-[8px] md:text-[9px] text-gray-500 dark:text-slate-500 uppercase tracking-widest font-mono font-black block">RECYCLED VOLUME</span>
               <span className="text-lg md:text-2xl font-black text-gray-900 dark:text-white font-mono mt-1 block">85,420+ kg</span>
-              <span className="text-[9.5px] text-emerald-505 font-bold block mt-1">✦ Live Registry</span>
+              <span className="text-[9.5px] text-brand-green-700 dark:text-emerald-505 font-bold block mt-1">✦ Live Registry</span>
             </div>
 
-            <div className="bg-gray-50 dark:bg-slate-950/30 border border-gray-200 dark:border-slate-805 p-4 rounded-2xl text-center backdrop-blur-xs hover:border-emerald-500/20 hover:bg-gray-100 dark:hover:bg-slate-950/50 transition-all duration-300 select-none">
-              <span className="text-[8px] md:text-[9px] text-slate-500 uppercase tracking-widest font-mono font-black block">SETTLED PAYOUTS</span>
-              <span className="text-lg md:text-2xl font-black text-emerald-400 font-mono mt-1 block">₹18.4 Lakhs</span>
+            <div className="bg-gray-50 dark:bg-slate-950/30 border border-gray-200 dark:border-slate-805 p-4 rounded-2xl text-center backdrop-blur-xs hover:border-brand-green-200 dark:border-emerald-500/20 hover:bg-gray-100 dark:hover:bg-slate-950/50 transition-all duration-300 select-none">
+              <span className="text-[8px] md:text-[9px] text-gray-500 dark:text-slate-500 uppercase tracking-widest font-mono font-black block">SETTLED PAYOUTS</span>
+              <span className="text-lg md:text-2xl font-black text-brand-green-700 dark:text-emerald-400 font-mono mt-1 block">₹18.4 Lakhs</span>
               <span className="text-[9.5px] text-gray-500 dark:text-slate-400 font-semibold block mt-1">Direct Settlement</span>
             </div>
 
-            <div className="bg-gray-50 dark:bg-slate-950/30 border border-gray-200 dark:border-slate-805 p-4 rounded-2xl text-center backdrop-blur-xs hover:border-emerald-500/20 hover:bg-gray-100 dark:hover:bg-slate-950/50 transition-all duration-300 select-none">
-              <span className="text-[8px] md:text-[9px] text-slate-500 uppercase tracking-widest font-mono font-black block">DISPATCH RESPONSE</span>
+            <div className="bg-gray-50 dark:bg-slate-950/30 border border-gray-200 dark:border-slate-805 p-4 rounded-2xl text-center backdrop-blur-xs hover:border-brand-green-200 dark:border-emerald-500/20 hover:bg-gray-100 dark:hover:bg-slate-950/50 transition-all duration-300 select-none">
+              <span className="text-[8px] md:text-[9px] text-gray-500 dark:text-slate-500 uppercase tracking-widest font-mono font-black block">DISPATCH RESPONSE</span>
               <span className="text-lg md:text-2xl font-black text-gray-900 dark:text-white font-mono mt-1 block">&lt; 2 Hours</span>
-              <span className="text-[9.5px] text-emerald-450 font-semibold block mt-1">Immediate Assignment</span>
+              <span className="text-[9.5px] text-brand-green-700 dark:text-emerald-450 font-semibold block mt-1">Immediate Assignment</span>
             </div>
 
-            <div className="bg-gray-50 dark:bg-slate-950/30 border border-gray-200 dark:border-slate-805 p-4 rounded-2xl text-center backdrop-blur-xs hover:border-emerald-500/20 hover:bg-gray-100 dark:hover:bg-slate-950/50 transition-all duration-300 select-none">
-              <span className="text-[8px] md:text-[9px] text-slate-500 uppercase tracking-widest font-mono font-black block">CARBON ABSTAINED</span>
+            <div className="bg-gray-50 dark:bg-slate-950/30 border border-gray-200 dark:border-slate-805 p-4 rounded-2xl text-center backdrop-blur-xs hover:border-brand-green-200 dark:border-emerald-500/20 hover:bg-gray-100 dark:hover:bg-slate-950/50 transition-all duration-300 select-none">
+              <span className="text-[8px] md:text-[9px] text-gray-500 dark:text-slate-500 uppercase tracking-widest font-mono font-black block">CARBON ABSTAINED</span>
               <span className="text-lg md:text-2xl font-black text-teal-400 font-mono mt-1 block">22.4 Tonnes</span>
               <span className="text-[9.5px] text-teal-450 font-semibold block mt-1">Certified Impact</span>
             </div>
@@ -582,7 +582,7 @@ export function LandingPage({
             type="button"
             onClick={() => { setAppSection("home"); setBookedReceipt(null); }}
             className={`flex-1 py-3 text-xs font-black uppercase tracking-widest rounded-xl transition cursor-pointer flex items-center justify-center gap-2 ${
-              appSection === "home" ? "bg-emerald-600 text-gray-900 dark:text-white shadow-lg shadow-emerald-500/20" : "text-gray-500 dark:text-slate-400 hover:text-gray-900 dark:hover:text-gray-900 dark:text-white"
+              appSection === "home" ? "bg-brand-green-600 dark:bg-emerald-600 text-gray-900 dark:text-white shadow-lg shadow-emerald-500/20" : "text-gray-500 dark:text-slate-400 hover:text-gray-900 dark:hover:text-gray-900 dark:text-white"
             }`}
           >
             <Recycle size={14} /> Sell scrap now
@@ -592,7 +592,7 @@ export function LandingPage({
             type="button"
             onClick={() => { setAppSection("rates"); setBookedReceipt(null); }}
             className={`flex-1 py-3 text-xs font-black uppercase tracking-widest rounded-xl transition cursor-pointer flex items-center justify-center gap-2 ${
-              appSection === "rates" ? "bg-emerald-600 text-gray-900 dark:text-white shadow-lg shadow-emerald-500/20" : "text-gray-500 dark:text-slate-400 hover:text-gray-900 dark:hover:text-gray-900 dark:text-white"
+              appSection === "rates" ? "bg-brand-green-600 dark:bg-emerald-600 text-gray-900 dark:text-white shadow-lg shadow-emerald-500/20" : "text-gray-500 dark:text-slate-400 hover:text-gray-900 dark:hover:text-gray-900 dark:text-white"
             }`}
           >
             <TrendingUp size={14} /> Live Prices (₹)
@@ -606,13 +606,13 @@ export function LandingPage({
         {/* 1. SECTOR INDEX: COMPLETED BOOKING RECEIPT SHOWCASE */}
         {bookedReceipt && (
           <div className="max-w-lg mx-auto bg-gray-50 dark:bg-slate-950 border border-gray-200 dark:border-slate-800 rounded-[32px] p-6 text-center shadow-2xl relative animate-fade-in border-emerald-500/30 mb-8 overflow-hidden font-sans">
-            <div className="absolute top-0 left-0 right-0 h-1.5 bg-emerald-600"></div>
+            <div className="absolute top-0 left-0 right-0 h-1.5 bg-brand-green-600 dark:bg-emerald-600"></div>
             
-            <div className="w-12 h-12 bg-emerald-600/20 text-emerald-400 border border-emerald-500/30 rounded-full flex items-center justify-center mx-auto mb-4 mt-2">
+            <div className="w-12 h-12 bg-emerald-600/20 text-brand-green-700 dark:text-emerald-400 border border-emerald-500/30 rounded-full flex items-center justify-center mx-auto mb-4 mt-2">
               <CheckCircle size={24} />
             </div>
 
-            <span className="text-[10px] text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full font-bold uppercase tracking-wider font-mono">
+            <span className="text-[10px] text-brand-green-700 dark:text-emerald-400 bg-brand-green-100 dark:bg-emerald-500/10 px-2 py-0.5 rounded-full font-bold uppercase tracking-wider font-mono">
               Recycling Spot Registered
             </span>
 
@@ -629,10 +629,10 @@ export function LandingPage({
 
               {bookedReceipt.isMultiple && bookedReceipt.items && bookedReceipt.items.length > 0 ? (
                 <div className="pb-2 border-b border-dashed border-gray-200 dark:border-slate-800 space-y-1 text-xs">
-                  <span className="text-[9px] uppercase tracking-wider font-extrabold text-slate-500 block mb-1">Basket Contents</span>
+                  <span className="text-[9px] uppercase tracking-wider font-extrabold text-gray-500 dark:text-slate-500 block mb-1">Basket Contents</span>
                   {bookedReceipt.items.map((item: any, idx: number) => (
                     <div key={idx} className="flex justify-between">
-                      <span className="text-slate-300 font-medium truncate max-w-[180px]">{item.name}</span>
+                      <span className="text-gray-500 dark:text-slate-300 font-medium truncate max-w-[180px]">{item.name}</span>
                       <span className="font-mono text-gray-500 dark:text-slate-400">{item.weight}{item.unit} × ₹{item.rate}</span>
                     </div>
                   ))}
@@ -646,28 +646,28 @@ export function LandingPage({
 
               <div className="flex justify-between items-center pb-2 border-b border-dashed border-gray-200 dark:border-slate-800">
                 <span className="text-xs text-gray-500 dark:text-slate-400 font-bold">Quantity Factor</span>
-                <span className="text-xs font-black text-emerald-400 font-mono">
+                <span className="text-xs font-black text-brand-green-700 dark:text-emerald-400 font-mono">
                   {bookedReceipt.isMultiple ? `${bookedReceipt.weight} Units (Total)` : `${bookedReceipt.weight} ${bookedReceipt.unit}`}
                 </span>
               </div>
 
               <div className="flex justify-between items-center pb-3 border-b border-dashed border-gray-200 dark:border-slate-800">
                 <span className="text-xs text-gray-500 dark:text-slate-400 font-bold">Estimated Payout Earnings</span>
-                <span className="text-sm font-black text-emerald-400 font-mono">₹{bookedReceipt.payout.toLocaleString("en-IN")} INR</span>
+                <span className="text-sm font-black text-brand-green-700 dark:text-emerald-400 font-mono">₹{bookedReceipt.payout.toLocaleString("en-IN")} INR</span>
               </div>
 
               <div>
-                <span className="text-[9px] uppercase tracking-wider font-black text-slate-500 block mb-1">Pickup Address Coordinates</span>
+                <span className="text-[9px] uppercase tracking-wider font-black text-gray-500 dark:text-slate-500 block mb-1">Pickup Address Coordinates</span>
                 <p className="text-xs text-gray-500 dark:text-slate-350 leading-relaxed font-mono">{bookedReceipt.addressStr}</p>
               </div>
 
               {bookedReceipt.imagesCount > 0 ? (
                 <div className="pt-2 bg-emerald-500/5 p-2 rounded-xl border border-emerald-500/10 flex items-center gap-2 mt-2">
-                  <Camera size={14} className="text-emerald-400" />
-                  <span className="text-[10px] text-emerald-400 font-bold">Attached {bookedReceipt.imagesCount} verification snapshots successfully!</span>
+                  <Camera size={14} className="text-brand-green-700 dark:text-emerald-400" />
+                  <span className="text-[10px] text-brand-green-700 dark:text-emerald-400 font-bold">Attached {bookedReceipt.imagesCount} verification snapshots successfully!</span>
                 </div>
               ) : (
-                <p className="text-[9.5px] text-slate-500 mt-2 italic">No photos attached. Ready for normal manual screening.</p>
+                <p className="text-[9.5px] text-gray-500 dark:text-slate-500 mt-2 italic">No photos attached. Ready for normal manual screening.</p>
               )}
             </div>
 
@@ -675,7 +675,7 @@ export function LandingPage({
             <div className="mt-6 p-4 rounded-xl border border-gray-200 dark:border-slate-800 bg-white dark:bg-slate-900/50 text-left ">
               <span className="text-[9px] text-gray-500 dark:text-slate-400 uppercase font-black block tracking-widest mb-3">Live Dispatch Sequence</span>
               <div className="grid grid-cols-3 gap-2 text-center text-[9px] font-bold tracking-wider">
-                <div className="p-1 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">✓ Slot booked</div>
+                <div className="p-1 rounded bg-brand-green-100 dark:bg-emerald-500/20 text-brand-green-700 dark:text-emerald-400 border border-emerald-500/30">✓ Slot booked</div>
                 <div className="p-1 rounded bg-slate-850 text-gray-500 dark:text-slate-400 border border-gray-200 dark:border-slate-800">⚡ Dispatch pool</div>
                 <div className="p-1 rounded bg-slate-850 text-gray-500 dark:text-slate-400 border border-gray-200 dark:border-slate-800">⏱ Weight scale</div>
               </div>
@@ -685,13 +685,13 @@ export function LandingPage({
             <div className="mt-8 space-y-3.5">
               <button 
                 onClick={() => onNavigate("customer-dashboard")}
-                className="w-full py-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-2xl font-black text-xs uppercase tracking-wider transition cursor-pointer"
+                className="w-full py-4 bg-brand-green-600 dark:bg-emerald-600 hover:bg-emerald-700 text-white rounded-2xl font-black text-xs uppercase tracking-wider transition cursor-pointer"
               >
                 Go to personal customer dashboard
               </button>
               <button 
                 onClick={() => setBookedReceipt(null)}
-                className="text-xs text-gray-500 dark:text-slate-450 hover:text-emerald-400 transition"
+                className="text-xs text-gray-500 dark:text-slate-450 hover:text-brand-green-700 dark:text-emerald-400 transition"
               >
                 Book another door-to-door request
               </button>
@@ -754,22 +754,22 @@ export function LandingPage({
                         className={`p-3.5 rounded-2xl border text-left flex items-center justify-between transition-all duration-200 group relative ${
                           isSelectedObj 
                             ? "bg-emerald-950/20 border-emerald-500/70 shadow-md shadow-emerald-500/5 text-gray-900 dark:text-white ring-1 ring-emerald-500/10" 
-                            : "bg-white dark:bg-slate-900 hover:bg-slate-850 text-slate-300 border-gray-200 dark:border-slate-800"
+                            : "bg-white dark:bg-slate-900 hover:bg-slate-850 text-gray-500 dark:text-slate-300 border-gray-200 dark:border-slate-800"
                         }`}
                       >
                         <div className="flex items-center gap-2.5 min-w-0 flex-1 pr-2">
                           <div className={`w-8 h-8 rounded-xl flex items-center justify-center text-sm font-black shrink-0 transition-colors ${
-                            isSelectedObj ? "bg-emerald-500/20 text-emerald-400" : "bg-gray-50 dark:bg-slate-950 text-slate-500"
+                            isSelectedObj ? "bg-brand-green-100 dark:bg-emerald-500/20 text-brand-green-700 dark:text-emerald-400" : "bg-gray-50 dark:bg-slate-950 text-gray-500 dark:text-slate-500"
                           }`}>
                             {getCategoryEmoji(obj.category_id)}
                           </div>
                           <div className="min-w-0 flex-1">
                             <span className="text-xs font-black block leading-tight text-gray-900 dark:text-white truncate">{obj.name}</span>
-                            <span className="font-mono text-[10px] text-emerald-400 font-bold block mt-1">
+                            <span className="font-mono text-[10px] text-brand-green-700 dark:text-emerald-400 font-bold block mt-1">
                               ₹{obj.rate}/{obj.unit} 
                               {isSelectedObj && basketItem && (
                                 <span className="text-gray-500 dark:text-slate-450 font-sans font-medium ml-2 text-[9px]">
-                                  Subtotal: <strong className="text-emerald-400 font-mono font-bold">₹{obj.rate * basketItem.weight}</strong>
+                                  Subtotal: <strong className="text-brand-green-700 dark:text-emerald-400 font-mono font-bold">₹{obj.rate * basketItem.weight}</strong>
                                 </span>
                               )}
                             </span>
@@ -788,7 +788,7 @@ export function LandingPage({
                               </button>
                               <div className="flex items-center gap-0.5 px-1 bg-transparent min-w-[42px] justify-center text-[10.5px] font-black text-gray-900 dark:text-white font-mono">
                                 <span>{basketItem.weight}</span>
-                                <span className="text-[8px] text-slate-500 uppercase">{obj.unit}</span>
+                                <span className="text-[8px] text-gray-500 dark:text-slate-500 uppercase">{obj.unit}</span>
                               </div>
                               <button
                                 type="button"
@@ -810,7 +810,7 @@ export function LandingPage({
                             <button
                               type="button"
                               onClick={() => handleToggleBasketItem(obj.id)}
-                              className="px-2.5 py-1.5 bg-white dark:bg-slate-955 hover:bg-emerald-600 border border-gray-200 dark:border-slate-800 hover:border-transparent text-emerald-450 hover:text-gray-900 dark:hover:text-gray-900 dark:text-white text-[10px] font-black uppercase tracking-wider rounded-xl transition cursor-pointer flex items-center gap-1 active:scale-95"
+                              className="px-2.5 py-1.5 bg-white dark:bg-slate-955 hover:bg-brand-green-600 dark:bg-emerald-600 border border-gray-200 dark:border-slate-800 hover:border-transparent text-brand-green-700 dark:text-emerald-450 hover:text-gray-900 dark:hover:text-gray-900 dark:text-white text-[10px] font-black uppercase tracking-wider rounded-xl transition cursor-pointer flex items-center gap-1 active:scale-95"
                             >
                               <Plus size={10} />
                               <span>Add</span>
@@ -827,18 +827,18 @@ export function LandingPage({
               <div className="mt-8 bg-white dark:bg-slate-900/40 border border-gray-200 dark:border-slate-800 p-5 rounded-2xl text-left font-sans animate-fade-in">
                 <div className="flex justify-between items-center mb-4">
                   <div>
-                    <span className="block text-xs font-black text-slate-300 uppercase tracking-widest flex items-center gap-1.5">
+                    <span className="block text-xs font-black text-gray-500 dark:text-slate-300 uppercase tracking-widest flex items-center gap-1.5">
                       🧺 Active Pickup Basket ({basketItems.length})
                     </span>
-                    <p className="text-[10px] text-slate-500 mt-0.5 font-medium">Review and modify weight aggregates below</p>
+                    <p className="text-[10px] text-gray-500 dark:text-slate-500 mt-0.5 font-medium">Review and modify weight aggregates below</p>
                   </div>
-                  <ShoppingBag className="text-emerald-400 w-4 h-4" />
+                  <ShoppingBag className="text-brand-green-700 dark:text-emerald-400 w-4 h-4" />
                 </div>
 
                 {basketItems.length === 0 ? (
                   <div className="py-8 text-center border-2 border-dashed border-gray-200 dark:border-slate-805 rounded-2xl bg-gray-50 dark:bg-slate-950/20">
-                    <p className="text-slate-500 text-xs font-bold font-sans">No items added to pickup yet</p>
-                    <p className="text-slate-600 text-[10px] mt-1 font-sans">Select any material categories under Step 2 above to insert them</p>
+                    <p className="text-gray-500 dark:text-slate-500 text-xs font-bold font-sans">No items added to pickup yet</p>
+                    <p className="text-gray-600 dark:text-slate-600 text-[10px] mt-1 font-sans">Select any material categories under Step 2 above to insert them</p>
                   </div>
                 ) : (
                   <div className="space-y-2.5">
@@ -848,7 +848,7 @@ export function LandingPage({
                       return (
                         <div key={item.id} className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 p-3 bg-gray-50 dark:bg-slate-950 rounded-xl border border-gray-200 dark:border-slate-805">
                           <div className="flex items-center gap-2.5">
-                            <span className="w-6.5 h-6.5 rounded bg-emerald-500/10 flex items-center justify-center text-xs font-bold text-emerald-400">
+                            <span className="w-6.5 h-6.5 rounded bg-brand-green-100 dark:bg-emerald-500/10 flex items-center justify-center text-xs font-bold text-brand-green-700 dark:text-emerald-400">
                               {getCategoryEmoji(obj.category_id)}
                             </span>
                             <div>
@@ -870,7 +870,7 @@ export function LandingPage({
                               </button>
                               <div className="flex items-center gap-0.5 px-1 bg-transparent min-w-[50px] justify-center text-xs font-mono font-bold text-gray-900 dark:text-white">
                                 <span>{item.weight}</span>
-                                <span className="text-[9px] text-slate-500 font-mono uppercase font-black">{obj.unit}</span>
+                                <span className="text-[9px] text-gray-500 dark:text-slate-500 font-mono uppercase font-black">{obj.unit}</span>
                               </div>
                               <button
                                 type="button"
@@ -895,12 +895,12 @@ export function LandingPage({
                     })}
 
                     {/* Elegant inline mobile valuation ticket for multiple select basket to save scrolling down */}
-                    <div className="lg:hidden mt-4 bg-emerald-950/15 border border-emerald-500/15 px-3.5 py-2.5 rounded-xl flex items-center justify-between text-xs transition">
+                    <div className="lg:hidden mt-4 bg-emerald-950/15 border border-brand-green-200 dark:border-emerald-500/15 px-3.5 py-2.5 rounded-xl flex items-center justify-between text-xs transition">
                       <div>
                         <span className="text-[8.5px] text-gray-500 dark:text-slate-400 uppercase font-black block tracking-wider">Basket Valuation Total</span>
                         <span className="text-[10px] text-slate-455 font-bold block mt-0.5">{basketItems.length} categories registered</span>
                       </div>
-                      <span className="font-mono text-emerald-450 font-black text-sm bg-gray-50 dark:bg-slate-950/90 px-3 py-1.5 rounded-lg border border-gray-200 dark:border-slate-805">
+                      <span className="font-mono text-brand-green-700 dark:text-emerald-450 font-black text-sm bg-gray-50 dark:bg-slate-950/90 px-3 py-1.5 rounded-lg border border-gray-200 dark:border-slate-805">
                         ₹{calculatedPayout.toLocaleString("en-IN")}
                       </span>
                     </div>
@@ -923,7 +923,7 @@ export function LandingPage({
                         placeholder="Flat no, Building street, area..."
                         value={bookAddress}
                         onChange={(e) => setBookAddress(e.target.value)}
-                        className="w-full bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-805 rounded-xl px-4.5 py-3 text-xs focus:border-emerald-500 focus:outline-hidden text-slate-100 placeholder:text-slate-500"
+                        className="w-full bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-805 rounded-xl px-4.5 py-3 text-xs focus:border-emerald-500 focus:outline-hidden text-slate-100 placeholder:text-gray-500 dark:text-slate-500"
                       />
                       {formErrors.address && <p className="text-[10px] text-red-400 font-bold mt-1">⚠️ {formErrors.address}</p>}
                     </div>
@@ -936,7 +936,7 @@ export function LandingPage({
                         placeholder="e.g. 400001"
                         value={bookPincode}
                         onChange={(e) => setBookPincode(e.target.value)}
-                        className="w-full bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-805 rounded-xl px-4.5 py-3 text-xs focus:border-emerald-500 focus:outline-hidden text-slate-100 placeholder:text-slate-500 font-mono"
+                        className="w-full bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-805 rounded-xl px-4.5 py-3 text-xs focus:border-emerald-500 focus:outline-hidden text-slate-100 placeholder:text-gray-500 dark:text-slate-500 font-mono"
                       />
                       {formErrors.pincode && <p className="text-[10px] text-red-400 font-bold mt-1">⚠️ {formErrors.pincode}</p>}
                     </div>
@@ -972,7 +972,7 @@ export function LandingPage({
                       value={bookDescription}
                       onChange={(e) => setBookDescription(e.target.value)}
                       placeholder="Explain anything to your collector, e.g. 'Old newspaper stack, dry and packed'..."
-                      className="w-full bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-805 rounded-xl px-4 py-3 text-xs focus:border-emerald-500 text-gray-900 dark:text-white focus:outline-hidden placeholder:text-slate-500"
+                      className="w-full bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-805 rounded-xl px-4 py-3 text-xs focus:border-emerald-500 text-gray-900 dark:text-white focus:outline-hidden placeholder:text-gray-500 dark:text-slate-500"
                     />
                   </div>
                 </div>
@@ -981,12 +981,12 @@ export function LandingPage({
                 <div className="pt-6">
                   <button
                     type="submit"
-                    className="w-full py-4 bg-emerald-600 hover:bg-emerald-555 text-white font-black text-xs uppercase tracking-widest rounded-2xl shadow-xl shadow-emerald-700/10 cursor-pointer transition flex items-center justify-center gap-2 font-display duration-200 active:scale-95"
+                    className="w-full py-4 bg-brand-green-600 dark:bg-emerald-600 hover:bg-brand-green-700 dark:hover:bg-emerald-555 text-white font-black text-xs uppercase tracking-widest rounded-2xl shadow-xl shadow-emerald-700/10 cursor-pointer transition flex items-center justify-center gap-2 font-display duration-200 active:scale-95"
                   >
                     🚀 Schedule Doorside Pickup Slot
                     <ArrowRight size={14} />
                   </button>
-                  <p className="text-center text-[10px] text-slate-500 mt-2.5 font-medium">
+                  <p className="text-center text-[10px] text-gray-500 dark:text-slate-500 mt-2.5 font-medium">
                     No credentials or payment required to use calculator. Accounts verified on next step during instant booking.
                   </p>
                 </div>
@@ -1000,9 +1000,9 @@ export function LandingPage({
               
               {/* Dynamic Earnings Ledger */}
               <div className="bg-gray-50 dark:bg-slate-950 border-2 border-emerald-550/20 rounded-[32px] p-6 text-left relative overflow-hidden shadow-2xl">
-                <div className="absolute top-0 left-0 bg-emerald-500 w-1.5 h-full"></div>
+                <div className="absolute top-0 left-0 bg-brand-green-600 dark:bg-emerald-500 w-1.5 h-full"></div>
                 
-                <span className="text-[9px] bg-emerald-500/15 text-emerald-400 px-2 py-0.5 rounded-full font-black tracking-widest font-mono uppercase inline-block">
+                <span className="text-[9px] bg-brand-green-100 dark:bg-emerald-500/15 text-brand-green-700 dark:text-emerald-400 px-2 py-0.5 rounded-full font-black tracking-widest font-mono uppercase inline-block">
                   Live Exchange rate ledger
                 </span>
                 
@@ -1010,9 +1010,9 @@ export function LandingPage({
                 
                 <div className="space-y-4 mt-6 animate-fade-in">
                   <div className="max-h-52 overflow-y-auto pr-1 space-y-2 no-scrollbar bg-white dark:bg-slate-900/50 p-2.5 rounded-xl border border-gray-200 dark:border-slate-805">
-                    <span className="text-[9px] uppercase tracking-wider font-extrabold text-slate-500 block px-1 py-0.5">Basket Breakdown</span>
+                    <span className="text-[9px] uppercase tracking-wider font-extrabold text-gray-500 dark:text-slate-500 block px-1 py-0.5">Basket Breakdown</span>
                     {basketItems.length === 0 ? (
-                      <p className="text-[11px] text-slate-500 italic px-1 py-4 text-center">Your basket is empty. Tap raw material cards on the left to add items.</p>
+                      <p className="text-[11px] text-gray-500 dark:text-slate-500 italic px-1 py-4 text-center">Your basket is empty. Tap raw material cards on the left to add items.</p>
                     ) : (
                       basketItems.map(item => {
                         const obj = SCRAP_OBJECTS.find(o => o.id === item.id);
@@ -1021,27 +1021,27 @@ export function LandingPage({
                           <div key={item.id} className="p-2 rounded-lg bg-gray-50 dark:bg-slate-950 flex justify-between items-center text-[11px] border border-gray-200 dark:border-slate-800 hover:border-slate-705 transition-all">
                             <div className="truncate max-w-[170px]">
                               <span className="font-bold text-slate-200 block truncate leading-tight">{obj.name}</span>
-                              <span className="text-[9.5px] text-slate-500 font-mono block mt-0.5">{item.weight} {obj.unit} × ₹{obj.rate}/unit</span>
+                              <span className="text-[9.5px] text-gray-500 dark:text-slate-500 font-mono block mt-0.5">{item.weight} {obj.unit} × ₹{obj.rate}/unit</span>
                             </div>
-                            <span className="font-extrabold text-emerald-400 font-mono">₹{(obj.rate * item.weight).toLocaleString("en-IN")}</span>
+                            <span className="font-extrabold text-brand-green-700 dark:text-emerald-400 font-mono">₹{(obj.rate * item.weight).toLocaleString("en-IN")}</span>
                           </div>
                         );
                       })
                     )}
                   </div>
 
-                  <div className="bg-gradient-to-r from-emerald-950/70 to-slate-950 border border-emerald-500/20 p-6 rounded-2xl text-center relative overflow-hidden">
+                  <div className="bg-gradient-to-r from-emerald-950/70 to-slate-950 border border-brand-green-200 dark:border-emerald-500/20 p-6 rounded-2xl text-center relative overflow-hidden">
                     <span className="text-[9px] text-gray-500 dark:text-slate-400 uppercase tracking-widest font-black block">
                       Total estimated cash payout
                     </span>
                     
                     <div className="flex items-baseline justify-center gap-1 font-mono mt-3 text-gray-900 dark:text-white">
-                      <span className="text-base text-emerald-400 font-bold">₹</span>
+                      <span className="text-base text-brand-green-700 dark:text-emerald-400 font-bold">₹</span>
                       <span className="text-3xl md:text-3xl font-black">{calculatedPayout.toLocaleString("en-IN")}</span>
-                      <span className="text-xs text-emerald-450 ml-1.5 font-bold font-sans">INR</span>
+                      <span className="text-xs text-brand-green-700 dark:text-emerald-450 ml-1.5 font-bold font-sans">INR</span>
                     </div>
 
-                    <p className="text-[10px] text-slate-500 mt-2 font-mono">
+                    <p className="text-[10px] text-gray-500 dark:text-slate-500 mt-2 font-mono">
                       Cumulative weight payout settled instantly
                     </p>
                   </div>
@@ -1057,20 +1057,20 @@ export function LandingPage({
 
               {/* Informative Help Box */}
               <div id="how-it-works" className="bg-white dark:bg-slate-955 border border-gray-200 dark:border-slate-800 rounded-3xl p-5 text-left text-xs font-sans scroll-mt-24">
-                <span className="text-[10px] uppercase font-black text-slate-500 tracking-wider flex items-center gap-1.5">
-                  <Info size={11} className="text-emerald-400" /> Doorstep Operation Features
+                <span className="text-[10px] uppercase font-black text-gray-500 dark:text-slate-500 tracking-wider flex items-center gap-1.5">
+                  <Info size={11} className="text-brand-green-700 dark:text-emerald-400" /> Doorstep Operation Features
                 </span>
                 <div className="space-y-3 mt-3">
-                  <div className="flex items-start gap-2 text-slate-300">
-                    <span className="p-1 rounded bg-slate-850 text-emerald-400 shrink-0 font-bold border border-gray-200 dark:border-slate-800 text-[10px]">1</span>
+                  <div className="flex items-start gap-2 text-gray-500 dark:text-slate-300">
+                    <span className="p-1 rounded bg-slate-850 text-brand-green-700 dark:text-emerald-400 shrink-0 font-bold border border-gray-200 dark:border-slate-800 text-[10px]">1</span>
                     <p className="leading-normal">Certified logistics dispatch is organized in less than 2 hours.</p>
                   </div>
-                  <div className="flex items-start gap-2 text-slate-300">
-                    <span className="p-1 rounded bg-slate-850 text-emerald-400 shrink-0 font-bold border border-gray-200 dark:border-slate-800 text-[10px]">2</span>
+                  <div className="flex items-start gap-2 text-gray-500 dark:text-slate-300">
+                    <span className="p-1 rounded bg-slate-850 text-brand-green-700 dark:text-emerald-400 shrink-0 font-bold border border-gray-200 dark:border-slate-800 text-[10px]">2</span>
                     <p className="leading-normal">Payment settled immediately on the spot using direct digital UPI transaction or Cash.</p>
                   </div>
-                  <div className="flex items-start gap-2 text-slate-300">
-                    <span className="p-1 rounded bg-slate-850 text-emerald-400 shrink-0 font-bold border border-gray-200 dark:border-slate-800 text-[10px]">3</span>
+                  <div className="flex items-start gap-2 text-gray-500 dark:text-slate-300">
+                    <span className="p-1 rounded bg-slate-850 text-brand-green-700 dark:text-emerald-400 shrink-0 font-bold border border-gray-200 dark:border-slate-800 text-[10px]">3</span>
                     <p className="leading-normal">Zero Operational visit, scale, or appraisal charges whatsoever.</p>
                   </div>
                 </div>
@@ -1093,13 +1093,13 @@ export function LandingPage({
 
               {/* Filter Search Input */}
               <div className="relative w-full md:w-80">
-                <Search className="absolute left-3.5 top-3 w-4 h-4 text-slate-500" />
+                <Search className="absolute left-3.5 top-3 w-4 h-4 text-gray-500 dark:text-slate-500" />
                 <input 
                   type="text" 
                   placeholder="Search materials (e.g. Copper, Newspaper)..."
                   value={ratesSearchQuery}
                   onChange={(e) => setRatesSearchQuery(e.target.value)}
-                  className="w-full bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 rounded-xl pl-10 pr-4 py-2.5 text-xs text-slate-100 placeholder:text-slate-500 focus:outline-hidden focus:border-emerald-500"
+                  className="w-full bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 rounded-xl pl-10 pr-4 py-2.5 text-xs text-slate-100 placeholder:text-gray-500 dark:text-slate-500 focus:outline-hidden focus:border-emerald-500"
                 />
               </div>
             </div>
@@ -1109,7 +1109,7 @@ export function LandingPage({
               <button 
                 onClick={() => setRatesFilterCat("all")}
                 className={`px-3 py-1.5 rounded-xl text-xs font-black transition cursor-pointer ${
-                  ratesFilterCat === "all" ? "bg-emerald-600 text-gray-900 dark:text-white" : "bg-white dark:bg-slate-900 text-gray-500 dark:text-slate-400 hover:text-gray-700 dark:text-slate-250 border border-gray-200 dark:border-slate-800"
+                  ratesFilterCat === "all" ? "bg-brand-green-600 dark:bg-emerald-600 text-gray-900 dark:text-white" : "bg-white dark:bg-slate-900 text-gray-500 dark:text-slate-400 hover:text-gray-700 dark:text-slate-250 border border-gray-200 dark:border-slate-800"
                 }`}
               >
                 All Raw Materials
@@ -1119,7 +1119,7 @@ export function LandingPage({
                   key={cat.id}
                   onClick={() => setRatesFilterCat(cat.id)}
                   className={`px-3 py-1.5 rounded-xl text-xs font-black transition cursor-pointer flex items-center gap-1 border ${
-                    ratesFilterCat === cat.id ? "bg-emerald-600 text-gray-900 dark:text-white border-transparent" : "bg-white dark:bg-slate-900 text-gray-500 dark:text-slate-400 hover:text-gray-900 dark:hover:text-gray-900 dark:text-white border-gray-200 dark:border-slate-800"
+                    ratesFilterCat === cat.id ? "bg-brand-green-600 dark:bg-emerald-600 text-gray-900 dark:text-white border-transparent" : "bg-white dark:bg-slate-900 text-gray-500 dark:text-slate-400 hover:text-gray-900 dark:hover:text-gray-900 dark:text-white border-gray-200 dark:border-slate-800"
                   }`}
                 >
                   <span>{getCategoryEmoji(cat.id)}</span>
@@ -1136,9 +1136,9 @@ export function LandingPage({
               return matchCat && matchSearch;
             }).length === 0 ? (
               <div className="py-20 text-center">
-                <AlertCircle className="mx-auto w-10 h-10 text-slate-600 mb-2" />
+                <AlertCircle className="mx-auto w-10 h-10 text-gray-600 dark:text-slate-600 mb-2" />
                 <h4 className="font-bold text-gray-500 dark:text-slate-400 text-sm">No items match your query input</h4>
-                <p className="text-xs text-slate-500 mt-1">Refine your terms or choose another sector chips categorization filter.</p>
+                <p className="text-xs text-gray-500 dark:text-slate-500 mt-1">Refine your terms or choose another sector chips categorization filter.</p>
               </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -1148,15 +1148,15 @@ export function LandingPage({
                                       obj.popular_label.toLowerCase().includes(ratesSearchQuery.toLowerCase());
                   return matchCat && matchSearch;
                 }).map(obj => (
-                  <div key={obj.id} className="bg-white dark:bg-slate-900 hover:bg-slate-850 border border-gray-200 dark:border-slate-800 hover:border-emerald-500/20 rounded-2xl p-4.5 flex flex-col justify-between transition-all group duration-200">
+                  <div key={obj.id} className="bg-white dark:bg-slate-900 hover:bg-slate-850 border border-gray-200 dark:border-slate-800 hover:border-brand-green-200 dark:border-emerald-500/20 rounded-2xl p-4.5 flex flex-col justify-between transition-all group duration-200">
                     <div>
                       <div className="flex justify-between items-center mb-1.5">
-                        <span className="text-[8px] font-black tracking-widest text-slate-500 uppercase font-mono">
+                        <span className="text-[8px] font-black tracking-widest text-gray-500 dark:text-slate-500 uppercase font-mono">
                           {SEED_CATEGORIES.find(c => c.id === obj.category_id)?.category_name || "MEMBER"}
                         </span>
                         
                         <span className={`text-[9px] px-1.5 py-0.5 rounded font-black font-mono tracking-wider ${
-                          obj.market_trend === "up" ? "bg-emerald-500/10 text-emerald-400" :
+                          obj.market_trend === "up" ? "bg-brand-green-100 dark:bg-emerald-500/10 text-brand-green-700 dark:text-emerald-400" :
                           obj.market_trend === "down" ? "bg-red-500/10 text-red-400" : "bg-gray-100 dark:bg-slate-800 text-gray-500 dark:text-slate-400"
                         }`}>
                           {obj.market_trend === "up" ? `▲ ${obj.trend_value}` :
@@ -1169,7 +1169,7 @@ export function LandingPage({
 
                     <div className="pt-4 border-t border-gray-200 dark:border-slate-800/85 mt-4 flex justify-between items-center">
                       <div>
-                        <span className="text-[9px] text-slate-500 block uppercase font-mono font-black">Indexed Rate</span>
+                        <span className="text-[9px] text-gray-500 dark:text-slate-500 block uppercase font-mono font-black">Indexed Rate</span>
                         <span className="font-black text-slate-100 text-base font-mono">
                           ₹{obj.rate}<span className="text-[11px] text-gray-500 dark:text-slate-450 font-normal">/{obj.unit}</span>
                         </span>
@@ -1182,7 +1182,7 @@ export function LandingPage({
                           handleToggleBasketItem(obj.id);
                           setAppSection("home");
                         }}
-                        className="py-1.5 px-3 bg-emerald-600/10 hover:bg-emerald-600 text-emerald-400 hover:text-gray-900 dark:hover:text-gray-900 dark:text-white rounded-xl text-xs font-black transition cursor-pointer flex items-center gap-1.5"
+                        className="py-1.5 px-3 bg-emerald-600/10 hover:bg-brand-green-600 dark:bg-emerald-600 text-brand-green-700 dark:text-emerald-400 hover:text-gray-900 dark:hover:text-gray-900 dark:text-white rounded-xl text-xs font-black transition cursor-pointer flex items-center gap-1.5"
                       >
                         Trade
                         <ArrowRight size={12} />
@@ -1210,7 +1210,7 @@ export function LandingPage({
               <X size={16} />
             </button>
 
-            <span className="text-[9px] bg-emerald-500/15 text-emerald-400 px-2 py-0.5 rounded-full font-black tracking-widest font-mono uppercase inline-block">
+            <span className="text-[9px] bg-brand-green-100 dark:bg-emerald-500/15 text-brand-green-700 dark:text-emerald-400 px-2 py-0.5 rounded-full font-black tracking-widest font-mono uppercase inline-block">
               Verify connection
             </span>
 
@@ -1231,7 +1231,7 @@ export function LandingPage({
               <div className="font-sans">
                 <label className="block text-[10px] font-black uppercase text-gray-500 dark:text-slate-450 tracking-wider mb-1.5">Full Name</label>
                 <div className="relative">
-                  <User size={13} className="absolute left-3.5 top-3.5 text-slate-500" />
+                  <User size={13} className="absolute left-3.5 top-3.5 text-gray-500 dark:text-slate-500" />
                   <input 
                     type="text" 
                     placeholder="e.g. Aarav Sharma"
@@ -1245,7 +1245,7 @@ export function LandingPage({
               <div className="font-sans">
                 <label className="block text-[10px] font-black uppercase text-gray-500 dark:text-slate-450 tracking-wider mb-1.5">Active Phone (for collection update calls)</label>
                 <div className="relative">
-                  <Phone size={13} className="absolute left-3.5 top-3.5 text-slate-500" />
+                  <Phone size={13} className="absolute left-3.5 top-3.5 text-gray-500 dark:text-slate-500" />
                   <input 
                     type="text" 
                     maxLength={10}
@@ -1269,7 +1269,7 @@ export function LandingPage({
 
               <button
                 type="submit"
-                className="w-full py-4 bg-emerald-600 hover:bg-emerald-550 text-white rounded-2xl font-black text-xs uppercase tracking-widest cursor-pointer transition flex items-center justify-center gap-2 mt-6"
+                className="w-full py-4 bg-brand-green-600 dark:bg-emerald-600 hover:bg-brand-green-700 dark:hover:bg-emerald-550 text-white rounded-2xl font-black text-xs uppercase tracking-widest cursor-pointer transition flex items-center justify-center gap-2 mt-6"
               >
                 🔐 Register Spot & Proceed to Optional Photos
                 <ArrowRight size={13} />
@@ -1281,7 +1281,7 @@ export function LandingPage({
               <div className="border-t border-gray-200 dark:border-slate-805 mt-6 pt-5 bg-gray-50 dark:bg-slate-950/40 p-3.5 rounded-2xl border border-dashed border-gray-200 dark:border-slate-805">
                 <div className="text-center">
                   <div className="flex justify-between items-center">
-                    <span className="text-[9px] font-black uppercase text-emerald-400 font-mono tracking-widest">
+                    <span className="text-[9px] font-black uppercase text-brand-green-700 dark:text-emerald-400 font-mono tracking-widest">
                       ⚡ Sandbox Quick Overrides
                     </span>
                     <button 
@@ -1299,7 +1299,7 @@ export function LandingPage({
                         setShowAuthOverlay(false);
                         setShowOptionalPhotoStep(true);
                       }}
-                      className="p-2.5 bg-emerald-500/10 hover:bg-emerald-500/15 text-emerald-400 rounded-xl font-black text-center"
+                      className="p-2.5 bg-brand-green-100 dark:bg-emerald-500/10 hover:bg-brand-green-100 dark:bg-emerald-500/15 text-brand-green-700 dark:text-emerald-400 rounded-xl font-black text-center"
                     >
                       Quick Aarav Custom
                     </button>
@@ -1336,7 +1336,7 @@ export function LandingPage({
               <X size={16} />
             </button>
 
-            <span className="text-[9px] bg-emerald-500/15 text-emerald-400 px-2 py-0.5 rounded-full font-black tracking-widest font-mono uppercase inline-block">
+            <span className="text-[9px] bg-brand-green-100 dark:bg-emerald-500/15 text-brand-green-700 dark:text-emerald-400 px-2 py-0.5 rounded-full font-black tracking-widest font-mono uppercase inline-block">
               Highly Recommended Step (Optional)
             </span>
 
@@ -1363,8 +1363,8 @@ export function LandingPage({
                 className="hidden"
               />
               <Camera className="text-gray-500 dark:text-slate-400 w-8 h-8 mb-2" />
-              <span className="text-xs font-black text-slate-300 block">Drag and drop file or browse snaps</span>
-              <span className="text-[10px] text-slate-500 mt-1 max-w-xs block leading-relaxed">
+              <span className="text-xs font-black text-gray-500 dark:text-slate-300 block">Drag and drop file or browse snaps</span>
+              <span className="text-[10px] text-gray-500 dark:text-slate-500 mt-1 max-w-xs block leading-relaxed">
                 Matches sizes for lorry, container or small pickup vans instantly. You can easily skip this.
               </span>
             </div>
@@ -1398,7 +1398,7 @@ export function LandingPage({
               <button
                 type="button"
                 onClick={handleFinalBookingSubmit}
-                className="py-3.5 bg-emerald-600 hover:bg-emerald-550 text-white font-black text-xs uppercase tracking-widest rounded-2xl transition cursor-pointer text-center shadow-lg shadow-emerald-500/10"
+                className="py-3.5 bg-brand-green-600 dark:bg-emerald-600 hover:bg-brand-green-700 dark:hover:bg-emerald-550 text-white font-black text-xs uppercase tracking-widest rounded-2xl transition cursor-pointer text-center shadow-lg shadow-emerald-500/10"
               >
                 {postAuthImages.length > 0 ? `Schedule with ${postAuthImages.length} photo` : "Schedule Directly"}
               </button>
@@ -1417,7 +1417,7 @@ export function LandingPage({
               WasteEdge Global Solution
             </span>
             <span className="block text-[11px] text-gray-500 dark:text-slate-400 font-bold">National Environmental Scrap Exchange Network</span>
-            <p className="text-[11px] text-slate-500 leading-relaxed max-w-sm">
+            <p className="text-[11px] text-gray-500 dark:text-slate-500 leading-relaxed max-w-sm">
               Our standard logistics software optimizes garbage or scrap pickup times, supports standard scales calibration, and ensures certified regional recycling compliance.
             </p>
           </div>
@@ -1432,12 +1432,12 @@ export function LandingPage({
 
           <div className="md:col-span-4 space-y-3">
             <span className="block text-[10px] uppercase font-black tracking-widest text-gray-900 dark:text-white mb-2">Security Compliance Standards</span>
-            <p className="text-[11px] text-slate-500 leading-relaxed">
+            <p className="text-[11px] text-gray-500 dark:text-slate-500 leading-relaxed">
               Every doorside service agent is background verified and carries government-issued weigh-scale calibrations. System operations run with zero environmental spillovers.
             </p>
             <div className="space-y-1 text-[10.5px] text-gray-500 dark:text-slate-400">
-              <span className="block text-emerald-400 font-mono">✦ ISO 9500-D Certified Weighments</span>
-              <span className="block text-emerald-400 font-mono">✦ Green-Trace Recycling Audits</span>
+              <span className="block text-brand-green-700 dark:text-emerald-400 font-mono">✦ ISO 9500-D Certified Weighments</span>
+              <span className="block text-brand-green-700 dark:text-emerald-400 font-mono">✦ Green-Trace Recycling Audits</span>
             </div>
           </div>
 
@@ -1446,7 +1446,7 @@ export function LandingPage({
         <div className="max-w-6xl mx-auto border-t border-slate-900 mt-8 pt-6 flex flex-col sm:flex-row justify-between items-center text-slate-550 text-[10.5px] font-mono">
           <p 
             onClick={handleLogoSecretClick}
-            className="cursor-pointer active:text-emerald-400 select-none hover:text-gray-500 dark:text-slate-400 transition"
+            className="cursor-pointer active:text-brand-green-700 dark:text-emerald-400 select-none hover:text-gray-500 dark:text-slate-400 transition"
             title="Developer Mode Activation Trigger"
           >
             © {new Date().getFullYear()} WasteEdge Global Solution Securely Sandboxed.
