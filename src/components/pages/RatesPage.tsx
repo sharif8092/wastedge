@@ -139,7 +139,7 @@ export function RatesPage() {
               className={`whitespace-nowrap px-6 py-3 rounded-full text-sm font-bold transition-all shadow-sm ${
                 activeCat === "all"
                   ? "bg-brand-green-600 dark:bg-emerald-500 text-gray-950 shadow-[0_0_15px_rgba(16,185,129,0.3)]"
-                  : "bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:bg-white/10 hover:text-gray-900 dark:text-white"
+                  : "bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-white/10 hover:text-gray-900 dark:hover:text-white"
               }`}
             >
               All Rates
@@ -151,7 +151,7 @@ export function RatesPage() {
                 className={`whitespace-nowrap px-6 py-3 rounded-full text-sm font-bold transition-all shadow-sm flex items-center gap-2 ${
                   activeCat === cat.id
                     ? "bg-brand-green-600 dark:bg-emerald-500 text-gray-950 shadow-[0_0_15px_rgba(16,185,129,0.3)]"
-                    : "bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:bg-white/10 hover:text-gray-900 dark:text-white"
+                    : "bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-white/10 hover:text-gray-900 dark:hover:text-white"
                 }`}
               >
                 <span>{cat.emoji}</span> {cat.label}

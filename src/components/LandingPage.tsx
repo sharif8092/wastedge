@@ -402,7 +402,7 @@ export function LandingPage({
                 <button
                   type="button"
                   onClick={() => onNavigate("login")}
-                  className="px-2 sm:px-3 py-1.5 sm:py-2 text-[9.5px] sm:text-[11px] text-gray-500 dark:text-slate-350 hover:text-gray-900 dark:hover:text-gray-900 dark:text-white font-extrabold transition-all duration-200 rounded-lg hover:bg-gray-50 dark:hover:bg-slate-900/40"
+                  className="px-2 sm:px-3 py-1.5 sm:py-2 text-[9.5px] sm:text-[11px] text-gray-500 dark:text-slate-350 hover:text-gray-900 dark:hover:text-white font-extrabold transition-all duration-200 rounded-lg hover:bg-gray-50 dark:hover:bg-slate-900/40"
                 >
                   Sign In
                 </button>
@@ -582,7 +582,7 @@ export function LandingPage({
             type="button"
             onClick={() => { setAppSection("home"); setBookedReceipt(null); }}
             className={`flex-1 py-3 text-xs font-black uppercase tracking-widest rounded-xl transition cursor-pointer flex items-center justify-center gap-2 ${
-              appSection === "home" ? "bg-brand-green-600 dark:bg-emerald-600 text-gray-900 dark:text-white shadow-lg shadow-emerald-500/20" : "text-gray-500 dark:text-slate-400 hover:text-gray-900 dark:hover:text-gray-900 dark:text-white"
+              appSection === "home" ? "bg-brand-green-600 dark:bg-emerald-600 text-gray-900 dark:text-white shadow-lg shadow-emerald-500/20" : "text-gray-500 dark:text-slate-400 hover:text-gray-900 dark:hover:text-white"
             }`}
           >
             <Recycle size={14} /> Sell scrap now
@@ -592,7 +592,7 @@ export function LandingPage({
             type="button"
             onClick={() => { setAppSection("rates"); setBookedReceipt(null); }}
             className={`flex-1 py-3 text-xs font-black uppercase tracking-widest rounded-xl transition cursor-pointer flex items-center justify-center gap-2 ${
-              appSection === "rates" ? "bg-brand-green-600 dark:bg-emerald-600 text-gray-900 dark:text-white shadow-lg shadow-emerald-500/20" : "text-gray-500 dark:text-slate-400 hover:text-gray-900 dark:hover:text-gray-900 dark:text-white"
+              appSection === "rates" ? "bg-brand-green-600 dark:bg-emerald-600 text-gray-900 dark:text-white shadow-lg shadow-emerald-500/20" : "text-gray-500 dark:text-slate-400 hover:text-gray-900 dark:hover:text-white"
             }`}
           >
             <TrendingUp size={14} /> Live Prices (₹)
@@ -782,7 +782,7 @@ export function LandingPage({
                               <button
                                 type="button"
                                 onClick={() => handleUpdateBasketItemWeight(obj.id, basketItem.weight - (obj.unit === "kg" ? 5 : 1))}
-                                className="p-1 text-gray-500 dark:text-slate-400 hover:text-gray-900 dark:hover:text-gray-900 dark:text-white rounded-lg transition active:scale-90 hover:bg-gray-50 dark:hover:bg-slate-900"
+                                className="p-1 text-gray-500 dark:text-slate-400 hover:text-gray-900 dark:hover:text-white rounded-lg transition active:scale-90 hover:bg-gray-50 dark:hover:bg-slate-900"
                               >
                                 <Minus size={11} />
                               </button>
@@ -793,7 +793,7 @@ export function LandingPage({
                               <button
                                 type="button"
                                 onClick={() => handleUpdateBasketItemWeight(obj.id, basketItem.weight + (obj.unit === "kg" ? 5 : 1))}
-                                className="p-1 text-gray-500 dark:text-slate-400 hover:text-gray-900 dark:hover:text-gray-900 dark:text-white rounded-lg transition active:scale-90 hover:bg-gray-50 dark:hover:bg-slate-900"
+                                className="p-1 text-gray-500 dark:text-slate-400 hover:text-gray-900 dark:hover:text-white rounded-lg transition active:scale-90 hover:bg-gray-50 dark:hover:bg-slate-900"
                               >
                                 <Plus size={11} />
                               </button>
@@ -810,7 +810,7 @@ export function LandingPage({
                             <button
                               type="button"
                               onClick={() => handleToggleBasketItem(obj.id)}
-                              className="px-2.5 py-1.5 bg-white dark:bg-slate-955 hover:bg-brand-green-600 dark:bg-emerald-600 border border-gray-200 dark:border-slate-800 hover:border-transparent text-brand-green-700 dark:text-emerald-450 hover:text-gray-900 dark:hover:text-gray-900 dark:text-white text-[10px] font-black uppercase tracking-wider rounded-xl transition cursor-pointer flex items-center gap-1 active:scale-95"
+                              className="px-2.5 py-1.5 bg-white dark:bg-slate-955 hover:bg-brand-green-600 dark:bg-emerald-600 border border-gray-200 dark:border-slate-800 hover:border-transparent text-brand-green-700 dark:text-emerald-450 hover:text-gray-900 dark:hover:text-white text-[10px] font-black uppercase tracking-wider rounded-xl transition cursor-pointer flex items-center gap-1 active:scale-95"
                             >
                               <Plus size={10} />
                               <span>Add</span>
@@ -864,7 +864,7 @@ export function LandingPage({
                               <button
                                 type="button"
                                 onClick={() => handleUpdateBasketItemWeight(item.id, item.weight - (obj.unit === "kg" ? 5 : 1))}
-                                className="p-1.5 text-gray-500 dark:text-slate-450 hover:text-gray-900 dark:hover:text-gray-900 dark:text-white rounded transition active:scale-95"
+                                className="p-1.5 text-gray-500 dark:text-slate-450 hover:text-gray-900 dark:hover:text-white rounded transition active:scale-95"
                               >
                                 <Minus size={11} />
                               </button>
@@ -875,7 +875,7 @@ export function LandingPage({
                               <button
                                 type="button"
                                 onClick={() => handleUpdateBasketItemWeight(item.id, item.weight + (obj.unit === "kg" ? 5 : 1))}
-                                className="p-1.5 text-gray-500 dark:text-slate-450 hover:text-gray-900 dark:hover:text-gray-900 dark:text-white rounded transition active:scale-95"
+                                className="p-1.5 text-gray-500 dark:text-slate-450 hover:text-gray-900 dark:hover:text-white rounded transition active:scale-95"
                               >
                                 <Plus size={11} />
                               </button>
@@ -1119,7 +1119,7 @@ export function LandingPage({
                   key={cat.id}
                   onClick={() => setRatesFilterCat(cat.id)}
                   className={`px-3 py-1.5 rounded-xl text-xs font-black transition cursor-pointer flex items-center gap-1 border ${
-                    ratesFilterCat === cat.id ? "bg-brand-green-600 dark:bg-emerald-600 text-gray-900 dark:text-white border-transparent" : "bg-white dark:bg-slate-900 text-gray-500 dark:text-slate-400 hover:text-gray-900 dark:hover:text-gray-900 dark:text-white border-gray-200 dark:border-slate-800"
+                    ratesFilterCat === cat.id ? "bg-brand-green-600 dark:bg-emerald-600 text-gray-900 dark:text-white border-transparent" : "bg-white dark:bg-slate-900 text-gray-500 dark:text-slate-400 hover:text-gray-900 dark:hover:text-white border-gray-200 dark:border-slate-800"
                   }`}
                 >
                   <span>{getCategoryEmoji(cat.id)}</span>
@@ -1182,7 +1182,7 @@ export function LandingPage({
                           handleToggleBasketItem(obj.id);
                           setAppSection("home");
                         }}
-                        className="py-1.5 px-3 bg-emerald-600/10 hover:bg-brand-green-600 dark:bg-emerald-600 text-brand-green-700 dark:text-emerald-400 hover:text-gray-900 dark:hover:text-gray-900 dark:text-white rounded-xl text-xs font-black transition cursor-pointer flex items-center gap-1.5"
+                        className="py-1.5 px-3 bg-emerald-600/10 hover:bg-brand-green-600 dark:bg-emerald-600 text-brand-green-700 dark:text-emerald-400 hover:text-gray-900 dark:hover:text-white rounded-xl text-xs font-black transition cursor-pointer flex items-center gap-1.5"
                       >
                         Trade
                         <ArrowRight size={12} />
@@ -1205,7 +1205,7 @@ export function LandingPage({
             <button 
               type="button"
               onClick={() => setShowAuthOverlay(false)}
-              className="absolute top-4 right-4 p-2 text-gray-500 dark:text-slate-450 hover:text-gray-900 dark:hover:text-gray-900 dark:text-white hover:bg-gray-100 dark:bg-slate-800 rounded-full transition"
+              className="absolute top-4 right-4 p-2 text-gray-500 dark:text-slate-450 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:bg-slate-800 rounded-full transition"
             >
               <X size={16} />
             </button>
@@ -1331,7 +1331,7 @@ export function LandingPage({
             <button 
               type="button"
               onClick={() => setShowOptionalPhotoStep(false)}
-              className="absolute top-4 right-4 p-2 text-gray-500 dark:text-slate-450 hover:text-gray-900 dark:hover:text-gray-900 dark:text-white rounded-full transition"
+              className="absolute top-4 right-4 p-2 text-gray-500 dark:text-slate-450 hover:text-gray-900 dark:hover:text-white rounded-full transition"
             >
               <X size={16} />
             </button>
@@ -1390,7 +1390,7 @@ export function LandingPage({
               <button
                 type="button"
                 onClick={() => { setPostAuthImages([]); handleFinalBookingSubmit(); }}
-                className="py-3.5 bg-gray-50 dark:bg-slate-950 hover:bg-gray-50 dark:hover:bg-slate-900 border border-gray-200 dark:border-slate-800 text-gray-500 dark:text-slate-400 hover:text-gray-900 dark:hover:text-gray-900 dark:text-white font-extrabold text-xs uppercase tracking-widest rounded-2xl transition cursor-pointer text-center"
+                className="py-3.5 bg-gray-50 dark:bg-slate-950 hover:bg-gray-50 dark:hover:bg-slate-900 border border-gray-200 dark:border-slate-800 text-gray-500 dark:text-slate-400 hover:text-gray-900 dark:hover:text-white font-extrabold text-xs uppercase tracking-widest rounded-2xl transition cursor-pointer text-center"
               >
                 Skip Upload & Schedule 
               </button>
@@ -1424,10 +1424,10 @@ export function LandingPage({
 
           <div className="md:col-span-3 space-y-2">
             <span className="block text-[10px] font-black text-gray-900 dark:text-white uppercase tracking-wider mb-2">Category Portals</span>
-            <button onClick={() => { handleCategorySelection("cat-3"); setAppSection("home"); }} className="block text-gray-500 dark:text-slate-400 hover:text-gray-900 dark:hover:text-gray-900 dark:text-white cursor-pointer hover:underline">⚙️ Copper & Steel Scrap</button>
-            <button onClick={() => { handleCategorySelection("cat-4"); setAppSection("home"); }} className="block text-gray-500 dark:text-slate-400 hover:text-gray-900 dark:hover:text-gray-900 dark:text-white cursor-pointer hover:underline">💻 Redundant Electronics</button>
-            <button onClick={() => { handleCategorySelection("cat-2"); setAppSection("home"); }} className="block text-gray-500 dark:text-slate-400 hover:text-gray-900 dark:hover:text-gray-900 dark:text-white cursor-pointer hover:underline">📰 Recyclable Paper Board</button>
-            <button onClick={() => { handleCategorySelection("cat-1"); setAppSection("home"); }} className="block text-gray-500 dark:text-slate-400 hover:text-gray-900 dark:hover:text-gray-900 dark:text-white cursor-pointer hover:underline">🥤 Transparent Polymers</button>
+            <button onClick={() => { handleCategorySelection("cat-3"); setAppSection("home"); }} className="block text-gray-500 dark:text-slate-400 hover:text-gray-900 dark:hover:text-white cursor-pointer hover:underline">⚙️ Copper & Steel Scrap</button>
+            <button onClick={() => { handleCategorySelection("cat-4"); setAppSection("home"); }} className="block text-gray-500 dark:text-slate-400 hover:text-gray-900 dark:hover:text-white cursor-pointer hover:underline">💻 Redundant Electronics</button>
+            <button onClick={() => { handleCategorySelection("cat-2"); setAppSection("home"); }} className="block text-gray-500 dark:text-slate-400 hover:text-gray-900 dark:hover:text-white cursor-pointer hover:underline">📰 Recyclable Paper Board</button>
+            <button onClick={() => { handleCategorySelection("cat-1"); setAppSection("home"); }} className="block text-gray-500 dark:text-slate-400 hover:text-gray-900 dark:hover:text-white cursor-pointer hover:underline">🥤 Transparent Polymers</button>
           </div>
 
           <div className="md:col-span-4 space-y-3">
