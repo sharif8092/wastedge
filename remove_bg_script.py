@@ -1,8 +1,8 @@
 from rembg import remove
 from PIL import Image
 
-input_path = 'public/logo.png'
-output_path = 'public/logo-nobg.png'
+input_path = 'public/logo-raw.png'
+output_path = 'public/logo-icon.png'
 
 input_image = Image.open(input_path)
 output_image = remove(input_image)

@@ -35,8 +35,8 @@ export function AboutPage() {
       <section className="relative pt-32 pb-24 px-4 text-center overflow-hidden border-b border-gray-200 dark:border-white/5">
         <div className="absolute top-0 right-1/4 w-[30rem] h-[30rem] bg-emerald-600/10 rounded-full -translate-y-1/2 blur-[120px] pointer-events-none mix-blend-screen" />
         <div className="max-w-3xl mx-auto relative animate-fade-in-up z-10">
-          <div className="w-16 h-16 bg-brand-green-500/10 dark:bg-emerald-500/10 border border-brand-green-200 dark:border-emerald-500/20 rounded-2xl flex items-center justify-center mx-auto mb-8 shadow-[0_0_30px_rgba(16,185,129,0.15)]">
-            <img src="/logo.svg" alt="WasteEdge Global Solution Logo" className="w-10 h-10 object-contain drop-shadow-md" />
+          <div className="w-16 h-16 bg-brand-green-100 dark:bg-emerald-500/10 border border-brand-green-200 dark:border-emerald-500/20 rounded-2xl flex items-center justify-center mx-auto mb-8 shadow-sm dark:shadow-[0_0_30px_rgba(16,185,129,0.15)]">
+            <img src="/logo-icon.png" alt="WasteEdge Global Solution Logo" className="w-10 h-10 object-contain drop-shadow-md" />
           </div>
           <h1 className="text-4xl md:text-6xl font-black text-gray-900 dark:text-white font-display tracking-tight leading-tight mb-6">
             About <span className="text-transparent bg-clip-text bg-gradient-to-r from-brand-green-700 to-brand-green-500 dark:from-emerald-400 dark:to-teal-300 drop-shadow-sm">WasteEdge Global Solution</span>
