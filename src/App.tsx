@@ -286,6 +286,20 @@ export default function App() {
   };
 
   // Auth states
+  const [notifications, setNotifications] = useState<Notification[]>([]);
+  const [theme, setTheme] = useState<'light' | 'dark'>('light');
+
+  useEffect(() => {
+    if (theme === 'dark') {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+  }, [theme]);
+
+  const toggleTheme = () => {
+    setTheme(prev => prev === 'light' ? 'dark' : 'light');
+  };
   const [loginEmail, setLoginEmail] = useState("");
   const [loginPassword, setLoginPassword] = useState("");
   const [loginError, setLoginError] = useState("");
@@ -506,7 +520,7 @@ export default function App() {
   // Public pages layout (with Navbar + Footer)
   const PublicLayout = ({ children }: { children: React.ReactNode }) => (
     <>
-      <Navbar activeUser={activeUser} onNavigateDashboard={handleNavigateDashboard} />
+      <Navbar activeUser={activeUser} onLogout={handleLogout} onNavigateDashboard={handleNavigateDashboard} theme={theme} toggleTheme={toggleTheme} />
       {children}
       <Footer />
     </>

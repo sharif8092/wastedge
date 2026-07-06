@@ -1,13 +1,16 @@
 import React, { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Recycle, Menu, X, Phone, TrendingUp } from "lucide-react";
+import { Recycle, Menu, X, Phone, TrendingUp, Sun, Moon } from "lucide-react";
 import { SCRAP_OBJECTS } from "../data";
 interface NavbarProps {
   activeUser: { full_name: string; role: string } | null;
   onNavigateDashboard: () => void;
+  onLogout?: () => void;
+  theme?: 'light' | 'dark';
+  toggleTheme?: () => void;
 }
 
-export function Navbar({ activeUser, onNavigateDashboard }: NavbarProps) {
+export function Navbar({ activeUser, onNavigateDashboard, onLogout, theme, toggleTheme }: NavbarProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const location = useLocation();
@@ -32,7 +35,9 @@ export function Navbar({ activeUser, onNavigateDashboard }: NavbarProps) {
   const isActive = (to: string) =>
     to === "/" ? location.pathname === "/" : location.pathname.startsWith(to);
 
-  const isDarkThemePage = ["/", "/about", "/rates", "/terms"].includes(location.pathname);
+  const isDarkThemePage = location.pathname === "/"
+    ? theme === 'dark'
+    : ["/about", "/rates", "/terms"].includes(location.pathname);
 
   const headerBg = scrolled
     ? isDarkThemePage
@@ -115,6 +120,16 @@ export function Navbar({ activeUser, onNavigateDashboard }: NavbarProps) {
               +91 98103 29454
             </div>
 
+            {toggleTheme && (
+              <button 
+                onClick={toggleTheme}
+                className={`p-2 rounded-xl transition-all cursor-pointer ${isDarkThemePage ? 'bg-white/10 text-emerald-400 hover:bg-white/20' : 'bg-brand-green-50 text-brand-green-700 hover:bg-brand-green-100'}`}
+                aria-label="Toggle theme"
+              >
+                {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
+              </button>
+            )}
+
             {activeUser ? (
               <button
                 onClick={onNavigateDashboard}
@@ -165,6 +180,16 @@ export function Navbar({ activeUser, onNavigateDashboard }: NavbarProps) {
             ))}
             
             <div className={`my-2 h-px ${isDarkThemePage ? 'bg-white/10' : 'bg-gray-100'}`}></div>
+
+            {/* Theme Toggle */}
+            {toggleTheme && (
+              <button 
+                onClick={toggleTheme}
+                className={`w-full flex items-center justify-center gap-2 p-3 rounded-xl transition-all font-bold text-sm mb-2 cursor-pointer ${isDarkThemePage ? 'bg-white/10 text-emerald-400' : 'bg-brand-green-50 text-brand-green-700'}`}
+              >
+                {theme === 'dark' ? <><Sun size={18} /> Light Mode</> : <><Moon size={18} /> Dark Mode</>}
+              </button>
+            )}
             
             {activeUser ? (
               <button
