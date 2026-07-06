@@ -6,11 +6,11 @@ export function TermsPage() {
   const sections = [
     {
       title: "1. Acceptance of Terms",
-      content: `By accessing and using wastEdge's services, you accept and agree to be bound by the terms and provision of this agreement. In addition, when using particular wastEdge services, you shall be subject to any posted guidelines or rules applicable to such services.`
+      content: `By accessing and using WasteEdge Global Solution's services, you accept and agree to be bound by the terms and provision of this agreement. In addition, when using particular wastEdge services, you shall be subject to any posted guidelines or rules applicable to such services.`
     },
     {
       title: "2. Service Description",
-      content: `wastEdge provides an online platform that connects individuals and businesses with verified scrap collectors. Our services include doorstep scrap collection, real-time price quotes, digital weighing, and instant payment settlements via UPI or cash.`
+      content: `WasteEdge Global Solution provides an online platform that connects individuals and businesses with verified scrap collectors. Our services include doorstep scrap collection, real-time price quotes, digital weighing, and instant payment settlements via UPI or cash.`
     },
     {
       title: "3. User Responsibilities",
@@ -22,7 +22,7 @@ export function TermsPage() {
     },
     {
       title: "5. Collector Conduct",
-      content: `All wastEdge collectors are background-verified, trained, and equipped with certified digital weighing equipment. Collectors must maintain professional conduct, provide valid identification upon request, and complete assigned pickups in a timely manner. Any grievances can be reported to our support team.`
+      content: `All WasteEdge Global Solution collectors are background-verified, trained, and equipped with certified digital weighing equipment. Collectors must maintain professional conduct, provide valid identification upon request, and complete assigned pickups in a timely manner. Any grievances can be reported to our support team.`
     },
     {
       title: "6. Cancellation Policy",
@@ -30,11 +30,11 @@ export function TermsPage() {
     },
     {
       title: "7. Environmental Commitment",
-      content: `wastEdge is committed to responsible recycling practices. All collected materials are processed through certified recycling facilities. We comply with all applicable environmental regulations and maintain records of material disposition. Users contribute directly to reducing landfill waste by using our services.`
+      content: `WasteEdge Global Solution is committed to responsible recycling practices. All collected materials are processed through certified recycling facilities. We comply with all applicable environmental regulations and maintain records of material disposition. Users contribute directly to reducing landfill waste by using our services.`
     },
     {
       title: "8. Limitation of Liability",
-      content: `wastEdge shall not be liable for any indirect, incidental, special, or consequential damages resulting from the use of our services. Our maximum liability for any claim arising from these terms shall not exceed the amount paid by the user in the preceding 30 days.`
+      content: `WasteEdge Global Solution shall not be liable for any indirect, incidental, special, or consequential damages resulting from the use of our services. Our maximum liability for any claim arising from these terms shall not exceed the amount paid by the user in the preceding 30 days.`
     },
     {
       title: "9. Privacy Policy",
@@ -42,7 +42,7 @@ export function TermsPage() {
     },
     {
       title: "10. Modifications to Terms",
-      content: `wastEdge reserves the right to modify these terms at any time. Changes will be posted on this page with an updated effective date. Continued use of our services after such changes constitutes acceptance of the new terms.`
+      content: `WasteEdge Global Solution reserves the right to modify these terms at any time. Changes will be posted on this page with an updated effective date. Continued use of our services after such changes constitutes acceptance of the new terms.`
     },
     {
       title: "11. Governing Law",
@@ -67,7 +67,7 @@ export function TermsPage() {
             Last updated: June 2026 · Effective immediately
           </p>
           <p className="text-gray-400 mt-4 max-w-lg mx-auto leading-relaxed">
-            Please read these terms carefully before using wastEdge's services. By using our platform, you agree to be bound by these terms.
+            Please read these terms carefully before using WasteEdge Global Solution's services. By using our platform, you agree to be bound by these terms.
           </p>
         </div>
       </section>

@@ -36,10 +36,10 @@ export function AboutPage() {
         <div className="absolute top-0 right-1/4 w-[30rem] h-[30rem] bg-emerald-600/10 rounded-full -translate-y-1/2 blur-[120px] pointer-events-none mix-blend-screen" />
         <div className="max-w-3xl mx-auto relative animate-fade-in-up z-10">
           <div className="w-16 h-16 bg-emerald-500/10 border border-emerald-500/20 rounded-2xl flex items-center justify-center mx-auto mb-8 shadow-[0_0_30px_rgba(16,185,129,0.15)]">
-            <img src="/logo.svg" alt="wastEdge Logo" className="w-10 h-10 object-contain drop-shadow-md" />
+            <img src="/logo.svg" alt="WasteEdge Global Solution Logo" className="w-10 h-10 object-contain drop-shadow-md" />
           </div>
           <h1 className="text-4xl md:text-6xl font-black text-white font-display tracking-tight leading-tight mb-6">
-            About <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-teal-300 drop-shadow-sm">wastEdge</span>
+            About <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-teal-300 drop-shadow-sm">WasteEdge Global Solution</span>
           </h1>
           <p className="text-gray-400 mt-4 text-lg md:text-xl leading-relaxed font-medium">
             Your trusted partner for hassle-free scrap collection and sustainable recycling solutions.
@@ -73,7 +73,7 @@ export function AboutPage() {
             </h2>
             <div className="mt-8 space-y-6">
               <p className="text-gray-400 leading-relaxed text-lg">
-                wastEdge is a modern platform that connects individuals and businesses with verified scrap collectors. Our mission is to make recycling effortless, highly transparent, and environmentally impactful.
+                WasteEdge Global Solution is a modern platform that connects individuals and businesses with verified scrap collectors. Our mission is to make recycling effortless, highly transparent, and environmentally impactful.
               </p>
               <p className="text-gray-400 leading-relaxed text-lg">
                 Whether it's your old newspapers, obsolete electronics, heavy metals, or plastics — we ensure everything is processed responsibly and kept out of landfills.

@@ -1414,7 +1414,7 @@ export function LandingPage({
           
           <div className="md:col-span-5 space-y-3">
             <span className="text-lg font-black text-white font-display flex items-center gap-1.5">
-              wastEdge<span className="text-emerald-500 font-black text-xl">.</span>
+              WasteEdge Global Solution
             </span>
             <span className="block text-[11px] text-slate-400 font-bold">National Environmental Scrap Exchange Network</span>
             <p className="text-[11px] text-slate-500 leading-relaxed max-w-sm">
@@ -1449,7 +1449,7 @@ export function LandingPage({
             className="cursor-pointer active:text-emerald-400 select-none hover:text-slate-400 transition"
             title="Developer Mode Activation Trigger"
           >
-            © {new Date().getFullYear()} wastEdge Solution India Ltd. Securely Sandboxed.
+            © {new Date().getFullYear()} WasteEdge Global Solution Securely Sandboxed.
           </p>
           <div className="flex gap-4">
             <span>Verified Scales ISO 9001</span>

@@ -218,7 +218,7 @@ export function AdminDashboard({
           </div>
           <div>
             <span className="text-lg font-bold tracking-tight text-slate-800 font-display">
-              wastEdge<span className="text-brand-green-600 underline decoration-brand-sky-500 decoration-3">Solution</span>
+              WasteEdge Global Solution
             </span>
           </div>
         </div>
@@ -296,7 +296,7 @@ export function AdminDashboard({
         {/* TOP METADATA BAR FOR DESKTOP */}
         <div className="hidden md:flex justify-between items-center border-b border-gray-100 pb-6 mb-8 text-left">
           <div>
-            <h1 className="text-2xl font-extrabold text-gray-905 tracking-tight font-display">wastEdge Admin Control Room</h1>
+            <h1 className="text-2xl font-extrabold text-gray-905 tracking-tight font-display">WasteEdge Global Solution Admin Control Room</h1>
             <p className="text-xs text-gray-400 mt-1 font-sans">Dispatch garbage collectors, review vendor records, and audit active recycling.</p>
           </div>
           <div className="text-right">

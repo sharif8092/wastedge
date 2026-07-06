@@ -52,11 +52,11 @@ export function Footer() {
           <div className="flex items-center gap-2.5">
             <img 
               src="/logo-icon.png" 
-              alt="WGS Logo" 
+              alt="WasteEdge Global Solution Logo" 
               className="w-auto h-10 object-contain"
             />
-            <span className="font-extrabold text-white text-lg font-display">
-              WGS<span className="text-brand-green-400">Recycling</span>
+            <span className="font-extrabold text-xl text-white font-display">
+              WasteEdge Global Solution
             </span>
           </div>
           <p className="text-sm text-gray-400 leading-relaxed">
@@ -133,7 +133,7 @@ export function Footer() {
       {/* Bottom bar */}
       <div className="border-t border-gray-800 py-6 px-6">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-3 text-xs text-gray-500">
-          <p>© {currentYear} wastEdge Solution India Pvt. Ltd. All rights reserved.</p>
+          <p>© {currentYear} WasteEdge Global Solution All rights reserved.</p>
           <div className="flex gap-5">
             <Link to="/terms" className="hover:text-brand-green-400 transition-colors">Privacy Policy</Link>
             <Link to="/terms" className="hover:text-brand-green-400 transition-colors">Terms of Service</Link>

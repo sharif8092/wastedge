@@ -282,7 +282,7 @@ export function VendorDashboard({
             <Recycle size={18} className="animate-spin-slow" />
           </div>
           <span className="font-bold text-slate-800 font-display text-sm">
-            wastEdge<span className="text-brand-green-600 underline decoration-brand-sky-500 decoration-2">Solution</span>
+            WasteEdge Global Solution
           </span>
         </div>
         <div className="flex items-center gap-3">
@@ -370,7 +370,7 @@ export function VendorDashboard({
               <Recycle size={20} className="animate-spin-slow" />
             </div>
             <span className="text-lg font-bold tracking-tight text-slate-800 font-display">
-              wastEdge<span className="text-brand-green-600 underline decoration-brand-sky-500 decoration-3">Solution</span>
+              WasteEdge Global Solution
             </span>
           </div>
           <button className="md:hidden text-gray-400 hover:text-gray-600" onClick={() => setMobileMenuOpen(false)}>
