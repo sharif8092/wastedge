@@ -51,22 +51,22 @@ export function TermsPage() {
   ];
 
   return (
-    <div className="bg-white dark:bg-[#050505] min-h-screen font-sans text-gray-900 dark:text-gray-100 selection:bg-brand-green-600 dark:bg-emerald-500/30">
+    <div className="bg-white dark:bg-[#050505] min-h-screen font-sans text-gray-900 dark:text-gray-100 selection:bg-brand-green-500/30 dark:bg-emerald-500/30">
       
       {/* Hero */}
       <section className="relative pt-32 pb-16 px-4 text-center border-b border-gray-200 dark:border-white/5 overflow-hidden">
         <div className="absolute top-0 right-1/4 w-[30rem] h-[30rem] bg-emerald-600/10 rounded-full -translate-y-1/2 blur-[120px] pointer-events-none mix-blend-screen" />
         <div className="max-w-2xl mx-auto relative animate-fade-in-up z-10">
-          <div className="w-16 h-16 bg-brand-green-600 dark:bg-emerald-500/10 border border-brand-green-200 dark:border-emerald-500/20 rounded-2xl flex items-center justify-center mx-auto mb-8 shadow-[0_0_30px_rgba(16,185,129,0.15)]">
+          <div className="w-16 h-16 bg-brand-green-500/10 dark:bg-emerald-500/10 border border-brand-green-200 dark:border-emerald-500/20 rounded-2xl flex items-center justify-center mx-auto mb-8 shadow-[0_0_30px_rgba(16,185,129,0.15)]">
             <FileText size={30} className="text-brand-green-700 dark:text-emerald-400" />
           </div>
           <h1 className="text-4xl md:text-5xl font-black text-gray-900 dark:text-white font-display tracking-tight leading-tight">
             Terms of <span className="text-transparent bg-clip-text bg-gradient-to-r from-brand-green-700 to-brand-green-500 dark:from-emerald-400 dark:to-teal-300 drop-shadow-sm">Service</span>
           </h1>
-          <p className="text-gray-600 dark:text-gray-500 dark:text-gray-400 mt-4 text-sm font-medium tracking-widest uppercase">
+          <p className="text-gray-500 dark:text-gray-400 mt-4 text-sm font-medium tracking-widest uppercase">
             Last updated: June 2026 · Effective immediately
           </p>
-          <p className="text-gray-600 dark:text-gray-500 dark:text-gray-400 mt-4 max-w-lg mx-auto leading-relaxed">
+          <p className="text-gray-500 dark:text-gray-400 mt-4 max-w-lg mx-auto leading-relaxed">
             Please read these terms carefully before using WasteEdge Global Solution's services. By using our platform, you agree to be bound by these terms.
           </p>
         </div>
@@ -101,16 +101,16 @@ export function TermsPage() {
           {sections.map((section, i) => (
             <div key={i} className="border-b border-gray-200 dark:border-white/5 pb-10 last:border-0 last:pb-0">
               <h2 className="text-xl font-bold text-gray-900 dark:text-white font-display mb-4 tracking-tight">{section.title}</h2>
-              <p className="text-gray-600 dark:text-gray-500 dark:text-gray-400 text-[15px] leading-relaxed">{section.content}</p>
+              <p className="text-gray-500 dark:text-gray-400 text-[15px] leading-relaxed">{section.content}</p>
             </div>
           ))}
         </div>
 
         {/* Contact */}
-        <div className="mt-16 bg-gray-50 dark:bg-[#0a0a0a] border border-gray-200 dark:border-white/5 rounded-2xl p-8 relative overflow-hidden group hover:border-brand-green-200 dark:border-emerald-500/20 transition-colors">
-          <div className="absolute right-0 top-0 w-32 h-32 bg-brand-green-600 dark:bg-emerald-500/5 rounded-full blur-3xl group-hover:bg-brand-green-600 dark:bg-emerald-500/10 transition-colors pointer-events-none" />
+        <div className="mt-16 bg-gray-50 dark:bg-[#0a0a0a] border border-gray-200 dark:border-white/5 rounded-2xl p-8 relative overflow-hidden group hover:border-brand-green-300 dark:hover:border-emerald-500/20 transition-colors">
+          <div className="absolute right-0 top-0 w-32 h-32 bg-brand-green-500/5 dark:bg-emerald-500/5 rounded-full blur-3xl group-hover:bg-brand-green-500/10 dark:bg-emerald-500/10 transition-colors pointer-events-none" />
           <h3 className="font-black text-gray-900 dark:text-white text-xl font-display mb-3 relative z-10">Have questions about our terms?</h3>
-          <p className="text-gray-600 dark:text-gray-500 dark:text-gray-400 text-sm mb-6 relative z-10">Our legal and support team is here to help you understand your rights and our obligations.</p>
+          <p className="text-gray-500 dark:text-gray-400 text-sm mb-6 relative z-10">Our legal and support team is here to help you understand your rights and our obligations.</p>
           
           <div className="flex flex-col sm:flex-row gap-4 relative z-10">
             <a href="mailto:legal@wastedge.in" className="flex items-center justify-center gap-2 px-6 py-3 bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 text-gray-900 dark:text-white rounded-xl text-sm font-bold hover:bg-gray-50 dark:bg-white/10 transition-colors">
