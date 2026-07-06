@@ -51,22 +51,22 @@ export function TermsPage() {
   ];
 
   return (
-    <div className="bg-[#050505] min-h-screen font-sans text-gray-100 selection:bg-emerald-500/30">
+    <div className="bg-white dark:bg-[#050505] min-h-screen font-sans text-gray-900 dark:text-gray-100 selection:bg-brand-green-600 dark:bg-emerald-500/30">
       
       {/* Hero */}
-      <section className="relative pt-32 pb-16 px-4 text-center border-b border-white/5 overflow-hidden">
+      <section className="relative pt-32 pb-16 px-4 text-center border-b border-gray-200 dark:border-white/5 overflow-hidden">
         <div className="absolute top-0 right-1/4 w-[30rem] h-[30rem] bg-emerald-600/10 rounded-full -translate-y-1/2 blur-[120px] pointer-events-none mix-blend-screen" />
         <div className="max-w-2xl mx-auto relative animate-fade-in-up z-10">
-          <div className="w-16 h-16 bg-emerald-500/10 border border-emerald-500/20 rounded-2xl flex items-center justify-center mx-auto mb-8 shadow-[0_0_30px_rgba(16,185,129,0.15)]">
-            <FileText size={30} className="text-emerald-400" />
+          <div className="w-16 h-16 bg-brand-green-600 dark:bg-emerald-500/10 border border-brand-green-200 dark:border-emerald-500/20 rounded-2xl flex items-center justify-center mx-auto mb-8 shadow-[0_0_30px_rgba(16,185,129,0.15)]">
+            <FileText size={30} className="text-brand-green-700 dark:text-emerald-400" />
           </div>
-          <h1 className="text-4xl md:text-5xl font-black text-white font-display tracking-tight leading-tight">
-            Terms of <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-teal-300 drop-shadow-sm">Service</span>
+          <h1 className="text-4xl md:text-5xl font-black text-gray-900 dark:text-white font-display tracking-tight leading-tight">
+            Terms of <span className="text-transparent bg-clip-text bg-gradient-to-r from-brand-green-700 to-brand-green-500 dark:from-emerald-400 dark:to-teal-300 drop-shadow-sm">Service</span>
           </h1>
-          <p className="text-gray-400 mt-4 text-sm font-medium tracking-widest uppercase">
+          <p className="text-gray-600 dark:text-gray-500 dark:text-gray-400 mt-4 text-sm font-medium tracking-widest uppercase">
             Last updated: June 2026 · Effective immediately
           </p>
-          <p className="text-gray-400 mt-4 max-w-lg mx-auto leading-relaxed">
+          <p className="text-gray-600 dark:text-gray-500 dark:text-gray-400 mt-4 max-w-lg mx-auto leading-relaxed">
             Please read these terms carefully before using WasteEdge Global Solution's services. By using our platform, you agree to be bound by these terms.
           </p>
         </div>
@@ -76,11 +76,11 @@ export function TermsPage() {
       <section className="max-w-3xl mx-auto px-4 py-16">
         
         {/* Quick summary */}
-        <div className="bg-emerald-950/20 border border-emerald-500/20 rounded-2xl p-8 mb-12 shadow-[0_0_30px_rgba(16,185,129,0.05)]">
-          <h2 className="font-black text-emerald-400 text-lg font-display mb-4 flex items-center gap-2">
+        <div className="bg-brand-green-50 dark:bg-emerald-950/20 border border-brand-green-200 dark:border-emerald-500/20 rounded-2xl p-8 mb-12 shadow-[0_0_30px_rgba(16,185,129,0.05)]">
+          <h2 className="font-black text-brand-green-700 dark:text-emerald-400 text-lg font-display mb-4 flex items-center gap-2">
             <Shield size={20} /> Quick Summary
           </h2>
-          <ul className="space-y-3 text-sm text-gray-300">
+          <ul className="space-y-3 text-sm text-gray-700 dark:text-gray-300">
             {[
               "Free doorstep pickup — no upfront payment required",
               "You get paid instantly on-site before collector leaves",
@@ -89,7 +89,7 @@ export function TermsPage() {
               "You can cancel anytime before the collector is dispatched",
             ].map((item, i) => (
               <li key={i} className="flex items-start gap-3">
-                <span className="text-emerald-400 mt-0.5">✅</span>
+                <span className="text-brand-green-700 dark:text-emerald-400 mt-0.5">✅</span>
                 <span className="leading-relaxed">{item}</span>
               </li>
             ))}
@@ -99,26 +99,26 @@ export function TermsPage() {
         {/* Full terms */}
         <div className="space-y-10">
           {sections.map((section, i) => (
-            <div key={i} className="border-b border-white/5 pb-10 last:border-0 last:pb-0">
-              <h2 className="text-xl font-bold text-white font-display mb-4 tracking-tight">{section.title}</h2>
-              <p className="text-gray-400 text-[15px] leading-relaxed">{section.content}</p>
+            <div key={i} className="border-b border-gray-200 dark:border-white/5 pb-10 last:border-0 last:pb-0">
+              <h2 className="text-xl font-bold text-gray-900 dark:text-white font-display mb-4 tracking-tight">{section.title}</h2>
+              <p className="text-gray-600 dark:text-gray-500 dark:text-gray-400 text-[15px] leading-relaxed">{section.content}</p>
             </div>
           ))}
         </div>
 
         {/* Contact */}
-        <div className="mt-16 bg-[#0a0a0a] border border-white/5 rounded-2xl p-8 relative overflow-hidden group hover:border-emerald-500/20 transition-colors">
-          <div className="absolute right-0 top-0 w-32 h-32 bg-emerald-500/5 rounded-full blur-3xl group-hover:bg-emerald-500/10 transition-colors pointer-events-none" />
-          <h3 className="font-black text-white text-xl font-display mb-3 relative z-10">Have questions about our terms?</h3>
-          <p className="text-gray-400 text-sm mb-6 relative z-10">Our legal and support team is here to help you understand your rights and our obligations.</p>
+        <div className="mt-16 bg-gray-50 dark:bg-[#0a0a0a] border border-gray-200 dark:border-white/5 rounded-2xl p-8 relative overflow-hidden group hover:border-brand-green-200 dark:border-emerald-500/20 transition-colors">
+          <div className="absolute right-0 top-0 w-32 h-32 bg-brand-green-600 dark:bg-emerald-500/5 rounded-full blur-3xl group-hover:bg-brand-green-600 dark:bg-emerald-500/10 transition-colors pointer-events-none" />
+          <h3 className="font-black text-gray-900 dark:text-white text-xl font-display mb-3 relative z-10">Have questions about our terms?</h3>
+          <p className="text-gray-600 dark:text-gray-500 dark:text-gray-400 text-sm mb-6 relative z-10">Our legal and support team is here to help you understand your rights and our obligations.</p>
           
           <div className="flex flex-col sm:flex-row gap-4 relative z-10">
-            <a href="mailto:legal@wastedge.in" className="flex items-center justify-center gap-2 px-6 py-3 bg-white/5 border border-white/10 text-white rounded-xl text-sm font-bold hover:bg-white/10 transition-colors">
-              <Mail size={16} className="text-emerald-400" />
+            <a href="mailto:legal@wastedge.in" className="flex items-center justify-center gap-2 px-6 py-3 bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 text-gray-900 dark:text-white rounded-xl text-sm font-bold hover:bg-gray-50 dark:bg-white/10 transition-colors">
+              <Mail size={16} className="text-brand-green-700 dark:text-emerald-400" />
               legal@wastedge.in
             </a>
-            <a href="tel:18001234567" className="flex items-center justify-center gap-2 px-6 py-3 bg-white/5 border border-white/10 text-white rounded-xl text-sm font-bold hover:bg-white/10 transition-colors">
-              <Phone size={16} className="text-emerald-400" />
+            <a href="tel:18001234567" className="flex items-center justify-center gap-2 px-6 py-3 bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 text-gray-900 dark:text-white rounded-xl text-sm font-bold hover:bg-gray-50 dark:bg-white/10 transition-colors">
+              <Phone size={16} className="text-brand-green-700 dark:text-emerald-400" />
               1800-123-4567
             </a>
           </div>

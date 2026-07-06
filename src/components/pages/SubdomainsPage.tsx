@@ -52,7 +52,7 @@ export function SubdomainsPage() {
     <div className="min-h-screen bg-gray-50/50 pt-24 pb-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-5xl mx-auto">
         {/* Breadcrumbs */}
-        <nav className="flex items-center text-sm text-gray-500 mb-6 font-medium">
+        <nav className="flex items-center text-sm text-gray-600 dark:text-gray-500 mb-6 font-medium">
           <Home size={16} className="mr-2" />
           <ChevronRight size={16} className="mx-1" />
           <span>Websites</span>
@@ -102,7 +102,7 @@ export function SubdomainsPage() {
                     >
                       <option value="wastedge.in">wastedge.in</option>
                     </select>
-                    <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-gray-500">
+                    <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-gray-600 dark:text-gray-500">
                       <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
                       </svg>
@@ -130,7 +130,7 @@ export function SubdomainsPage() {
                   disabled={isSubmitting || !subdomain}
                   className={`px-6 py-2.5 rounded-lg font-semibold text-sm transition-all
                     ${(!subdomain || isSubmitting) 
-                      ? 'bg-gray-100 text-gray-400 cursor-not-allowed' 
+                      ? 'bg-gray-100 text-gray-600 dark:text-gray-500 dark:text-gray-400 cursor-not-allowed' 
                       : 'bg-gray-100 hover:bg-gray-200 text-gray-900 cursor-pointer shadow-sm'
                     }
                   `}

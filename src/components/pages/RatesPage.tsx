@@ -101,26 +101,26 @@ export function RatesPage() {
   };
 
   return (
-    <div className="bg-[#050505] min-h-screen font-sans text-gray-100 selection:bg-emerald-500/30">
+    <div className="bg-white dark:bg-[#050505] min-h-screen font-sans text-gray-900 dark:text-gray-100 selection:bg-brand-green-600 dark:bg-emerald-500/30">
       
       {/* Hero */}
-      <section className="relative pt-32 pb-16 px-4 text-center border-b border-white/5 overflow-hidden">
+      <section className="relative pt-32 pb-16 px-4 text-center border-b border-gray-200 dark:border-white/5 overflow-hidden">
         <div className="absolute top-0 right-1/4 w-[30rem] h-[30rem] bg-emerald-600/10 rounded-full -translate-y-1/2 blur-[120px] pointer-events-none mix-blend-screen" />
         <div className="max-w-2xl mx-auto relative animate-fade-in-up z-10">
-          <h1 className="text-4xl md:text-5xl font-black text-white font-display tracking-tight leading-tight">
-            Live Scrap <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-teal-300 drop-shadow-sm">Rates</span>
+          <h1 className="text-4xl md:text-5xl font-black text-gray-900 dark:text-white font-display tracking-tight leading-tight">
+            Live Scrap <span className="text-transparent bg-clip-text bg-gradient-to-r from-brand-green-700 to-brand-green-500 dark:from-emerald-400 dark:to-teal-300 drop-shadow-sm">Rates</span>
           </h1>
-          <p className="text-gray-400 mt-4 text-lg">
+          <p className="text-gray-600 dark:text-gray-500 dark:text-gray-400 mt-4 text-lg">
             Transparent, real-time pricing for all categories of scrap. No hidden fees.
           </p>
 
           <div className="mt-8 relative max-w-md mx-auto group">
             <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-              <Search size={18} className="text-gray-500 group-focus-within:text-emerald-400 transition-colors" />
+              <Search size={18} className="text-gray-600 dark:text-gray-500 group-focus-within:text-brand-green-700 dark:text-emerald-400 transition-colors" />
             </div>
             <input
               type="text"
-              className="w-full pl-11 pr-4 py-3.5 bg-white/5 border border-white/10 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:border-emerald-500/50 focus:ring-2 focus:ring-emerald-500/20 transition-all font-medium shadow-lg"
+              className="w-full pl-11 pr-4 py-3.5 bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-xl text-gray-900 dark:text-white placeholder-gray-500 focus:outline-none focus:border-emerald-500/50 focus:ring-2 focus:ring-emerald-500/20 transition-all font-medium shadow-lg"
               placeholder="Search for newspaper, AC, laptop..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
@@ -138,8 +138,8 @@ export function RatesPage() {
               onClick={() => setActiveCat("all")}
               className={`whitespace-nowrap px-6 py-3 rounded-full text-sm font-bold transition-all shadow-sm ${
                 activeCat === "all"
-                  ? "bg-emerald-500 text-gray-950 shadow-[0_0_15px_rgba(16,185,129,0.3)]"
-                  : "bg-white/5 border border-white/10 text-gray-400 hover:bg-white/10 hover:text-white"
+                  ? "bg-brand-green-600 dark:bg-emerald-500 text-gray-950 shadow-[0_0_15px_rgba(16,185,129,0.3)]"
+                  : "bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 text-gray-600 dark:text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:bg-white/10 hover:text-gray-900 dark:text-white"
               }`}
             >
               All Rates
@@ -150,8 +150,8 @@ export function RatesPage() {
                 onClick={() => setActiveCat(cat.id)}
                 className={`whitespace-nowrap px-6 py-3 rounded-full text-sm font-bold transition-all shadow-sm flex items-center gap-2 ${
                   activeCat === cat.id
-                    ? "bg-emerald-500 text-gray-950 shadow-[0_0_15px_rgba(16,185,129,0.3)]"
-                    : "bg-white/5 border border-white/10 text-gray-400 hover:bg-white/10 hover:text-white"
+                    ? "bg-brand-green-600 dark:bg-emerald-500 text-gray-950 shadow-[0_0_15px_rgba(16,185,129,0.3)]"
+                    : "bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 text-gray-600 dark:text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:bg-white/10 hover:text-gray-900 dark:text-white"
                 }`}
               >
                 <span>{cat.emoji}</span> {cat.label}
@@ -162,15 +162,15 @@ export function RatesPage() {
 
         {/* Results Info */}
         <div className="flex items-center justify-between mb-6">
-          <h2 className="text-xl font-black text-white font-display">
+          <h2 className="text-xl font-black text-gray-900 dark:text-white font-display">
             {searchQuery
               ? `Search Results for "${searchQuery}"`
               : activeCat === "all" ? "All Current Rates" : RATE_CATEGORIES.find(c => c.id === activeCat)?.label}
-            <span className="text-gray-500 font-medium ml-2 text-sm">({displayRates.length} items)</span>
+            <span className="text-gray-600 dark:text-gray-500 font-medium ml-2 text-sm">({displayRates.length} items)</span>
           </h2>
-          <div className="hidden sm:flex items-center gap-4 text-xs font-bold text-gray-500 uppercase tracking-wider">
-            <span className="flex items-center gap-1"><TrendingUp size={14} className="text-emerald-400" /> High Demand</span>
-            <span className="flex items-center gap-1"><Minus size={14} className="text-gray-400" /> Stable</span>
+          <div className="hidden sm:flex items-center gap-4 text-xs font-bold text-gray-600 dark:text-gray-500 uppercase tracking-wider">
+            <span className="flex items-center gap-1"><TrendingUp size={14} className="text-brand-green-700 dark:text-emerald-400" /> High Demand</span>
+            <span className="flex items-center gap-1"><Minus size={14} className="text-gray-600 dark:text-gray-500 dark:text-gray-400" /> Stable</span>
           </div>
         </div>
 
@@ -178,24 +178,24 @@ export function RatesPage() {
         {displayRates.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {displayRates.map((item) => (
-              <div key={item.id} className="bg-[#0a0a0a] border border-white/5 rounded-2xl p-5 hover:border-emerald-500/30 hover:bg-[#111] transition-all relative group overflow-hidden">
+              <div key={item.id} className="bg-gray-50 dark:bg-[#0a0a0a] border border-gray-200 dark:border-white/5 rounded-2xl p-5 hover:border-brand-green-300 dark:border-emerald-500/30 hover:bg-white dark:bg-[#111] transition-all relative group overflow-hidden">
                 {item.popular && (
-                  <div className="absolute top-0 right-0 bg-emerald-500 text-gray-950 text-[10px] font-black px-2 py-1 rounded-bl-xl tracking-wider uppercase shadow-[0_0_10px_rgba(16,185,129,0.2)]">
+                  <div className="absolute top-0 right-0 bg-brand-green-600 dark:bg-emerald-500 text-gray-950 text-[10px] font-black px-2 py-1 rounded-bl-xl tracking-wider uppercase shadow-[0_0_10px_rgba(16,185,129,0.2)]">
                     Popular
                   </div>
                 )}
                 <div className="flex items-start justify-between mb-2">
                   <div className="flex items-center gap-2.5">
-                    <div className="bg-emerald-500/10 p-2 rounded-lg">
-                      <item.icon size={22} className="text-emerald-400" />
+                    <div className="bg-brand-green-600 dark:bg-emerald-500/10 p-2 rounded-lg">
+                      <item.icon size={22} className="text-brand-green-700 dark:text-emerald-400" />
                     </div>
-                    <h3 className="font-bold text-white leading-tight">{item.name}</h3>
+                    <h3 className="font-bold text-gray-900 dark:text-white leading-tight">{item.name}</h3>
                   </div>
                 </div>
 
                 <div className="flex items-end gap-1 mt-4">
-                  <span className="text-2xl font-black text-emerald-400 font-mono leading-none">₹{item.rate}</span>
-                  <span className="text-gray-500 text-sm font-semibold mb-0.5">/ {item.unit}</span>
+                  <span className="text-2xl font-black text-brand-green-700 dark:text-emerald-400 font-mono leading-none">₹{item.rate}</span>
+                  <span className="text-gray-600 dark:text-gray-500 text-sm font-semibold mb-0.5">/ {item.unit}</span>
                 </div>
 
                 {item.note && (
@@ -208,32 +208,32 @@ export function RatesPage() {
             ))}
           </div>
         ) : (
-          <div className="text-center py-20 bg-[#0a0a0a] border border-white/5 rounded-2xl">
+          <div className="text-center py-20 bg-gray-50 dark:bg-[#0a0a0a] border border-gray-200 dark:border-white/5 rounded-2xl">
             <div className="text-4xl mb-4 opacity-50">🔍</div>
-            <h3 className="text-lg font-bold text-white mb-2">No items found</h3>
-            <p className="text-gray-400 text-sm max-w-md mx-auto">
+            <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2">No items found</h3>
+            <p className="text-gray-600 dark:text-gray-500 dark:text-gray-400 text-sm max-w-md mx-auto">
               We couldn't find any scrap items matching your search. Try different keywords or browse categories.
             </p>
             <button
               onClick={() => { setSearchQuery(""); setActiveCat("all"); }}
-              className="mt-6 px-6 py-2.5 bg-white/5 border border-white/10 text-white font-bold text-sm rounded-xl hover:bg-white/10 transition-colors"
+              className="mt-6 px-6 py-2.5 bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 text-gray-900 dark:text-white font-bold text-sm rounded-xl hover:bg-gray-50 dark:bg-white/10 transition-colors"
             >
               Clear Search
             </button>
           </div>
         )}
 
-        <div className="mt-16 bg-gradient-to-br from-emerald-950/40 to-[#050505] border border-emerald-500/20 rounded-3xl p-8 flex flex-col md:flex-row items-center justify-between gap-6 relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-64 h-64 bg-emerald-500/5 rounded-full blur-3xl pointer-events-none mix-blend-screen" />
+        <div className="mt-16 bg-gradient-to-br from-emerald-950/40 to-[#050505] border border-brand-green-200 dark:border-emerald-500/20 rounded-3xl p-8 flex flex-col md:flex-row items-center justify-between gap-6 relative overflow-hidden">
+          <div className="absolute top-0 right-0 w-64 h-64 bg-brand-green-600 dark:bg-emerald-500/5 rounded-full blur-3xl pointer-events-none mix-blend-screen" />
           <div className="relative z-10">
-            <h3 className="text-2xl font-black text-white font-display mb-2">Ready to sell your scrap?</h3>
-            <p className="text-emerald-400/80 max-w-md text-sm leading-relaxed">
+            <h3 className="text-2xl font-black text-gray-900 dark:text-white font-display mb-2">Ready to sell your scrap?</h3>
+            <p className="text-brand-green-700 dark:text-emerald-400/80 max-w-md text-sm leading-relaxed">
               Our rates are updated regularly based on market conditions. Schedule a pickup today to lock in the current prices.
             </p>
           </div>
           <Link
             to="/book"
-            className="relative z-10 shrink-0 inline-flex items-center justify-center gap-2 px-8 py-4 bg-emerald-500 text-gray-950 font-black text-sm rounded-xl shadow-[0_0_20px_rgba(16,185,129,0.3)] hover:bg-emerald-400 hover:scale-105 transition-all"
+            className="relative z-10 shrink-0 inline-flex items-center justify-center gap-2 px-8 py-4 bg-brand-green-600 dark:bg-emerald-500 text-gray-950 font-black text-sm rounded-xl shadow-[0_0_20px_rgba(16,185,129,0.3)] hover:bg-brand-green-700 dark:bg-emerald-400 hover:scale-105 transition-all"
           >
             Schedule a Pickup
             <ArrowRight size={16} />
