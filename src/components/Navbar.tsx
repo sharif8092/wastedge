@@ -73,7 +73,7 @@ export function Navbar({ activeUser, onNavigateDashboard, onLogout, theme, toggl
                 <span key={i} className="text-white text-[10px] font-semibold inline-flex items-center gap-1.5 shrink-0">
                   <span className="text-brand-green-200 font-black">{obj.popular_label}</span>
                   <span className="font-mono font-bold">₹{obj.rate}/{obj.unit}</span>
-                  <span className={`text-[9px] font-bold ${obj.market_trend === "up" ? "text-green-200" : obj.market_trend === "down" ? "text-red-200" : "text-gray-300"}`}>
+                  <span className="text-[9px] font-bold text-red-400">
                     {obj.market_trend === "up" ? "▲" : obj.market_trend === "down" ? "▼" : "●"} {obj.trend_value}
                   </span>
                   <span className="text-white/30 ml-1.5">|</span>
