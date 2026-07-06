@@ -35,9 +35,7 @@ export function Navbar({ activeUser, onNavigateDashboard, onLogout, theme, toggl
   const isActive = (to: string) =>
     to === "/" ? location.pathname === "/" : location.pathname.startsWith(to);
 
-  const isDarkThemePage = location.pathname === "/"
-    ? theme === 'dark'
-    : ["/about", "/rates", "/terms"].includes(location.pathname);
+  const isDarkThemePage = theme === 'dark';
 
   const headerBg = scrolled
     ? isDarkThemePage
