@@ -21,7 +21,7 @@ export function HomePage() {
   ];
 
   return (
-    <div className="bg-white dark:bg-[#050505] font-sans text-gray-900 dark:text-gray-100 min-h-screen selection:bg-brand-green-500/30 dark:bg-emerald-500/30">
+    <div className="bg-white dark:bg-[#050505] font-sans text-gray-900 dark:text-gray-100 min-h-screen selection:bg-brand-green-500/30 dark:selection:bg-emerald-500/30">
       
       {/* ═══════ HERO SECTION (DARK MODE) ═══════ */}
       <section className="relative pt-32 pb-20 px-4 overflow-hidden min-h-[90vh] flex flex-col justify-center">
@@ -58,7 +58,7 @@ export function HomePage() {
               <Link to="/book" className="w-full sm:w-auto bg-brand-green-600 hover:bg-brand-green-700 text-white dark:bg-emerald-500 dark:hover:bg-emerald-400 dark:text-gray-950 font-black px-8 py-4 rounded-2xl flex items-center justify-center gap-2 transition-all transform hover:scale-105 hover:shadow-xl shadow-brand-green-600/30 dark:shadow-[0_0_30px_rgba(16,185,129,0.3)] shadow-lg group">
                 Schedule a Pickup <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
               </Link>
-              <Link to="/rates" className="w-full sm:w-auto bg-white dark:bg-white dark:bg-white/5 hover:bg-gray-50 dark:hover:bg-white/10 backdrop-blur-md border border-gray-200 dark:border-gray-200 dark:border-white/10 shadow-sm dark:shadow-none text-gray-900 dark:text-white font-bold px-8 py-4 rounded-2xl flex items-center justify-center gap-2 transition-all hover:border-gray-300 dark:hover:border-white/20">
+              <Link to="/rates" className="w-full sm:w-auto bg-white dark:bg-white/5 hover:bg-gray-50 dark:hover:bg-white/10 backdrop-blur-md border border-gray-200 dark:border-white/10 shadow-sm dark:shadow-none text-gray-900 dark:text-white font-bold px-8 py-4 rounded-2xl flex items-center justify-center gap-2 transition-all hover:border-gray-300 dark:hover:border-white/20">
                 <TrendingUp size={18} className="text-brand-green-700 dark:text-emerald-400" /> Live Scrap Rates
               </Link>
             </div>
@@ -147,7 +147,7 @@ export function HomePage() {
                   <div className="absolute inset-0 bg-brand-green-500/5 dark:bg-emerald-500/5 opacity-0 group-hover:opacity-100 transition-opacity"></div>
                   <div className="text-center">
                     <div className="text-gray-600 dark:text-gray-500 text-xs font-bold tracking-widest mb-2">LIVE WEIGHT</div>
-                    <div className="text-5xl font-black text-gray-900 dark:text-gray-900 dark:text-white font-mono flex items-baseline justify-center gap-2">
+                    <div className="text-5xl font-black text-gray-900 dark:text-white font-mono flex items-baseline justify-center gap-2">
                       84.50 <span className="text-xl text-brand-green-600 dark:text-emerald-500">KG</span>
                     </div>
                   </div>
@@ -156,7 +156,7 @@ export function HomePage() {
                 <div className="space-y-3">
                   <div className="flex justify-between text-sm p-3 bg-white dark:bg-white/5 rounded-xl">
                     <span className="text-gray-500 dark:text-gray-400">Material</span>
-                    <span className="text-gray-900 dark:text-gray-900 dark:text-white font-medium">Copper Wire (Cu)</span>
+                    <span className="text-gray-900 dark:text-white font-medium">Copper Wire (Cu)</span>
                   </div>
                   <div className="flex justify-between text-sm p-3 bg-white dark:bg-white/5 rounded-xl border border-brand-green-200 dark:border-emerald-500/20">
                     <span className="text-gray-500 dark:text-gray-400">Total Value</span>

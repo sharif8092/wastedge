@@ -101,7 +101,7 @@ export function RatesPage() {
   };
 
   return (
-    <div className="bg-white dark:bg-[#050505] min-h-screen font-sans text-gray-900 dark:text-gray-100 selection:bg-brand-green-500/30 dark:bg-emerald-500/30">
+    <div className="bg-white dark:bg-[#050505] min-h-screen font-sans text-gray-900 dark:text-gray-100 selection:bg-brand-green-500/30 dark:selection:bg-emerald-500/30">
       
       {/* Hero */}
       <section className="relative pt-32 pb-16 px-4 text-center border-b border-gray-200 dark:border-white/5 overflow-hidden">

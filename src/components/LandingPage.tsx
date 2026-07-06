@@ -376,7 +376,7 @@ export function LandingPage({
               <span className="text-gray-800 dark:text-slate-800">|</span>
               <div className="flex items-center gap-1">
                 <span className="text-gray-500 dark:text-slate-500">Locality:</span> 
-                <span className="text-gray-900 dark:text-gray-900 dark:text-white font-mono font-bold">Mumbai Metro</span>
+                <span className="text-gray-900 dark:text-white font-mono font-bold">Mumbai Metro</span>
               </div>
             </div>
 
