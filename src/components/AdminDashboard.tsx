@@ -231,7 +231,7 @@ export function AdminDashboard({
             alt="Admin visual profile avatar" 
           />
           <div>
-            <span className="block font-extrabold text-sm text-gray-800 truncate">{profile.full_name}</span>
+            <span className="block font-extrabold text-sm text-gray-800 truncate">{profile.full_name.split(' ')[0]}</span>
             <span className="inline-flex py-0.2 px-2 bg-brand-green-100 text-brand-green-700 rounded-full text-[9px] font-bold tracking-widest font-mono uppercase mt-1">
               {profile.role} user
             </span>
@@ -445,7 +445,7 @@ export function AdminDashboard({
                         const client = getProfileForId(req.customer_id);
                         return (
                           <div key={req.id} className="p-4 bg-gray-50 border border-gray-105 rounded-2xl flex items-center justify-between text-xs">
-                            <div className="text-left overflow-hidden">
+                            <div className="text-left overflow-hidden min-w-0 flex-1">
                               <div className="flex items-center gap-2">
                                 <span className="font-bold text-gray-800">{getCategoryName(req.category_id)}</span>
                                 <span className="text-[10px] font-semibold font-mono text-gray-400">#{req.id}</span>

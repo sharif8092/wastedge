@@ -287,6 +287,9 @@ export default function App() {
 
   // Auth states
   const [notifications, setNotifications] = useState<Notification[]>([]);
+  const [requests, setRequests] = useState<PickupRequest[]>([]);
+  const [allProfiles, setAllProfiles] = useState<Profile[]>([]);
+  const [vendors, setVendors] = useState<Vendor[]>([]);
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
 
   useEffect(() => {
@@ -308,6 +311,41 @@ export default function App() {
   const [loginPhone, setLoginPhone] = useState("");
   const [otp, setOtp] = useState("");
   const [showOtpInput, setShowOtpInput] = useState(false);
+
+  
+  useEffect(() => {
+    if (!activeUser) return;
+    const fetchAllData = async () => {
+      try {
+        const { data: reqs } = await supabase.from('pickup_requests').select('*').order('created_at', { ascending: false });
+        if (reqs) setRequests(reqs as any);
+
+        const { data: profs } = await supabase.from('profiles').select('*');
+        if (profs) setAllProfiles(profs);
+
+        const { data: vends } = await supabase.from('vendors').select('*');
+        if (vends) setVendors(vends);
+
+        const { data: notifs } = await supabase.from('notifications').select('*').eq('user_id', activeUser.id).order('created_at', { ascending: false });
+        if (notifs) setNotifications(notifs);
+      } catch (err) {
+        console.error("Fetch error:", err);
+      }
+    };
+    fetchAllData();
+    
+    // Set up basic realtime subscription
+    const channel = supabase.channel('public-changes')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'pickup_requests' }, payload => {
+        fetchAllData();
+      })
+      .subscribe();
+      
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [activeUser]);
+
 
   const handleLoginSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -500,7 +538,15 @@ export default function App() {
       customer_id: activeUser.id,
       ...payload
     });
-    if (error) triggerToast("Error booking: " + error.message, "warning");
+    if (error) {
+      triggerToast("Error booking: " + error.message, "warning");
+    } else {
+      triggerToast("Pickup request scheduled successfully!", "success");
+      // UI will update automatically via the realtime subscription, but we can also do it locally:
+      setRequests(prev => [{
+        id: reqId, customer_id: activeUser.id, status: 'pending', created_at: new Date().toISOString(), ...payload
+      } as any, ...prev]);
+    }
   };
   const handleCancelRequest = () => {};
   const handleUpdateProfile = () => {};
@@ -553,7 +599,7 @@ export default function App() {
       <Routes>
         {/* Public pages */}
         <Route path="/" element={<PublicLayout><HomePage /></PublicLayout>} />
-        <Route path="/book" element={<PublicLayout><BookPage activeUser={activeUser} db={{ requests: [], vendors: [], profiles: [] } as any} onInstantDirectBooking={handleCreatePickupRequest} onRegisterCustomerDirect={handleRegisterCustomerDirect} /></PublicLayout>} />
+        <Route path="/book" element={<PublicLayout><BookPage activeUser={activeUser} db={{ requests, vendors, profiles: allProfiles }} onInstantDirectBooking={handleCreatePickupRequest} onRegisterCustomerDirect={handleRegisterCustomerDirect} /></PublicLayout>} />
         <Route path="/about" element={<PublicLayout><AboutPage /></PublicLayout>} />
         <Route path="/rates" element={<PublicLayout><RatesPage /></PublicLayout>} />
         <Route path="/terms" element={<PublicLayout><TermsPage /></PublicLayout>} />
@@ -591,17 +637,17 @@ export default function App() {
         {/* Protected dashboards */}
         <Route path="/customer-dashboard" element={
           activeUser && (activeUser.role === "customer" || activeUser.role === "admin")
-            ? <DashboardLayout><CustomerDashboard profile={activeUser} requests={[]} categories={SEED_CATEGORIES} notifications={[]} allProfiles={[]} onLogout={handleLogout} onCreateRequest={handleCreatePickupRequest} onCancelRequest={handleCancelRequest} onUpdateProfile={handleUpdateProfile} onMarkNotificationRead={handleMarkNotificationRead} onSwitchToVendor={() => navigate("/vendor-dashboard")} /></DashboardLayout>
+            ? <DashboardLayout><CustomerDashboard profile={activeUser} requests={requests} categories={SEED_CATEGORIES} notifications={notifications} allProfiles={allProfiles} onLogout={handleLogout} onCreateRequest={handleCreatePickupRequest} onCancelRequest={handleCancelRequest} onUpdateProfile={handleUpdateProfile} onMarkNotificationRead={handleMarkNotificationRead} onSwitchToVendor={() => navigate("/vendor-dashboard")} /></DashboardLayout>
             : <Navigate to="/login" replace />
         } />
         <Route path="/vendor-dashboard" element={
           activeUser && (activeUser.role === "vendor" || activeUser.role === "admin")
-            ? <DashboardLayout><VendorDashboard profile={activeUser} requests={[]} categories={SEED_CATEGORIES} notifications={[]} allProfiles={[]} onLogout={handleLogout} onCreateRequest={handleCreatePickupRequest} onCancelRequest={handleCancelRequest} onUpdateProfile={handleUpdateProfile} onMarkNotificationRead={handleMarkNotificationRead} onSwitchToCustomer={() => navigate("/customer-dashboard")} /></DashboardLayout>
+            ? <DashboardLayout><VendorDashboard profile={activeUser} requests={requests} categories={SEED_CATEGORIES} notifications={notifications} allProfiles={allProfiles} onLogout={handleLogout} onCreateRequest={handleCreatePickupRequest} onCancelRequest={handleCancelRequest} onUpdateProfile={handleUpdateProfile} onMarkNotificationRead={handleMarkNotificationRead} onSwitchToCustomer={() => navigate("/customer-dashboard")} /></DashboardLayout>
             : <Navigate to="/login" replace />
         } />
         <Route path="/admin-dashboard" element={
           activeUser && activeUser.role === "admin"
-            ? <DashboardLayout><AdminDashboard profile={activeUser} profiles={[]} vendors={[]} requests={[]} categories={SEED_CATEGORIES} notifications={[]} onLogout={handleLogout} onAssignVendor={handleAssignVendorByAdmin} onUpdateStatusByAdmin={handleUpdateStatusByAdmin} onDeleteRequest={handleDeleteRequestByAdmin} onApproveVendor={handleApproveVendorByAdmin} onRejectVendor={handleRejectVendorByAdmin} onDeleteUser={handleDeleteUserByAdmin} /></DashboardLayout>
+            ? <DashboardLayout><AdminDashboard profile={activeUser} profiles={[]} vendors={[]} requests={requests} categories={SEED_CATEGORIES} notifications={notifications} onLogout={handleLogout} onAssignVendor={handleAssignVendorByAdmin} onUpdateStatusByAdmin={handleUpdateStatusByAdmin} onDeleteRequest={handleDeleteRequestByAdmin} onApproveVendor={handleApproveVendorByAdmin} onRejectVendor={handleRejectVendorByAdmin} onDeleteUser={handleDeleteUserByAdmin} /></DashboardLayout>
             : <Navigate to="/login" replace />
         } />
 

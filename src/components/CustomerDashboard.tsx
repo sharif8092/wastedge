@@ -389,8 +389,8 @@ export function CustomerDashboard({
             src={profile.avatar_url || "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=150"} 
             alt="customer profile placeholder avatar" 
           />
-          <div className="text-left overflow-hidden">
-            <span className="block font-bold text-sm text-gray-800 truncate leading-tight">{profile.full_name}</span>
+          <div className="text-left overflow-hidden min-w-0 flex-1">
+            <span className="block font-bold text-sm text-gray-800 truncate leading-tight">{profile.full_name.split(' ')[0]}</span>
             <span className="inline-flex py-0.5 px-2 bg-brand-green-100 text-brand-green-700 rounded-full text-[9px] font-semibold tracking-wider font-mono mt-1 uppercase">
               {profile.role}
             </span>
@@ -464,7 +464,7 @@ export function CustomerDashboard({
         <div className="hidden md:flex items-center justify-between border-b border-gray-100 pb-6 mb-8">
           <div className="text-left">
             <h1 className="text-2xl font-extrabold text-gray-900 tracking-tight font-display">
-              Welcome back, {profile.full_name}!
+              Welcome back, {profile.full_name.split(' ')[0]}!
             </h1>
             <p className="text-xs text-gray-400 mt-1">Ready to recycle household scrap today?</p>
           </div>
@@ -637,7 +637,7 @@ export function CustomerDashboard({
                 <div className="bg-brand-green-50 border border-brand-green-150 p-4 rounded-xl flex gap-3 text-brand-green-800 text-xs">
                   <Info size={18} className="shrink-0" />
                   <p className="leading-relaxed">
-                    <strong>Preloaded Info:</strong> We have attached details for customer <strong>{profile.full_name}</strong> (+91 {profile.phone}). Our collectors will use this line to initiate calls before cargo load.
+                    <strong>Preloaded Info:</strong> We have attached details for customer <strong>{profile.full_name.split(' ')[0]}</strong> (+91 {profile.phone}). Our collectors will use this line to initiate calls before cargo load.
                   </p>
                 </div>
 
@@ -926,7 +926,7 @@ export function CustomerDashboard({
               <div className="flex items-center gap-4 pb-4">
                 <img className="w-16 h-16 rounded-full object-cover border-4 border-brand-green-100" src={profile.avatar_url || "https://images.unsplash.com/photo-1544005313-94ddf0286df2"} alt="Customer Avatar" />
                 <div>
-                  <h3 className="font-bold text-gray-800 text-base">{profile.full_name}</h3>
+                  <h3 className="font-bold text-gray-800 text-base">{profile.full_name.split(' ')[0]}</h3>
                   <span className="text-xs text-gray-400 font-medium">Joined: {new Date(profile.created_at).toLocaleDateString()}</span>
                 </div>
               </div>
