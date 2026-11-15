@@ -113,9 +113,15 @@ export function Navbar({ activeUser, onNavigateDashboard, onLogout, theme, toggl
 
           {/* Desktop Right Side */}
           <div className="hidden md:flex items-center gap-5">
-            <div className={`text-sm font-bold flex items-center gap-2 ${mutedText}`}>
-              <Phone size={16} className={brandAccent} />
-              +91 98103 29454
+            <div className={`text-sm font-bold flex flex-col gap-0.5 ${mutedText}`}>
+              <a href="tel:+919810329454" className={`flex items-center gap-1.5 hover:opacity-80 transition-opacity`}>
+                <Phone size={14} className={brandAccent} />
+                +91 98103 29454
+              </a>
+              <a href="tel:+919650466744" className={`flex items-center gap-1.5 hover:opacity-80 transition-opacity`}>
+                <Phone size={14} className={brandAccent} />
+                +91 96504 66744
+              </a>
             </div>
 
             {toggleTheme && (
