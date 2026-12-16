@@ -35,18 +35,11 @@ export function Footer() {
               <ArrowRight size={16} />
             </Link>
             <a
-              href="tel:+919810329454"
+              href="tel:+919650466229"
               className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-white/5 border border-white/10 text-white font-bold text-sm rounded-xl hover:bg-white/10 transition-all"
             >
               <Phone size={16} className="text-emerald-400" />
-              +91 98103 29454
-            </a>
-            <a
-              href="tel:+919650466744"
-              className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-white/5 border border-white/10 text-white font-bold text-sm rounded-xl hover:bg-white/10 transition-all"
-            >
-              <Phone size={16} className="text-emerald-400" />
-              +91 96504 66744
+              +91 96504 66229
             </a>
           </div>
         </div>
@@ -76,11 +69,7 @@ export function Footer() {
             </div>
             <div className="flex items-center gap-2 text-gray-400">
               <Phone size={13} className="shrink-0 text-brand-green-500" />
-              <span>+91 98103 29454</span>
-            </div>
-            <div className="flex items-center gap-2 text-gray-400">
-              <Phone size={13} className="shrink-0 text-brand-green-500" />
-              <span>+91 96504 66744</span>
+              <span>+91 96504 66229</span>
             </div>
             <div className="flex items-center gap-2 text-gray-400">
               <Mail size={13} className="shrink-0 text-brand-green-500" />

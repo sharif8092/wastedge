@@ -14,7 +14,7 @@ import { VendorDashboard } from "./components/VendorDashboard";
 import { AdminDashboard } from "./components/AdminDashboard";
 import { SubdomainsPage } from "./components/pages/SubdomainsPage";
 import {
-  Recycle, ArrowRight, ShieldAlert, CheckCircle, Info, ArrowLeft, Phone
+  ArrowRight, ShieldAlert, CheckCircle, Info, ArrowLeft, Phone
 } from "lucide-react";
 import { supabase } from "./lib/supabase";
 
@@ -45,9 +45,11 @@ function LoginPage({
           </button>
 
           <div className="mb-6">
-            <div className="w-12 h-12 bg-brand-green-100 rounded-2xl flex items-center justify-center mb-4">
-              <Recycle size={22} className="text-brand-green-600" />
-            </div>
+            <img
+              src="/logo-icon.png"
+              alt="WasteEdge Global Solution Logo"
+              className="w-12 h-12 object-contain mb-4"
+            />
             <span className="text-[10px] bg-brand-green-100 text-brand-green-700 px-3 py-1 rounded-full font-bold uppercase tracking-wider inline-block mb-2">Sign In</span>
             <h2 className="text-3xl font-black text-gray-900 font-display">Welcome Back</h2>
             <p className="text-sm text-gray-500 mt-1">Manage your scrap collections and track pickups.</p>
@@ -162,9 +164,11 @@ function RegisterPage({
           </button>
 
           <div className="mb-5">
-            <div className="w-12 h-12 bg-brand-green-100 rounded-2xl flex items-center justify-center mb-4">
-              <Recycle size={22} className="text-brand-green-600" />
-            </div>
+            <img
+              src="/logo-icon.png"
+              alt="WasteEdge Global Solution Logo"
+              className="w-12 h-12 object-contain mb-4"
+            />
             <h2 className="text-3xl font-black text-gray-900 font-display">Create Account</h2>
             <p className="text-sm text-gray-500 mt-1">Recycle for cash or become a verified collector.</p>
           </div>

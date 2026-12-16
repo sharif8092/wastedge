@@ -32,16 +32,6 @@ export function HomePage() {
 
         <div className="max-w-7xl mx-auto relative z-10">
           <div className="max-w-4xl mx-auto text-center animate-fade-in-up">
-            
-            {/* Live Badge */}
-            <div className="inline-flex items-center gap-2 bg-brand-green-100 dark:bg-emerald-950/50 border border-brand-green-200 dark:border-emerald-800/50 px-4 py-1.5 rounded-full text-xs font-bold text-brand-green-700 dark:text-emerald-400 mb-8 backdrop-blur-md shadow-sm dark:shadow-[0_0_15px_rgba(16,185,129,0.1)]">
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-brand-green-700 dark:bg-emerald-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-brand-green-700 dark:bg-emerald-400"></span>
-              </span>
-              Next-Gen Tech-Enabled Scrap Collection
-            </div>
-
             <h1 className="text-5xl sm:text-6xl md:text-[5rem] font-black text-gray-900 dark:text-white leading-[1.05] tracking-tight font-display">
               Recycling, <br className="hidden md:block"/>
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-brand-green-700 via-brand-green-600 to-brand-green-500 dark:from-emerald-400 dark:via-teal-300 dark:to-emerald-500 drop-shadow-sm">

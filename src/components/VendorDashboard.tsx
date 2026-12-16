@@ -29,8 +29,7 @@ import {
   Bell,
   Trash,
   Phone,
-  FileText,
-  Recycle
+  FileText
 } from "lucide-react";
 
 interface VendorDashboardProps {
@@ -278,9 +277,11 @@ export function VendorDashboard({
       {/* Mobile Top Header Bar */}
       <header className="md:hidden bg-white px-6 py-4 border-b border-gray-200 flex items-center justify-between sticky top-0 z-40">
         <div className="flex items-center gap-2">
-          <div className="w-8 h-8 bg-brand-green-600 text-white rounded-lg flex items-center justify-center shrink-0">
-            <Recycle size={18} className="animate-spin-slow" />
-          </div>
+          <img
+            src="/logo-icon.png"
+            alt="WasteEdge Global Solution Logo"
+            className="w-8 h-8 object-contain shrink-0"
+          />
           <span className="font-bold text-slate-800 font-display text-sm">
             WasteEdge Global Solution
           </span>
@@ -366,9 +367,11 @@ export function VendorDashboard({
       `}>
         <div className="flex items-center justify-between pb-6 mb-6 border-b border-gray-150">
           <div className="flex items-center gap-2.5 text-left">
-            <div className="w-9 h-9 bg-brand-green-600 text-white rounded-xl flex items-center justify-center shrink-0">
-              <Recycle size={20} className="animate-spin-slow" />
-            </div>
+            <img
+              src="/logo-icon.png"
+              alt="WasteEdge Global Solution Logo"
+              className="w-9 h-9 object-contain shrink-0"
+            />
             <span className="text-lg font-bold tracking-tight text-slate-800 font-display">
               WasteEdge Global Solution
             </span>

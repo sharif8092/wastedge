@@ -72,8 +72,8 @@ const SCRAP_OBJECTS: ScrapObjectRate[] = [
 
   // E-Waste
   { id: "smartphones_dead", name: "Dead Smartphones", rate: 90, unit: "pc", category_id: "cat-4", market_trend: "stable", popular_label: "Mobiles", trend_value: "0.0%" },
-  { id: "appliances_ac", name: "Old Split Air Conditioner", rate: 1600, unit: "pc", category_id: "cat-4", market_trend: "up", popular_label: "Split AC", trend_value: "+7.4%" },
-  { id: "desktops_dead", name: "Dead Workstation Towers", rate: 290, unit: "pc", category_id: "cat-4", market_trend: "up", popular_label: "CPU Tower", trend_value: "+5.1%" },
+  { id: "appliances_ac", name: "Old Split Air Conditioner (1.5T)", rate: 6500, unit: "pc", category_id: "cat-4", market_trend: "up", popular_label: "Split AC", trend_value: "+7.4%" },
+  { id: "desktops_dead", name: "Dead Workstation Towers", rate: 700, unit: "pc", category_id: "cat-4", market_trend: "up", popular_label: "CPU Tower", trend_value: "+5.1%" },
   { id: "wiring_cables", name: "Insulated Copper cables", rate: 70, unit: "kg", category_id: "cat-4", market_trend: "stable", popular_label: "Cables", trend_value: "0.0%" },
 
   // Household Scrap

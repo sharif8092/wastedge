@@ -1,7 +1,7 @@
 import React, { useState, useRef } from "react";
 import { Link } from "react-router-dom";
 import {
-  Recycle, Truck, Wallet, ShieldCheck, ArrowRight, Briefcase,
+  Truck, Wallet, ShieldCheck, ArrowRight, Briefcase,
   Home as HomeIcon, CheckCircle, Clock, TrendingUp, Coins, Sparkles,
   Search, User, Phone, Camera, X, Plus, Minus, Trash2, ShoppingBag,
   AlertCircle, Info, Building2, Leaf, Star, ChevronRight
@@ -509,9 +509,11 @@ export function BookPage({ activeUser, db, onInstantDirectBooking, onRegisterCus
             <button onClick={() => setShowAuthOverlay(false)} className="absolute top-4 right-4 p-2 text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded-full transition">
               <X size={16} />
             </button>
-            <div className="w-10 h-10 bg-brand-green-100 rounded-xl flex items-center justify-center mb-4">
-              <Recycle size={20} className="text-brand-green-600" />
-            </div>
+            <img
+              src="/logo-icon.png"
+              alt="WasteEdge Global Solution Logo"
+              className="w-11 h-11 object-contain mb-4"
+            />
             <h3 className="text-xl font-black text-gray-900 font-display">Let's Secure Your Booking</h3>
             <p className="text-sm text-gray-500 mt-1">We need your contact to dispatch our local collector.</p>
 

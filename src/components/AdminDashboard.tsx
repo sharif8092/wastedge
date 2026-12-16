@@ -29,7 +29,6 @@ import {
   Camera,
   Layers,
   Award,
-  Recycle,
   Globe
 } from "lucide-react";
 import { supabase } from "../lib/supabase";
@@ -213,9 +212,11 @@ export function AdminDashboard({
       {/* Sidebar navigation */}
       <aside className="w-full md:w-68 bg-white border-r border-slate-200 p-6 flex flex-col md:h-screen sticky top-0 z-30">
         <div className="flex items-center gap-3 pb-6 border-b border-slate-100 mb-6 text-left">
-          <div className="w-9 h-9 bg-brand-green-600 text-white rounded-xl flex items-center justify-center shrink-0">
-            <Recycle size={20} className="animate-spin-slow" />
-          </div>
+          <img
+            src="/logo-icon.png"
+            alt="WasteEdge Global Solution Logo"
+            className="w-9 h-9 object-contain shrink-0"
+          />
           <div>
             <span className="text-lg font-bold tracking-tight text-slate-800 font-display">
               WasteEdge Global Solution
