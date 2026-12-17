@@ -46,6 +46,7 @@ export function HomePage() {
             {/* CTA Buttons */}
             <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
               <Link to="/book" className="w-full sm:w-auto bg-brand-green-600 hover:bg-brand-green-700 text-white dark:bg-emerald-500 dark:hover:bg-emerald-400 dark:text-gray-950 font-black px-8 py-4 rounded-2xl flex items-center justify-center gap-2 transition-all transform hover:scale-105 hover:shadow-xl shadow-brand-green-600/30 dark:shadow-[0_0_30px_rgba(16,185,129,0.3)] shadow-lg group">
+                <img src="/icons/schedule-pickup-3d.svg" alt="" className="w-6 h-6 object-contain drop-shadow-sm" />
                 Schedule a Pickup <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
               </Link>
               <Link to="/rates" className="w-full sm:w-auto bg-white dark:bg-white/5 hover:bg-gray-50 dark:hover:bg-white/10 backdrop-blur-md border border-gray-200 dark:border-white/10 shadow-sm dark:shadow-none text-gray-900 dark:text-white font-bold px-8 py-4 rounded-2xl flex items-center justify-center gap-2 transition-all hover:border-gray-300 dark:hover:border-white/20">

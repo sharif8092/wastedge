@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="cab" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#CBD5E1"/>
+    </linearGradient>
+    <linearGradient id="cabDark" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#94A3B8"/>
+      <stop offset="100%" stop-color="#64748B"/>
+    </linearGradient>
+    <linearGradient id="boxTop" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F6D59D"/>
+      <stop offset="100%" stop-color="#DDA864"/>
+    </linearGradient>
+    <linearGradient id="boxFront" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#D99B52"/>
+      <stop offset="100%" stop-color="#B07433"/>
+    </linearGradient>
+    <linearGradient id="boxSide" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#B87A38"/>
+      <stop offset="100%" stop-color="#8C5821"/>
+    </linearGradient>
+    <linearGradient id="chassis" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#1E293B"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </linearGradient>
+  </defs>
+  <!-- Ground shadow -->
+  <ellipse cx="32" cy="54" rx="25" ry="4.5" fill="#000000" opacity="0.22"/>
+
+  <!-- 3D Cargo Box (Back) -->
+  <path d="M8 22 L28 13 L42 20 L22 29 Z" fill="url(#boxTop)"/>
+  <path d="M8 22 L22 29 L22 44 L8 37 Z" fill="url(#boxFront)"/>
+  <path d="M22 29 L42 20 L42 35 L22 44 Z" fill="url(#boxSide)"/>
+  <!-- Packing Tape Stripe -->
+  <path d="M15 18.8 L35 16.5 L38 18 L18 20.3 Z" fill="#FFF7E6" opacity="0.85"/>
+  <path d="M13 24.5 L17 26.5 L17 31.5 L13 29.5 Z" fill="#FFF7E6" opacity="0.7"/>
+
+  <!-- Truck Cab (Front Right) -->
+  <path d="M31 24 L44 18 L55 23 L42 29 Z" fill="url(#cab)"/>
+  <path d="M31 24 L42 29 L42 44 L31 39 Z" fill="url(#cabDark)"/>
+  <path d="M42 29 L55 23 L57 32 L57 41 L42 47 Z" fill="url(#cab)"/>
+  <!-- Windshield -->
+  <path d="M44 29 L53.5 24.5 L55 31.5 L44 36.5 Z" fill="#1E293B"/>
+  <path d="M45 29.5 L49 27.6 L47 34.5 L44.5 35.5 Z" fill="#38BDF8" opacity="0.45"/>
+  <!-- Headlight -->
+  <path d="M53.5 35.5 L56.8 34 L56.8 37 L53.5 38.5 Z" fill="#FDE047"/>
+
+  <!-- Chassis Bar -->
+  <path d="M9 38 L42 46 L57 39.5 L57 43 L42 50 L9 41.5 Z" fill="url(#chassis)"/>
+
+  <!-- Rear Wheel -->
+  <ellipse cx="18" cy="45" rx="5.2" ry="6" fill="#0F172A"/>
+  <ellipse cx="18.6" cy="45" rx="2.6" ry="3.2" fill="#CBD5E1"/>
+  <!-- Front Wheel -->
+  <ellipse cx="47" cy="47.5" rx="5.2" ry="6" fill="#0F172A"/>
+  <ellipse cx="47.6" cy="47.5" rx="2.6" ry="3.2" fill="#CBD5E1"/>
+</svg>

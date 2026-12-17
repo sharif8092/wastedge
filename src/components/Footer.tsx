@@ -1,6 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { Recycle, Phone, MapPin, Mail, ArrowRight } from "lucide-react";
+import { Phone, MapPin, Mail, ArrowRight } from "lucide-react";
 
 export function Footer() {
   const currentYear = new Date().getFullYear();
@@ -30,7 +30,7 @@ export function Footer() {
               to="/book"
               className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-emerald-500 text-gray-950 font-black text-sm rounded-xl shadow-[0_0_20px_rgba(16,185,129,0.3)] hover:bg-emerald-400 hover:scale-105 transition-all"
             >
-              <Recycle size={18} />
+              <img src="/icons/schedule-pickup-3d.svg" alt="" className="w-6 h-6 object-contain drop-shadow-sm" />
               Schedule a Pickup
               <ArrowRight size={16} />
             </Link>
