@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, Phone, Scale, Clock, Banknote, MapPin, MessageCircle } from "lucide-react";
+import { ArrowRight, Phone, Scale, Clock, Banknote, MapPin, MessageCircle, Building2 } from "lucide-react";
 import { usePageMeta } from "../../hooks/usePageMeta";
 import { ScrollReveal } from "../motion/ScrollReveal";
 import { TiltCard } from "../motion/TiltCard";
@@ -160,6 +160,37 @@ export function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* Commercial scrap pickup banner */}
+      <div className="px-4 sm:px-6 lg:px-8 py-8 bg-white">
+        <ScrollReveal className="max-w-7xl mx-auto">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5 p-6 sm:p-8 rounded-2xl border border-brand-green-200 bg-brand-green-50">
+            <div className="flex items-start gap-4">
+              <span className="w-12 h-12 shrink-0 rounded-xl bg-brand-green-700 text-white flex items-center justify-center">
+                <Building2 size={24} aria-hidden="true" />
+              </span>
+              <div>
+                <p className="text-[11px] font-mono font-extrabold uppercase tracking-[0.14em] text-brand-green-700">
+                  For Industries & Businesses
+                </p>
+                <h2 className="text-xl sm:text-2xl font-extrabold text-gray-900 font-display mt-1">
+                  Commercial Scrap Pickup
+                </h2>
+                <p className="text-sm text-gray-600 mt-1.5">
+                  Reliable bulk scrap collection for factories, offices, warehouses, and commercial spaces.
+                </p>
+              </div>
+            </div>
+            <Link
+              to="/book"
+              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-brand-green-700 text-white text-sm font-bold hover:bg-brand-green-800 transition-colors shrink-0"
+            >
+              Schedule Commercial Pickup
+              <ArrowRight size={16} aria-hidden="true" />
+            </Link>
+          </div>
+        </ScrollReveal>
+      </div>
 
       {/* ═══════ 3. PICTURE-FIRST: WHAT YOU CAN SELL ═══════ */}
       <section className="py-16 sm:py-20 px-4 sm:px-6 lg:px-8 bg-gray-50 border-b border-gray-200">

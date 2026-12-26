@@ -6,11 +6,11 @@ import {
   Minus,
   ArrowRight,
   Info,
-  Recycle,
-  Home,
-  Zap,
-  Laptop,
-  Car,
+  PackageOpen,
+  Refrigerator,
+  Microwave,
+  Cpu,
+  Truck,
   X,
 } from "lucide-react";
 import { usePageMeta } from "../../hooks/usePageMeta";
@@ -29,11 +29,11 @@ interface RateItem {
 }
 
 const RATE_CATEGORIES = [
-  { id: "appliances_large", label: "AC, Fridge & Washers", icon: Home },
-  { id: "it_ewaste", label: "Laptops & E-Waste", icon: Laptop },
-  { id: "appliances_small", label: "Small Appliances", icon: Zap },
-  { id: "normal", label: "Paper & Metals", icon: Recycle },
-  { id: "vehicles", label: "Vehicle Scrap", icon: Car },
+  { id: "appliances_large", label: "AC, Fridge & Washers", icon: Refrigerator },
+  { id: "it_ewaste", label: "Laptops & E-Waste", icon: Cpu },
+  { id: "appliances_small", label: "Small Appliances", icon: Microwave },
+  { id: "normal", label: "Paper & Metals", icon: PackageOpen },
+  { id: "vehicles", label: "Vehicle Scrap", icon: Truck },
 ];
 
 const ALL_RATES: RateItem[] = [
@@ -191,13 +191,19 @@ export function RatesPage() {
                   role="tab"
                   aria-selected={isSelected}
                   onClick={() => setActiveCat(cat.id)}
-                  className={`whitespace-nowrap px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition-all flex items-center gap-2 cursor-pointer ${
+                  className={`whitespace-nowrap pl-2 pr-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all flex items-center gap-2.5 cursor-pointer ${
                     isSelected
-                      ? "bg-brand-green-700 text-white shadow-xs"
-                      : "bg-white border border-gray-200 text-gray-600 hover:border-gray-400 hover:text-gray-900"
+                      ? "bg-brand-green-700 text-white shadow-sm"
+                      : "bg-white border border-gray-200 text-gray-600 hover:border-brand-green-300 hover:text-gray-900"
                   }`}
                 >
-                  <Icon size={14} aria-hidden="true" />
+                  <span
+                    className={`w-7 h-7 rounded-lg flex items-center justify-center ${
+                      isSelected ? "bg-white/15" : "bg-brand-green-50 text-brand-green-700"
+                    }`}
+                  >
+                    <Icon size={15} strokeWidth={2} aria-hidden="true" />
+                  </span>
                   <span>{cat.label}</span>
                 </button>
               );

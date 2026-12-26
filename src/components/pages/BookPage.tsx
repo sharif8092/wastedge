@@ -37,6 +37,8 @@ function getCategoryImage(catId: string): string {
       return "/rates/office_paper.png";
     case "cat-7":
       return "/rates/motor_fan.svg";
+    case "cat-8":
+      return "/illustrations/construction-waste-3d.svg";
     default:
       return "/logo-icon.png";
   }
