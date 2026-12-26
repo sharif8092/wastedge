@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none">
+  <defs>
+    <radialGradient id="sh" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#000" stop-opacity="0.16"/><stop offset="100%" stop-color="#000" stop-opacity="0"/></radialGradient>
+    <linearGradient id="cu" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FDBA74"/><stop offset="45%" stop-color="#EA580C"/><stop offset="100%" stop-color="#9A3412"/></linearGradient>
+    <linearGradient id="cuDark" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#EA580C"/><stop offset="100%" stop-color="#7C2D12"/></linearGradient>
+  </defs>
+  <ellipse cx="128" cy="204" rx="88" ry="18" fill="url(#sh)"/>
+  <!-- Coiled Heavy Copper Wire Bundle -->
+  <ellipse cx="124" cy="148" rx="74" ry="40" stroke="url(#cuDark)" stroke-width="22" fill="none"/>
+  <ellipse cx="124" cy="136" rx="74" ry="40" stroke="url(#cu)" stroke-width="20" fill="none"/>
+  <ellipse cx="124" cy="124" rx="74" ry="40" stroke="#F97316" stroke-width="14" fill="none"/>
+  <ellipse cx="124" cy="118" rx="72" ry="38" stroke="#FDBA74" stroke-width="4" opacity="0.7" fill="none"/>
+  <!-- Copper Cable Tie Straps -->
+  <path d="M74 102 L60 144" stroke="#FED7AA" stroke-width="6" stroke-linecap="round"/>
+  <path d="M174 102 L188 144" stroke="#FED7AA" stroke-width="6" stroke-linecap="round"/>
+  <!-- Stripped Copper Wire Ends Protruding -->
+  <path d="M170 166 C192 174 212 164 220 150" stroke="url(#cu)" stroke-width="8" stroke-linecap="round" fill="none"/>
+  <path d="M174 176 C196 184 214 178 224 166" stroke="#FB923C" stroke-width="6" stroke-linecap="round" fill="none"/>
+</svg>

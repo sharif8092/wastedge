@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none">
+  <defs>
+    <radialGradient id="sh" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#000" stop-opacity="0.16"/><stop offset="100%" stop-color="#000" stop-opacity="0"/></radialGradient>
+    <linearGradient id="fdFront" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#F1F5F9"/><stop offset="50%" stop-color="#CBD5E1"/><stop offset="100%" stop-color="#94A3B8"/></linearGradient>
+    <linearGradient id="fdSide" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#94A3B8"/><stop offset="100%" stop-color="#64748B"/></linearGradient>
+  </defs>
+  <ellipse cx="128" cy="216" rx="72" ry="15" fill="url(#sh)"/>
+  <!-- Top -->
+  <path d="M70 52 L130 34 L188 54 L128 74 Z" fill="#F8FAFC"/>
+  <!-- Right Side -->
+  <path d="M128 74 L188 54 L188 196 L128 216 Z" fill="url(#fdSide)"/>
+  <!-- Front Brushed Silver Panel -->
+  <path d="M70 52 L128 74 L128 216 L70 194 Z" fill="url(#fdFront)"/>
+  <!-- Double Door Horizontal Split -->
+  <line x1="70" y1="104" x2="128" y2="126" stroke="#64748B" stroke-width="2.5"/>
+  <!-- Vertical Chrome Bar Handles -->
+  <line x1="116" y1="80" x2="116" y2="108" stroke="#475569" stroke-width="4" stroke-linecap="round"/>
+  <line x1="116" y1="136" x2="116" y2="192" stroke="#475569" stroke-width="4" stroke-linecap="round"/>
+  <!-- Small Digital Temp Display on Top Door -->
+  <path d="M84 74 L102 81 L102 90 L84 83 Z" fill="#1E293B"/>
+  <circle cx="93" cy="82" r="2" fill="#38BDF8"/>
+</svg>

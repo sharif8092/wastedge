@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none">
+  <defs>
+    <radialGradient id="sh" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#000" stop-opacity="0.16"/><stop offset="100%" stop-color="#000" stop-opacity="0"/></radialGradient>
+    <linearGradient id="wtFront" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#F8FAFC"/><stop offset="100%" stop-color="#CBD5E1"/></linearGradient>
+    <linearGradient id="wtSide" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#94A3B8"/><stop offset="100%" stop-color="#64748B"/></linearGradient>
+    <linearGradient id="lidGlass" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#38BDF8" stop-opacity="0.55"/><stop offset="100%" stop-color="#0F172A" stop-opacity="0.85"/></linearGradient>
+  </defs>
+  <ellipse cx="128" cy="212" rx="76" ry="16" fill="url(#sh)"/>
+  <!-- Rear Raised Control Console -->
+  <path d="M108 42 L176 66 L194 58 L126 34 Z" fill="#334155"/>
+  <path d="M108 42 L176 66 L176 80 L108 56 Z" fill="#1E293B"/>
+  <!-- Top Deck with Smoked-Blue Tempered Glass Lid -->
+  <path d="M58 76 L122 50 L194 76 L130 104 Z" fill="#E2E8F0"/>
+  <path d="M72 78 L124 57 L174 76 L122 97 Z" fill="url(#lidGlass)" stroke="#475569" stroke-width="2"/>
+  <!-- Front & Side Cabinet -->
+  <path d="M58 76 L130 104 L130 212 L58 184 Z" fill="url(#wtFront)" stroke="#CBD5E1" stroke-width="1"/>
+  <path d="M130 104 L194 76 L194 184 L130 212 Z" fill="url(#wtSide)"/>
+  <!-- Subtle Silver Trim & Handle Grip -->
+  <path d="M68 88 L120 108" stroke="#64748B" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="144" cy="60" r="2.5" fill="#10B981"/>
+  <circle cx="154" cy="64" r="2.5" fill="#38BDF8"/>
+</svg>

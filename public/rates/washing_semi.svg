@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none">
+  <defs>
+    <radialGradient id="sh" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#000" stop-opacity="0.16"/><stop offset="100%" stop-color="#000" stop-opacity="0"/></radialGradient>
+    <linearGradient id="wsFront" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FFFFFF"/><stop offset="100%" stop-color="#E2E8F0"/></linearGradient>
+    <linearGradient id="wsSide" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#94A3B8"/><stop offset="100%" stop-color="#64748B"/></linearGradient>
+    <linearGradient id="tealTop" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#14B8A6"/><stop offset="100%" stop-color="#0F766E"/></linearGradient>
+  </defs>
+  <ellipse cx="128" cy="212" rx="86" ry="17" fill="url(#sh)"/>
+  <!-- Top Twin-Tub Deck -->
+  <path d="M40 86 L120 50 L216 88 L136 124 Z" fill="url(#tealTop)"/>
+  <!-- Wash Tub Lid (Left) & Spin Tub Lid (Right) -->
+  <path d="M52 88 L98 67 L138 83 L92 104 Z" fill="#CCFBF1" stroke="#0D9488" stroke-width="1.5"/>
+  <path d="M126 78 L162 62 L198 76 L162 92 Z" fill="#CCFBF1" stroke="#0D9488" stroke-width="1.5"/>
+  <!-- Front & Side Body -->
+  <path d="M40 86 L136 124 L136 212 L40 174 Z" fill="url(#wsFront)"/>
+  <path d="M136 124 L216 88 L216 176 L136 212 Z" fill="url(#wsSide)"/>
+  <!-- Twin Rotary Knob Strip -->
+  <path d="M48 96 L128 128" stroke="#0F766E" stroke-width="4"/>
+  <circle cx="66" cy="108" r="4.5" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.5"/>
+  <circle cx="88" cy="117" r="4.5" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.5"/>
+  <circle cx="110" cy="126" r="4.5" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.5"/>
+  <!-- Dark Base -->
+  <path d="M40 166 L136 204 L216 168 L216 178 L136 214 L40 176 Z" fill="#1E293B"/>
+</svg>

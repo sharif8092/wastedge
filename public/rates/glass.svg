@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none">
+  <defs>
+    <radialGradient id="sh" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#000" stop-opacity="0.16"/><stop offset="100%" stop-color="#000" stop-opacity="0"/></radialGradient>
+    <linearGradient id="glGreen" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#6EE7B7" stop-opacity="0.75"/><stop offset="50%" stop-color="#10B981" stop-opacity="0.85"/><stop offset="100%" stop-color="#047857" stop-opacity="0.9"/></linearGradient>
+    <linearGradient id="glClear" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#E0F2FE" stop-opacity="0.85"/><stop offset="55%" stop-color="#BAE6FD" stop-opacity="0.7"/><stop offset="100%" stop-color="#7DD3FC" stop-opacity="0.85"/></linearGradient>
+  </defs>
+  <ellipse cx="128" cy="206" rx="82" ry="16" fill="url(#sh)"/>
+  <!-- Tall Emerald Glass Bottle (Left) -->
+  <rect x="82" y="42" width="22" height="10" rx="2" fill="#065F46"/>
+  <path d="M84 52 L102 52 L104 82 L120 108 L120 190 C120 197 112 200 93 200 C74 200 66 197 66 190 L66 108 L82 82 Z" fill="url(#glGreen)"/>
+  <line x1="75" y1="114" x2="75" y2="188" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" opacity="0.6"/>
+  <!-- Wide Clear Glass Jar (Right) -->
+  <rect x="142" y="102" width="52" height="14" rx="4" fill="#64748B"/>
+  <path d="M138 116 L198 116 C204 122 206 130 206 140 L206 190 C206 198 196 202 168 202 C140 202 130 198 130 190 L130 140 C130 130 132 122 138 116 Z" fill="url(#glClear)" stroke="#38BDF8" stroke-width="1.5"/>
+  <line x1="140" y1="132" x2="140" y2="188" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" opacity="0.8"/>
+</svg>

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none">
+  <defs>
+    <radialGradient id="sh" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#000" stop-opacity="0.16"/><stop offset="100%" stop-color="#000" stop-opacity="0"/></radialGradient>
+    <linearGradient id="ssBody" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#CBD5E1"/><stop offset="35%" stop-color="#F8FAFC"/><stop offset="70%" stop-color="#94A3B8"/><stop offset="100%" stop-color="#64748B"/></linearGradient>
+    <linearGradient id="ssBowl" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#E2E8F0"/><stop offset="50%" stop-color="#94A3B8"/><stop offset="100%" stop-color="#475569"/></linearGradient>
+  </defs>
+  <ellipse cx="128" cy="202" rx="88" ry="18" fill="url(#sh)"/>
+  <!-- Stainless Steel Stockpot -->
+  <path d="M52 104 L52 164 C52 184 82 196 118 196 C154 196 184 184 184 164 L184 104 Z" fill="url(#ssBody)"/>
+  <ellipse cx="118" cy="104" rx="66" ry="22" fill="#CBD5E1" stroke="#94A3B8" stroke-width="2"/>
+  <ellipse cx="118" cy="104" rx="58" ry="17" fill="url(#ssBowl)"/>
+  <!-- Steel Side Handles -->
+  <path d="M52 120 C36 120 34 138 52 138" stroke="#64748B" stroke-width="5.5" stroke-linecap="round" fill="none"/>
+  <path d="M184 120 C200 120 202 138 184 138" stroke="#475569" stroke-width="5.5" stroke-linecap="round" fill="none"/>
+  <!-- Foreground Stainless Steel Bowl -->
+  <path d="M128 156 C128 186 154 198 178 198 C202 198 224 186 224 156 Z" fill="url(#ssBody)"/>
+  <ellipse cx="176" cy="156" rx="48" ry="14" fill="#F1F5F9" stroke="#94A3B8" stroke-width="1.8"/>
+  <ellipse cx="176" cy="156" rx="42" ry="11" fill="url(#ssBowl)"/>
+</svg>

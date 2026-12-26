@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none">
+  <defs>
+    <radialGradient id="sh" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#000" stop-opacity="0.16"/><stop offset="100%" stop-color="#000" stop-opacity="0"/></radialGradient>
+    <linearGradient id="cl1" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#64748B"/><stop offset="100%" stop-color="#334155"/></linearGradient>
+    <linearGradient id="cl2" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FDE68A"/><stop offset="100%" stop-color="#D97706"/></linearGradient>
+    <linearGradient id="cl3" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#6EE7B7"/><stop offset="100%" stop-color="#059669"/></linearGradient>
+  </defs>
+  <ellipse cx="128" cy="202" rx="90" ry="18" fill="url(#sh)"/>
+  <!-- Bottom Folded Navy/Slate Garment -->
+  <path d="M44 152 L128 112 L212 152 L128 192 Z" fill="url(#cl1)"/>
+  <path d="M44 152 L128 192 L128 206 L44 166 Z" fill="#1E293B"/>
+  <path d="M128 192 L212 152 L212 166 L128 206 Z" fill="#334155"/>
+  <!-- Middle Folded Warm Cream/Mustard Shirt -->
+  <path d="M48 122 L128 84 L208 122 L128 160 Z" fill="url(#cl2)"/>
+  <path d="M48 122 L128 160 L128 174 L48 136 Z" fill="#B45309"/>
+  <path d="M128 160 L208 122 L208 136 L128 174 Z" fill="#92400E"/>
+  <!-- Top Folded Sage/Emerald Shirt with Collar -->
+  <path d="M52 92 L128 56 L204 92 L128 128 Z" fill="url(#cl3)"/>
+  <path d="M52 92 L128 128 L128 142 L52 106 Z" fill="#047857"/>
+  <path d="M128 128 L204 92 L204 106 L128 142 Z" fill="#065F46"/>
+  <!-- Shirt Collar Fold -->
+  <path d="M108 68 L128 80 L148 68 L128 60 Z" fill="#A7F3D0"/>
+  <circle cx="128" cy="86" r="2.5" fill="#ECFDF5"/>
+  <circle cx="128" cy="98" r="2.5" fill="#ECFDF5"/>
+</svg>

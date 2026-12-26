@@ -1,0 +1,160 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: "Urbanist", "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-urbanist: "Urbanist", "Geist", ui-sans-serif, system-ui, sans-serif;
+
+  /* Wastedge Brand Green Palette (sampled from logo-icon.png) */
+  --color-brand-green-50:  #f2fbf4;
+  --color-brand-green-100: #dff7e5;
+  --color-brand-green-200: #bceecc;
+  --color-brand-green-300: #87df9f;
+  --color-brand-green-400: #4cc96f;
+  --color-brand-green-500: #28ac4d;
+  --color-brand-green-600: #1b8c3b;
+  --color-brand-green-700: #157a36;
+  --color-brand-green-800: #135a2a;
+  --color-brand-green-900: #104923;
+
+  --color-brand-orange-400: #fb923c;
+  --color-brand-orange-500: #f97316;
+  --color-brand-orange-600: #ea580c;
+
+  /* Crisp Neutral Greys */
+  --color-gray-50:  #f8faf9;
+  --color-gray-100: #f1f5f2;
+  --color-gray-200: #e2e8e4;
+  --color-gray-300: #cbd5cf;
+  --color-gray-400: #94a39b;
+  --color-gray-500: #64746b;
+  --color-gray-600: #47554d;
+  --color-gray-700: #334139;
+  --color-gray-800: #1e2923;
+  --color-gray-900: #0a0f0c;
+
+  /* Purposeful Motion Tokens */
+  --animate-marquee: marquee 32s linear infinite;
+  @keyframes marquee {
+    0%   { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+
+  --animate-fade-in-up: fadeInUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  --animate-fade-in: fadeIn 0.35s ease both;
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+
+  --animate-slide-down: slideDown 0.25s cubic-bezier(0.16, 1, 0.3, 1) both;
+  @keyframes slideDown {
+    from { opacity: 0; transform: translateY(-10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  --animate-zoom-in: zoomIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
+  @keyframes zoomIn {
+    from { opacity: 0; transform: scale(0.95); }
+    to   { opacity: 1; transform: scale(1); }
+  }
+
+  --animate-spin-slow: spin-slow 8s linear infinite;
+  @keyframes spin-slow {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+  }
+}
+
+html {
+  scroll-behavior: smooth;
+  font-family: var(--font-sans);
+  background-color: #ffffff;
+  color: #0a0f0c;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-display);
+}
+
+@utility bg-eco-grid {
+  background-image:
+    linear-gradient(to right, rgba(21, 122, 54, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(21, 122, 54, 0.045) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+
+@utility no-scrollbar {
+  &::-webkit-scrollbar { display: none; }
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@utility pause-marquee-hover {
+  &:hover {
+    animation-play-state: paused;
+  }
+}
+
+@utility nav-link-underline {
+  position: relative;
+  &::after {
+    content: "";
+    position: absolute;
+    left: 0.75rem;
+    right: 0.75rem;
+    bottom: 0.35rem;
+    height: 1.5px;
+    background-color: #157a36;
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  &:hover::after {
+    transform: scaleX(1);
+  }
+}
+
+@utility page-enter {
+  animation: var(--animate-fade-in-up);
+}
+
+@layer base {
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible,
+  button:focus-visible,
+  a:focus-visible {
+    outline: 2px solid #157a36;
+    outline-offset: 2px;
+  }
+
+  input:focus,
+  select:focus,
+  textarea:focus {
+    outline: none;
+    border-color: #1b8c3b !important;
+    box-shadow: 0 0 0 3px rgba(27, 140, 59, 0.14);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

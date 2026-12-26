@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none">
+  <defs>
+    <radialGradient id="sh" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#000" stop-opacity="0.16"/><stop offset="100%" stop-color="#000" stop-opacity="0"/></radialGradient>
+    <linearGradient id="spFront" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#FFFFFF"/><stop offset="75%" stop-color="#F1F5F9"/><stop offset="100%" stop-color="#CBD5E1"/></linearGradient>
+    <linearGradient id="spSide" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#CBD5E1"/><stop offset="100%" stop-color="#94A3B8"/></linearGradient>
+  </defs>
+  <ellipse cx="128" cy="196" rx="98" ry="15" fill="url(#sh)"/>
+  <!-- Top face -->
+  <path d="M30 98 L68 78 L224 114 L186 134 Z" fill="#F8FAFC"/>
+  <!-- Right end cap -->
+  <path d="M186 134 L224 114 L224 152 L186 174 Z" fill="url(#spSide)"/>
+  <!-- Sleek Curved Front Fascia -->
+  <path d="M30 98 L186 134 C190 148 188 164 186 174 L30 138 C28 124 28 108 30 98 Z" fill="url(#spFront)" stroke="#CBD5E1" stroke-width="1.2"/>
+  <!-- Silver Chrome Accent Strip -->
+  <path d="M32 118 L186 154" stroke="#94A3B8" stroke-width="2.5"/>
+  <!-- Bottom Cool Air Vent Flap -->
+  <path d="M36 132 L180 166 L176 176 L32 142 Z" fill="#1E293B"/>
+  <path d="M40 136 L174 168" stroke="#38BDF8" stroke-width="2" opacity="0.6"/>
+  <!-- Digital LED Badge -->
+  <rect x="148" y="136" width="16" height="8" rx="2" transform="rotate(13 148 136)" fill="#0F172A"/>
+  <circle cx="159" cy="143" r="2" fill="#10B981"/>
+</svg>

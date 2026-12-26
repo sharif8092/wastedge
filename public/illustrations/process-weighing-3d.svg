@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 156" fill="none">
+  <defs>
+    <radialGradient id="scaleShadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#0A0F0C" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#0A0F0C" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="steelTop" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="60%" stop-color="#E2E8F0"/>
+      <stop offset="100%" stop-color="#CBD5E1"/>
+    </linearGradient>
+    <linearGradient id="baseFront" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#1E293B"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </linearGradient>
+    <linearGradient id="baseRight" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#334155"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </linearGradient>
+    <linearGradient id="greenAccent" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4CC96F"/>
+      <stop offset="100%" stop-color="#157A36"/>
+    </linearGradient>
+    <linearGradient id="poleMetal" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#CBD5E1"/>
+      <stop offset="50%" stop-color="#F8FAFC"/>
+      <stop offset="100%" stop-color="#64748B"/>
+    </linearGradient>
+    <linearGradient id="weightBody" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4CC96F"/>
+      <stop offset="100%" stop-color="#135A2A"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Ground Contact Shadow -->
+  <ellipse cx="90" cy="138" rx="68" ry="12" fill="url(#scaleShadow)"/>
+
+  <!-- 3D Digital Platform Scale Base -->
+  <!-- Base Lower Chassis -->
+  <path d="M22 104 L90 72 L152 100 L84 132 Z" fill="#0F172A"/>
+  <path d="M22 104 L84 132 L84 142 L22 114 Z" fill="url(#baseFront)"/>
+  <path d="M84 132 L152 100 L152 110 L84 142 Z" fill="url(#baseRight)"/>
+  <!-- Green Accent Stripe Along Front Base -->
+  <path d="M26 111 L82 136 L82 139 L26 114 Z" fill="#28AC4D"/>
+
+  <!-- Brushed Steel Weighing Plate -->
+  <path d="M28 99 L90 70 L146 95 L84 124 Z" fill="url(#steelTop)" stroke="#94A3B8" stroke-width="1.5"/>
+  <path d="M28 99 L84 124 L84 128 L28 103 Z" fill="#94A3B8"/>
+  <path d="M84 124 L146 95 L146 99 L84 128 Z" fill="#64748B"/>
+  <!-- Recessed Grip Pad Lines on Plate -->
+  <path d="M48 97 L88 79 L126 96 L86 114 Z" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1"/>
+
+  <!-- Vertical Indicator Column Pole -->
+  <path d="M126 38 L134 38 L134 90 L126 90 Z" fill="url(#poleMetal)"/>
+  <ellipse cx="130" cy="90" rx="7" ry="3.5" fill="#334155"/>
+
+  <!-- 3D Digital Weight Indicator Head -->
+  <rect x="76" y="14" width="76" height="44" rx="8" fill="#0F172A" stroke="#334155" stroke-width="2"/>
+  <rect x="78" y="16" width="72" height="40" rx="6" fill="#1E293B"/>
+  <!-- Backlit Green Digital Screen -->
+  <rect x="83" y="21" width="62" height="22" rx="4" fill="#062814" stroke="#157A36" stroke-width="1.2"/>
+  <text x="114" y="36" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-weight="800" font-size="13.5" fill="#4CC96F">12.5 KG</text>
+  <!-- Tactile Keypad Buttons below screen -->
+  <rect x="85" y="47" width="12" height="5" rx="2" fill="#28AC4D"/>
+  <rect x="101" y="47" width="12" height="5" rx="2" fill="#64748B"/>
+  <rect x="117" y="47" width="12" height="5" rx="2" fill="#64748B"/>
+  <circle cx="140" cy="49.5" r="2.5" fill="#EF4444"/>
+
+  <!-- 3D Classic Iron / Eco KG Weight Resting on Plate -->
+  <!-- Weight Shadow on Scale Plate -->
+  <ellipse cx="78" cy="103" rx="20" ry="8" fill="#0F172A" opacity="0.18"/>
+  <!-- Weight Handle Arch -->
+  <path d="M68 72 C68 62, 88 62, 88 72" stroke="#135A2A" stroke-width="6" stroke-linecap="round" fill="none"/>
+  <path d="M69 72 C69 64, 87 64, 87 72" stroke="#4CC96F" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+  <!-- Trapezoid 3D Weight Block -->
+  <path d="M62 73 L94 73 L100 101 L56 101 Z" fill="url(#weightBody)" stroke="#0A3F1C" stroke-width="1.5"/>
+  <!-- Specular Left Edge Highlight -->
+  <path d="M63 75 L59 99" stroke="#86EFAC" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
+  <!-- Crisp KG Stamp -->
+  <circle cx="78" cy="87" r="10.5" fill="#FFFFFF" opacity="0.95"/>
+  <text x="78" y="91" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-weight="900" font-size="9.5" fill="#157A36">KG</text>
+</svg>

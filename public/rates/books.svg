@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none">
+  <defs>
+    <radialGradient id="sh" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#000" stop-opacity="0.18"/><stop offset="100%" stop-color="#000" stop-opacity="0"/></radialGradient>
+    <linearGradient id="navy" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#3B5998"/><stop offset="100%" stop-color="#1E3A6E"/></linearGradient>
+    <linearGradient id="amber" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#F59E0B"/><stop offset="100%" stop-color="#B45309"/></linearGradient>
+    <linearGradient id="teal" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#14B8A6"/><stop offset="100%" stop-color="#0F766E"/></linearGradient>
+  </defs>
+  <ellipse cx="128" cy="204" rx="88" ry="18" fill="url(#sh)"/>
+  <!-- Bottom Navy Book -->
+  <path d="M44 156 L132 114 L214 152 L126 196 Z" fill="url(#navy)"/>
+  <path d="M44 156 L126 196 L126 212 L44 172 Z" fill="#172B52"/>
+  <path d="M126 196 L214 152 L214 168 L126 212 Z" fill="#F1F5F9"/>
+  <path d="M130 202 L210 162" stroke="#CBD5E1" stroke-width="1.5"/>
+  <!-- Middle Amber Book -->
+  <path d="M52 124 L138 84 L210 118 L124 160 Z" fill="url(#amber)"/>
+  <path d="M52 124 L124 160 L124 176 L52 140 Z" fill="#92400E"/>
+  <path d="M124 160 L210 118 L210 134 L124 176 Z" fill="#FEFCE8"/>
+  <!-- Top Teal Book -->
+  <path d="M48 92 L134 52 L204 86 L118 126 Z" fill="url(#teal)"/>
+  <path d="M48 92 L118 126 L118 142 L48 108 Z" fill="#115E59"/>
+  <path d="M118 126 L204 86 L204 102 L118 142 Z" fill="#F8FAFC"/>
+  <!-- Cover emblem on top book -->
+  <path d="M106 84 L136 70 L158 80 L128 94 Z" fill="#FFFFFF" opacity="0.85"/>
+  <path d="M56 100 L110 126" stroke="#5EEAD4" stroke-width="2" stroke-linecap="round" opacity="0.6"/>
+</svg>

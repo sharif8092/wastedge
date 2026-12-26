@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none">
+  <defs>
+    <radialGradient id="sh" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#000" stop-opacity="0.16"/><stop offset="100%" stop-color="#000" stop-opacity="0"/></radialGradient>
+    <linearGradient id="aluTop" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#F1F5F9"/><stop offset="100%" stop-color="#CBD5E1"/></linearGradient>
+    <linearGradient id="aluSide" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#94A3B8"/><stop offset="100%" stop-color="#64748B"/></linearGradient>
+  </defs>
+  <ellipse cx="128" cy="202" rx="90" ry="18" fill="url(#sh)"/>
+  <!-- Brushed Aluminium Extruded Channel Bar (Bottom) -->
+  <path d="M38 150 L154 96 L218 126 L102 180 Z" fill="url(#aluTop)"/>
+  <path d="M38 150 L102 180 L102 198 L38 168 Z" fill="#CBD5E1"/>
+  <path d="M102 180 L218 126 L218 144 L102 198 Z" fill="url(#aluSide)"/>
+  <!-- Hollow Extrusion Square Tube (Middle) -->
+  <path d="M56 112 L166 60 L204 78 L94 130 Z" fill="#F8FAFC"/>
+  <path d="M56 112 L94 130 L94 156 L56 138 Z" fill="#CBD5E1"/>
+  <path d="M94 130 L204 78 L204 104 L94 156 Z" fill="#94A3B8"/>
+  <path d="M64 122 L86 132 L86 146 L64 136 Z" fill="#475569"/>
+  <!-- Rolled Aluminium Sheet (Right Accent) -->
+  <path d="M126 154 L196 122 L214 134 L144 166 Z" fill="#E2E8F0"/>
+  <ellipse cx="135" cy="160" rx="10" ry="7" fill="#64748B"/>
+</svg>

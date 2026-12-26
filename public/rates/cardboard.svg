@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none">
+  <defs>
+    <radialGradient id="sh" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#000" stop-opacity="0.18"/><stop offset="100%" stop-color="#000" stop-opacity="0"/></radialGradient>
+    <linearGradient id="cbTop" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#E6BA86"/><stop offset="100%" stop-color="#C9965B"/></linearGradient>
+    <linearGradient id="cbSide" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#B07A42"/><stop offset="100%" stop-color="#8A5B2B"/></linearGradient>
+  </defs>
+  <ellipse cx="128" cy="204" rx="92" ry="18" fill="url(#sh)"/>
+  <!-- Bottom stacked folded cardboard sheets -->
+  <path d="M40 148 L128 106 L216 146 L128 188 Z" fill="url(#cbTop)"/>
+  <path d="M40 148 L128 188 L128 202 L40 162 Z" fill="#C48F54"/>
+  <path d="M128 188 L216 146 L216 160 L128 202 Z" fill="url(#cbSide)"/>
+  <!-- Second layer -->
+  <path d="M44 128 L130 88 L214 126 L128 168 Z" fill="#DFB07A"/>
+  <path d="M44 128 L128 168 L128 180 L44 140 Z" fill="#BA854B"/>
+  <path d="M128 168 L214 126 L214 138 L128 180 Z" fill="#9A6835"/>
+  <!-- Top open-flap folded carton -->
+  <path d="M48 106 L130 68 L208 104 L126 144 Z" fill="url(#cbTop)" stroke="#B07A42" stroke-width="1.2"/>
+  <path d="M48 106 L126 144 L126 156 L48 118 Z" fill="#C48F54"/>
+  <path d="M126 144 L208 104 L208 116 L126 156 Z" fill="#8A5B2B"/>
+  <!-- Corrugated edge lines -->
+  <g stroke="#6E441C" stroke-width="1.5" opacity="0.5">
+    <line x1="52" y1="134" x2="124" y2="168"/><line x1="52" y1="154" x2="124" y2="188"/>
+  </g>
+  <!-- Twine binding around folded stack -->
+  <path d="M84 89 L168 126 L168 183 M84 89 L84 144" stroke="#F5E6CA" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+  <path d="M88 124 L172 86 L172 142" stroke="#F5E6CA" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+  <circle cx="128" cy="106" r="4" fill="#E8CFA0"/>
+</svg>

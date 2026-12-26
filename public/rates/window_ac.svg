@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none">
+  <defs>
+    <radialGradient id="sh" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#000" stop-opacity="0.16"/><stop offset="100%" stop-color="#000" stop-opacity="0"/></radialGradient>
+    <linearGradient id="wTop" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#F8FAFC"/><stop offset="100%" stop-color="#E2E8F0"/></linearGradient>
+    <linearGradient id="wFront" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#FFFFFF"/><stop offset="100%" stop-color="#CBD5E1"/></linearGradient>
+    <linearGradient id="wSide" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#CBD5E1"/><stop offset="100%" stop-color="#94A3B8"/></linearGradient>
+  </defs>
+  <ellipse cx="128" cy="204" rx="92" ry="17" fill="url(#sh)"/>
+  <!-- Top face -->
+  <path d="M40 94 L116 58 L216 94 L140 130 Z" fill="url(#wTop)"/>
+  <!-- Side face with intake vents -->
+  <path d="M140 130 L216 94 L216 158 L140 196 Z" fill="url(#wSide)"/>
+  <g stroke="#64748B" stroke-width="2.5" stroke-linecap="round">
+    <line x1="158" y1="128" x2="202" y2="108"/><line x1="158" y1="138" x2="202" y2="118"/><line x1="158" y1="148" x2="202" y2="128"/>
+  </g>
+  <!-- Front face -->
+  <path d="M40 94 L140 130 L140 196 L40 160 Z" fill="url(#wFront)" stroke="#CBD5E1" stroke-width="1"/>
+  <!-- Modern Horizontal Louver Grille -->
+  <path d="M48 106 L108 128 L108 176 L48 154 Z" fill="#E2E8F0" stroke="#94A3B8" stroke-width="1"/>
+  <g stroke="#475569" stroke-width="2.2" stroke-linecap="round">
+    <line x1="52" y1="116" x2="104" y2="135"/><line x1="52" y1="124" x2="104" y2="143"/><line x1="52" y1="132" x2="104" y2="151"/><line x1="52" y1="140" x2="104" y2="159"/><line x1="52" y1="148" x2="104" y2="167"/>
+  </g>
+  <!-- Digital Control Panel on Right of Front -->
+  <path d="M114 130 L134 138 L134 184 L114 176 Z" fill="#1E293B"/>
+  <circle cx="124" cy="148" r="3" fill="#34D399"/>
+  <rect x="119" y="156" width="10" height="5" rx="1" transform="skewY(20)" fill="#38BDF8"/>
+</svg>

@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none">
+  <defs>
+    <radialGradient id="sh" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#000" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#000" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="lid" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#D7DCE2"/>
+      <stop offset="100%" stop-color="#9CA6B2"/>
+    </linearGradient>
+    <linearGradient id="scr" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#7DD3E8"/>
+      <stop offset="50%" stop-color="#4FA9C6"/>
+      <stop offset="100%" stop-color="#2E7D9B"/>
+    </linearGradient>
+    <linearGradient id="base" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E4E8ED"/>
+      <stop offset="100%" stop-color="#B8C1CC"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="128" cy="196" rx="92" ry="18" fill="url(#sh)"/>
+  <!-- Lid outer frame -->
+  <path d="M52 52 L176 34 C180 33.5 184 36 184 40 L176 130 L48 150 L46 58 C46 55 48.5 52.5 52 52 Z" fill="url(#lid)" stroke="#88929E" stroke-width="1.5"/>
+  <!-- Bezel -->
+  <path d="M54 57 L174 40 L168 126 L52 144 Z" fill="#232930"/>
+  <!-- Display -->
+  <path d="M60 63 L167 47 L162 120 L58 137 Z" fill="url(#scr)"/>
+  <path d="M60 63 L112 55 L86 132 L58 137 Z" fill="#FFFFFF" opacity="0.16"/>
+  <!-- Hinge -->
+  <path d="M50 144 L172 125 L176 130 L52 150 Z" fill="#464E58"/>
+  <!-- Keyboard Deck -->
+  <path d="M48 150 L176 130 L220 162 L92 188 Z" fill="url(#base)"/>
+  <!-- Base Thickness Side & Front -->
+  <path d="M48 150 L92 188 L92 195 L48 157 Z" fill="#9AA4B0"/>
+  <path d="M92 188 L220 162 L220 169 L92 195 Z" fill="#7D8794"/>
+  <!-- Keyboard Area -->
+  <path d="M72 152 L166 137 L192 156 L96 173 Z" fill="#2C333B"/>
+  <!-- Trackpad -->
+  <path d="M126 171 L162 164 L174 173 L138 180 Z" fill="#A9B3BF" stroke="#8C97A4" stroke-width="1"/>
+</svg>

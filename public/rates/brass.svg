@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none">
+  <defs>
+    <radialGradient id="sh" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#000" stop-opacity="0.16"/><stop offset="100%" stop-color="#000" stop-opacity="0"/></radialGradient>
+    <linearGradient id="br1" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#B48323"/><stop offset="35%" stop-color="#FDE047"/><stop offset="70%" stop-color="#D9A434"/><stop offset="100%" stop-color="#8A5E14"/></linearGradient>
+    <linearGradient id="br2" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FACC15"/><stop offset="100%" stop-color="#9A6B16"/></linearGradient>
+  </defs>
+  <ellipse cx="128" cy="204" rx="84" ry="17" fill="url(#sh)"/>
+  <!-- Traditional Brass Vessel / Kalash -->
+  <path d="M74 78 L142 78 C134 94 136 102 152 120 C166 136 164 178 136 192 L80 192 C52 178 50 136 64 120 C80 102 82 94 74 78 Z" fill="url(#br1)"/>
+  <ellipse cx="108" cy="78" rx="34" ry="9" fill="#FEF08A" stroke="#B48323" stroke-width="2"/>
+  <ellipse cx="108" cy="78" rx="25" ry="5.5" fill="#9A6B16"/>
+  <!-- Rim ring -->
+  <path d="M62 126 C84 136 132 136 154 126" stroke="#FEF08A" stroke-width="3" opacity="0.55" fill="none"/>
+  <!-- Heavy Brass Valve / Nut Fitting (Foreground Right) -->
+  <path d="M158 144 L194 144 L208 162 L194 184 L158 184 L144 162 Z" fill="url(#br2)" stroke="#8A5E14" stroke-width="2"/>
+  <circle cx="176" cy="164" r="11" fill="#78500E"/>
+</svg>

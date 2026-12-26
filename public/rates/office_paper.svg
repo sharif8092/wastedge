@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none">
+  <defs>
+    <radialGradient id="sh" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#000" stop-opacity="0.16"/><stop offset="100%" stop-color="#000" stop-opacity="0"/></radialGradient>
+    <linearGradient id="topSheet" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FFFFFF"/><stop offset="100%" stop-color="#EEF2F6"/></linearGradient>
+    <linearGradient id="sideEdge" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#CBD5E1"/><stop offset="100%" stop-color="#94A3B8"/></linearGradient>
+  </defs>
+  <ellipse cx="128" cy="204" rx="88" ry="18" fill="url(#sh)"/>
+  <!-- Ream stack sides -->
+  <path d="M48 112 L132 152 L132 192 L48 152 Z" fill="#DCE3EC"/>
+  <path d="M132 152 L212 114 L212 154 L132 192 Z" fill="url(#sideEdge)"/>
+  <!-- Paper layer lines -->
+  <g stroke="#94A3B8" stroke-width="1.2" opacity="0.65">
+    <path d="M50 122 L132 161 L210 124"/><path d="M50 132 L132 171 L210 134"/><path d="M50 142 L132 181 L210 144"/>
+  </g>
+  <!-- Top crisp A4 sheet -->
+  <path d="M48 112 L128 74 L212 114 L132 152 Z" fill="url(#topSheet)" stroke="#CBD5E1" stroke-width="1.5"/>
+  <!-- Second slightly rotated top sheet -->
+  <path d="M54 98 L136 62 L210 100 L128 136 Z" fill="#FFFFFF" stroke="#D8E0EA" stroke-width="1.4"/>
+  <!-- Printed blue-grey lines -->
+  <g stroke="#94A3B8" stroke-width="3" stroke-linecap="round">
+    <line x1="94" y1="92" x2="144" y2="70" stroke="#3B82F6" stroke-opacity="0.55"/>
+    <line x1="88" y1="103" x2="158" y2="74"/><line x1="98" y1="110" x2="168" y2="80"/><line x1="108" y1="117" x2="178" y2="86"/><line x1="118" y1="124" x2="164" y2="104"/>
+  </g>
+  <!-- Metallic Paperclip -->
+  <path d="M150 66 L166 59 C171 57 176 60 173 65 L154 74 C150 76 146 73 149 69 L164 62" stroke="#64748B" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+</svg>

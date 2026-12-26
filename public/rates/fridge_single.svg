@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none">
+  <defs>
+    <radialGradient id="sh" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#000" stop-opacity="0.16"/><stop offset="100%" stop-color="#000" stop-opacity="0"/></radialGradient>
+    <linearGradient id="fsFront" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#A7F3D0"/><stop offset="100%" stop-color="#34D399"/></linearGradient>
+    <linearGradient id="fsSide" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#10B981"/><stop offset="100%" stop-color="#047857"/></linearGradient>
+  </defs>
+  <ellipse cx="128" cy="214" rx="68" ry="15" fill="url(#sh)"/>
+  <!-- Retro-Modern Rounded Mint Single-Door Fridge -->
+  <path d="M74 68 L130 48 L186 68 L130 90 Z" fill="#D1FAE5"/>
+  <path d="M130 90 L186 68 L186 192 L130 214 Z" fill="url(#fsSide)"/>
+  <path d="M74 68 L130 90 L130 214 L74 192 Z" fill="url(#fsFront)"/>
+  <!-- Chrome Retro Badge & Handle -->
+  <path d="M90 88 L114 97" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+  <path d="M118 112 L118 164" stroke="#E2E8F0" stroke-width="5.5" stroke-linecap="round"/>
+  <path d="M118 112 L118 164" stroke="#64748B" stroke-width="2" stroke-linecap="round"/>
+  <!-- Chrome Feet -->
+  <rect x="78" y="192" width="8" height="8" rx="2" fill="#475569"/>
+  <rect x="124" y="210" width="8" height="8" rx="2" fill="#475569"/>
+  <rect x="174" y="190" width="8" height="8" rx="2" fill="#475569"/>
+</svg>

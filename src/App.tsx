@@ -1,0 +1,1103 @@
+import React, { useState, useEffect, Suspense, lazy } from "react";
+import { Routes, Route, useNavigate, Navigate } from "react-router-dom";
+import { Profile, Vendor, PickupRequest, Notification, PickupRequestStatus } from "./types";
+import { SEED_CATEGORIES } from "./data";
+import { Navbar } from "./components/Navbar";
+import { LiveRateTicker } from "./components/LiveRateTicker";
+import { Footer } from "./components/Footer";
+import { HomePage } from "./components/pages/HomePage";
+import { BookPage } from "./components/pages/BookPage";
+import { AboutPage } from "./components/pages/AboutPage";
+import { RatesPage } from "./components/pages/RatesPage";
+import { TermsPage } from "./components/pages/TermsPage";
+import { usePageMeta } from "./hooks/usePageMeta";
+import {
+  ArrowRight,
+  ShieldAlert,
+  CheckCircle,
+  Info,
+  ArrowLeft,
+  Mail,
+  Smartphone,
+  Home,
+  Truck,
+} from "lucide-react";
+import { supabase } from "./lib/supabase";
+
+const CustomerDashboard = lazy(() =>
+  import("./components/CustomerDashboard").then((m) => ({ default: m.CustomerDashboard }))
+);
+const VendorDashboard = lazy(() =>
+  import("./components/VendorDashboard").then((m) => ({ default: m.VendorDashboard }))
+);
+const AdminDashboard = lazy(() =>
+  import("./components/AdminDashboard").then((m) => ({ default: m.AdminDashboard }))
+);
+const SubdomainsPage = lazy(() =>
+  import("./components/pages/SubdomainsPage").then((m) => ({ default: m.SubdomainsPage }))
+);
+
+function RouteFallback() {
+  return (
+    <div className="min-h-screen bg-white flex items-center justify-center p-8">
+      <div className="flex flex-col items-center gap-3">
+        <img src="/logo-icon.png" alt="Wastedge loading" className="w-12 h-12 object-contain animate-pulse" />
+        <p className="text-sm font-semibold text-gray-600">Loading...</p>
+      </div>
+    </div>
+  );
+}
+
+// ──────────────────────────────────────────────────────────
+// AUTH PAGES (Login / Register)
+// ──────────────────────────────────────────────────────────
+function LoginPage({
+  loginEmail,
+  setLoginEmail,
+  loginPassword,
+  setLoginPassword,
+  loginError,
+  handleLoginSubmit,
+  triggerToast,
+  setRegisterRoleField,
+  loginMethod,
+  setLoginMethod,
+  loginPhone,
+  setLoginPhone,
+  otp,
+  setOtp,
+  showOtpInput,
+  handleSendOtp,
+  handleVerifyOtp,
+  authLoading,
+}: any) {
+  const navigate = useNavigate();
+  usePageMeta(
+    "Sign In | Wastedge Global Solutions PVT. LTD.",
+    "Sign in to manage your scrap pickup requests and track collector dispatch.",
+    "/login"
+  );
+
+  return (
+    <main id="main-content" className="min-h-screen bg-gray-50 flex flex-col">
+      <div className="flex-1 flex items-center justify-center px-4 py-14">
+        <div className="bg-white border border-gray-200 rounded-3xl p-8 md:p-10 max-w-md w-full shadow-sm animate-fade-in-up">
+          <button
+            type="button"
+            onClick={() => navigate("/")}
+            className="flex items-center gap-1.5 text-xs text-gray-500 font-bold hover:text-brand-green-700 mb-7 cursor-pointer transition-colors group"
+          >
+            <ArrowLeft size={15} className="group-hover:-translate-x-1 transition-transform" aria-hidden="true" />
+            <span>Back to Home</span>
+          </button>
+
+          <div className="mb-6">
+            <img
+              src="/logo-icon.png"
+              alt="Wastedge Global Solutions PVT. LTD. Logo"
+              className="w-12 h-12 object-contain mb-4"
+            />
+            <span className="text-[10px] bg-brand-green-50 border border-brand-green-200 text-brand-green-800 px-3 py-1 rounded-full font-bold uppercase tracking-wider inline-block mb-2">
+              Sign In
+            </span>
+            <h1 className="text-3xl font-extrabold text-gray-900 font-display">Welcome Back</h1>
+            <p className="text-sm text-gray-600 mt-1">Manage your scrap collections and track pickups.</p>
+          </div>
+
+          {loginError && (
+            <div className="bg-red-50 border border-red-200 text-red-700 p-3.5 rounded-xl text-xs font-semibold mb-4 flex gap-2 items-center animate-slide-down">
+              <ShieldAlert size={16} className="shrink-0 text-red-600" aria-hidden="true" />
+              <span>{loginError}</span>
+            </div>
+          )}
+
+          <div className="flex gap-2 mb-5 bg-gray-100 p-1.5 rounded-xl border border-gray-200">
+            {(["email", "phone"] as const).map((method) => (
+              <button
+                key={method}
+                type="button"
+                onClick={() => setLoginMethod(method)}
+                className={`flex-1 py-2.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+                  loginMethod === method
+                    ? "bg-brand-green-700 text-white shadow-xs"
+                    : "text-gray-600 hover:text-gray-900"
+                }`}
+              >
+                {method === "email" ? (
+                  <>
+                    <Mail size={14} aria-hidden="true" /> Email
+                  </>
+                ) : (
+                  <>
+                    <Smartphone size={14} aria-hidden="true" /> Phone OTP
+                  </>
+                )}
+              </button>
+            ))}
+          </div>
+
+          <form
+            onSubmit={loginMethod === "email" ? handleLoginSubmit : showOtpInput ? handleVerifyOtp : handleSendOtp}
+            className="space-y-4"
+          >
+            {loginMethod === "email" ? (
+              <>
+                <div>
+                  <label htmlFor="login-email" className="block text-xs font-bold text-gray-600 uppercase tracking-wider mb-1.5">
+                    Email Address
+                  </label>
+                  <input
+                    id="login-email"
+                    type="email"
+                    required
+                    value={loginEmail}
+                    onChange={(e) => setLoginEmail(e.target.value)}
+                    placeholder="e.g. customer@wastedge.in"
+                    className="w-full bg-gray-50 border border-gray-300 rounded-xl px-4 py-3.5 text-sm text-gray-900 placeholder:text-gray-400"
+                  />
+                </div>
+                <div>
+                  <div className="flex justify-between items-center mb-1.5">
+                    <label htmlFor="login-password" className="block text-xs font-bold text-gray-600 uppercase tracking-wider">
+                      Password
+                    </label>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        if (!loginEmail.trim()) {
+                          triggerToast("Enter your email address first to reset your password.", "warning");
+                          return;
+                        }
+                        const { error } = await supabase.auth.resetPasswordForEmail(loginEmail.trim());
+                        if (error) triggerToast(error.message, "warning");
+                        else triggerToast("Password reset link sent to your email.", "info");
+                      }}
+                      className="text-xs text-brand-green-700 hover:underline font-bold cursor-pointer"
+                    >
+                      Forgot?
+                    </button>
+                  </div>
+                  <input
+                    id="login-password"
+                    type="password"
+                    required
+                    value={loginPassword}
+                    onChange={(e) => setLoginPassword(e.target.value)}
+                    placeholder="••••••••"
+                    className="w-full bg-gray-50 border border-gray-300 rounded-xl px-4 py-3.5 text-sm text-gray-900"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  disabled={authLoading}
+                  className="w-full py-4 bg-brand-green-700 hover:bg-brand-green-800 text-white font-bold text-sm rounded-xl shadow-md transition-all cursor-pointer flex items-center justify-center gap-2 disabled:opacity-60"
+                >
+                  <span>{authLoading ? "Signing In..." : "Sign In"}</span>
+                  <ArrowRight size={16} aria-hidden="true" />
+                </button>
+              </>
+            ) : !showOtpInput ? (
+              <>
+                <div>
+                  <label htmlFor="login-phone" className="block text-xs font-bold text-gray-600 uppercase tracking-wider mb-1.5">
+                    Mobile Number (+91)
+                  </label>
+                  <input
+                    id="login-phone"
+                    type="tel"
+                    inputMode="numeric"
+                    required
+                    value={loginPhone}
+                    onChange={(e) => setLoginPhone(e.target.value.replace(/\D/g, ""))}
+                    placeholder="10-digit mobile number"
+                    maxLength={10}
+                    className="w-full bg-gray-50 border border-gray-300 rounded-xl px-4 py-3.5 text-sm text-gray-900 font-mono placeholder:text-gray-400"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  disabled={authLoading}
+                  className="w-full py-4 bg-brand-green-700 hover:bg-brand-green-800 text-white font-bold text-sm rounded-xl shadow-md transition-all cursor-pointer flex items-center justify-center gap-2 disabled:opacity-60"
+                >
+                  <span>{authLoading ? "Sending OTP..." : "Send OTP"}</span>
+                  <ArrowRight size={16} aria-hidden="true" />
+                </button>
+              </>
+            ) : (
+              <>
+                <div>
+                  <label htmlFor="login-otp" className="block text-xs font-bold text-gray-600 uppercase tracking-wider mb-1.5">
+                    Enter 6-Digit OTP
+                  </label>
+                  <input
+                    id="login-otp"
+                    type="text"
+                    inputMode="numeric"
+                    required
+                    value={otp}
+                    onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))}
+                    placeholder="000000"
+                    maxLength={6}
+                    className="w-full bg-gray-50 border border-gray-300 rounded-xl px-4 py-3.5 text-sm text-gray-900 font-mono tracking-widest text-center"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  disabled={authLoading}
+                  className="w-full py-4 bg-brand-green-700 hover:bg-brand-green-800 text-white font-bold text-sm rounded-xl shadow-md transition-all cursor-pointer flex items-center justify-center gap-2 disabled:opacity-60"
+                >
+                  <span>{authLoading ? "Verifying..." : "Verify OTP"}</span>
+                  <CheckCircle size={16} aria-hidden="true" />
+                </button>
+              </>
+            )}
+          </form>
+
+          <p className="text-center text-sm text-gray-600 mt-6">
+            Don&apos;t have an account?{" "}
+            <button
+              type="button"
+              onClick={() => {
+                setRegisterRoleField("customer");
+                navigate("/register");
+              }}
+              className="font-bold text-brand-green-700 hover:underline cursor-pointer"
+            >
+              Create one free
+            </button>
+          </p>
+        </div>
+      </div>
+    </main>
+  );
+}
+
+function RegisterPage({
+  regFullName,
+  setRegFullName,
+  regEmail,
+  setRegEmail,
+  regPhone,
+  setRegPhone,
+  regPassword,
+  setRegPassword,
+  regBusinessName,
+  setRegBusinessName,
+  regServiceAreas,
+  setRegServiceAreas,
+  registrationError,
+  handleRegisterSubmit,
+  registerRoleField,
+  setRegisterRoleField,
+  authLoading,
+}: any) {
+  const navigate = useNavigate();
+  usePageMeta(
+    "Create Account | Wastedge Global Solutions PVT. LTD.",
+    "Register as a customer to schedule doorstep scrap pickups or apply as a verified collection partner.",
+    "/register"
+  );
+
+  return (
+    <main id="main-content" className="min-h-screen bg-gray-50 flex flex-col">
+      <div className="flex-1 flex items-center justify-center px-4 py-14">
+        <div className="bg-white border border-gray-200 rounded-3xl p-8 md:p-10 max-w-md w-full shadow-sm animate-fade-in-up">
+          <button
+            type="button"
+            onClick={() => navigate("/")}
+            className="flex items-center gap-1.5 text-xs text-gray-500 font-bold hover:text-brand-green-700 mb-7 cursor-pointer transition-colors group"
+          >
+            <ArrowLeft size={15} className="group-hover:-translate-x-1 transition-transform" aria-hidden="true" />
+            <span>Back to Home</span>
+          </button>
+
+          <div className="mb-5">
+            <img
+              src="/logo-icon.png"
+              alt="Wastedge Global Solutions PVT. LTD. Logo"
+              className="w-12 h-12 object-contain mb-4"
+            />
+            <h1 className="text-3xl font-extrabold text-gray-900 font-display">Create Account</h1>
+            <p className="text-sm text-gray-600 mt-1">Sell household scrap or join as a verified collector.</p>
+          </div>
+
+          {/* Role selector */}
+          <div className="flex gap-2 mb-5 bg-gray-100 p-1.5 rounded-xl border border-gray-200">
+            {(["customer", "vendor"] as const).map((role) => (
+              <button
+                key={role}
+                type="button"
+                onClick={() => setRegisterRoleField(role)}
+                className={`flex-1 py-2.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+                  registerRoleField === role
+                    ? "bg-brand-green-700 text-white shadow-xs"
+                    : "text-gray-600 hover:text-gray-900"
+                }`}
+              >
+                {role === "customer" ? (
+                  <>
+                    <Home size={14} aria-hidden="true" /> Sell Scrap
+                  </>
+                ) : (
+                  <>
+                    <Truck size={14} aria-hidden="true" /> Collect Scrap
+                  </>
+                )}
+              </button>
+            ))}
+          </div>
+
+          {registrationError && (
+            <div className="bg-red-50 border border-red-200 text-red-700 p-3 rounded-xl text-xs font-semibold mb-4 flex gap-2 items-center animate-slide-down">
+              <ShieldAlert size={14} className="shrink-0" aria-hidden="true" />
+              <span>{registrationError}</span>
+            </div>
+          )}
+
+          <form onSubmit={handleRegisterSubmit} className="space-y-4">
+            {[
+              { id: "reg-name", label: "Full Name", value: regFullName, onChange: setRegFullName, placeholder: "e.g. Aarav Mehta", type: "text" },
+              { id: "reg-email", label: "Email Address", value: regEmail, onChange: setRegEmail, placeholder: "user@example.com", type: "email" },
+              {
+                id: "reg-phone",
+                label: "Mobile Number (+91)",
+                value: regPhone,
+                onChange: (val: string) => setRegPhone(val.replace(/\D/g, "")),
+                placeholder: "10-digit number",
+                type: "tel",
+                maxLength: 10,
+              },
+              { id: "reg-password", label: "Password", value: regPassword, onChange: setRegPassword, placeholder: "Minimum 6 characters", type: "password" },
+            ].map((f) => (
+              <div key={f.id}>
+                <label htmlFor={f.id} className="block text-xs font-bold text-gray-600 uppercase tracking-wider mb-1.5">
+                  {f.label}
+                </label>
+                <input
+                  id={f.id}
+                  type={f.type}
+                  required
+                  value={f.value}
+                  onChange={(e) => f.onChange(e.target.value)}
+                  placeholder={f.placeholder}
+                  maxLength={f.maxLength}
+                  className="w-full bg-gray-50 border border-gray-300 rounded-xl px-4 py-3.5 text-sm text-gray-900 placeholder:text-gray-400"
+                />
+              </div>
+            ))}
+
+            {registerRoleField === "vendor" && (
+              <div className="p-4 border border-brand-green-200 bg-brand-green-50 rounded-2xl space-y-3 animate-fade-in">
+                <span className="text-[10px] font-extrabold text-brand-green-800 uppercase tracking-wider">
+                  Collector Agency Details
+                </span>
+                <div>
+                  <label htmlFor="reg-biz" className="block text-xs font-bold text-gray-600 uppercase tracking-wider mb-1.5">
+                    Business Name
+                  </label>
+                  <input
+                    id="reg-biz"
+                    type="text"
+                    required
+                    value={regBusinessName}
+                    onChange={(e) => setRegBusinessName(e.target.value)}
+                    placeholder="e.g. South Delhi Green Recyclers"
+                    className="w-full bg-white border border-brand-green-200 rounded-xl px-4 py-3 text-sm text-gray-900 placeholder:text-gray-400"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="reg-areas" className="block text-xs font-bold text-gray-600 uppercase tracking-wider mb-1.5">
+                    Service PIN Codes (comma separated)
+                  </label>
+                  <input
+                    id="reg-areas"
+                    type="text"
+                    required
+                    value={regServiceAreas}
+                    onChange={(e) => setRegServiceAreas(e.target.value)}
+                    placeholder="e.g. 110044, 110020"
+                    className="w-full bg-white border border-brand-green-200 rounded-xl px-4 py-3 text-sm font-mono text-gray-900"
+                  />
+                </div>
+              </div>
+            )}
+
+            <button
+              type="submit"
+              disabled={authLoading}
+              className="w-full py-4 bg-brand-green-700 hover:bg-brand-green-800 text-white font-bold text-sm rounded-xl shadow-md transition-all cursor-pointer disabled:opacity-60"
+            >
+              {authLoading
+                ? "Creating Account..."
+                : `Create ${registerRoleField === "vendor" ? "Collector Account" : "Free Account"}`}
+            </button>
+          </form>
+
+          <p className="text-center text-sm text-gray-600 mt-6">
+            Already have an account?{" "}
+            <button type="button" onClick={() => navigate("/login")} className="font-bold text-brand-green-700 hover:underline cursor-pointer">
+              Sign In
+            </button>
+          </p>
+        </div>
+      </div>
+    </main>
+  );
+}
+
+// ──────────────────────────────────────────────────────────
+// MAIN APP
+// ──────────────────────────────────────────────────────────
+export default function App() {
+  const navigate = useNavigate();
+
+  const [activeUser, setActiveUser] = useState<Profile | null>(null);
+  const [toast, setToast] = useState<{ message: string; type: "success" | "info" | "warning"; show: boolean }>({
+    message: "",
+    type: "success",
+    show: false,
+  });
+  const [registerRoleField, setRegisterRoleField] = useState<"customer" | "vendor">("customer");
+  const [authLoading, setAuthLoading] = useState(false);
+
+  // Supabase Auth Listener
+  useEffect(() => {
+    const fetchProfile = async (userId: string) => {
+      const { data: profile } = await supabase.from("profiles").select("*").eq("id", userId).maybeSingle();
+      if (profile) {
+        setActiveUser(profile);
+      }
+    };
+
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (session?.user) {
+        fetchProfile(session.user.id);
+      }
+    });
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (session?.user) {
+        fetchProfile(session.user.id);
+      } else {
+        setActiveUser(null);
+      }
+    });
+
+    return () => subscription.unsubscribe();
+  }, []);
+
+  const triggerToast = (msg: string, type: "success" | "info" | "warning" = "success") => {
+    setToast({ message: msg, type, show: true });
+    setTimeout(() => setToast((prev) => ({ ...prev, show: false })), 4500);
+  };
+
+  // Data states
+  const [notifications, setNotifications] = useState<Notification[]>([]);
+  const [requests, setRequests] = useState<PickupRequest[]>([]);
+  const [allProfiles, setAllProfiles] = useState<Profile[]>([]);
+  const [vendors, setVendors] = useState<Vendor[]>([]);
+
+  // Login states
+  const [loginEmail, setLoginEmail] = useState("");
+  const [loginPassword, setLoginPassword] = useState("");
+  const [loginError, setLoginError] = useState("");
+  const [loginMethod, setLoginMethod] = useState<"email" | "phone">("email");
+  const [loginPhone, setLoginPhone] = useState("");
+  const [otp, setOtp] = useState("");
+  const [showOtpInput, setShowOtpInput] = useState(false);
+
+  // Register states
+  const [regFullName, setRegFullName] = useState("");
+  const [regEmail, setRegEmail] = useState("");
+  const [regPhone, setRegPhone] = useState("");
+  const [regPassword, setRegPassword] = useState("");
+  const [regBusinessName, setRegBusinessName] = useState("");
+  const [regServiceAreas, setRegServiceAreas] = useState("");
+  const [registrationError, setRegistrationError] = useState("");
+
+  useEffect(() => {
+    if (!activeUser) return;
+    const fetchAllData = async () => {
+      try {
+        const [{ data: reqs }, { data: profs }, { data: vends }, { data: notifs }] = await Promise.all([
+          supabase.from("pickup_requests").select("*").order("created_at", { ascending: false }),
+          supabase.from("profiles").select("*"),
+          supabase.from("vendors").select("*"),
+          supabase
+            .from("notifications")
+            .select("*")
+            .eq("user_id", activeUser.id)
+            .order("created_at", { ascending: false }),
+        ]);
+
+        if (reqs) setRequests(reqs as PickupRequest[]);
+        if (profs) setAllProfiles(profs as Profile[]);
+        if (vends) setVendors(vends as Vendor[]);
+        if (notifs) setNotifications(notifs as Notification[]);
+      } catch (err) {
+        console.error("Fetch error:", err);
+      }
+    };
+    fetchAllData();
+
+    const channel = supabase
+      .channel("public-changes")
+      .on("postgres_changes", { event: "*", schema: "public", table: "pickup_requests" }, () => {
+        fetchAllData();
+      })
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [activeUser]);
+
+  const handleLoginSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoginError("");
+    if (!loginEmail.trim() || !loginPassword) {
+      setLoginError("Please enter both email and password.");
+      return;
+    }
+
+    setAuthLoading(true);
+    try {
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email: loginEmail.trim(),
+        password: loginPassword,
+      });
+
+      if (error) {
+        setLoginError(error.message);
+        return;
+      }
+
+      let route = "/customer-dashboard";
+      if (data.user) {
+        const { data: profile } = await supabase.from("profiles").select("*").eq("id", data.user.id).maybeSingle();
+        let finalProfile: Profile | null = profile;
+
+        if (!finalProfile) {
+          const newProfile: Profile = {
+            id: data.user.id,
+            email: data.user.email || loginEmail.trim(),
+            full_name: "User",
+            phone: "0000000000",
+            role: "customer",
+            created_at: new Date().toISOString(),
+          };
+          await supabase.from("profiles").insert([newProfile]);
+          finalProfile = newProfile;
+        }
+
+        setActiveUser(finalProfile);
+        if (finalProfile.role === "admin") route = "/admin-dashboard";
+        else if (finalProfile.role === "vendor") route = "/vendor-dashboard";
+      }
+      triggerToast("Signed in successfully.");
+      navigate(route);
+    } finally {
+      setAuthLoading(false);
+    }
+  };
+
+  const handleSendOtp = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoginError("");
+    if (!/^[6-9]\d{9}$/.test(loginPhone)) {
+      setLoginError("Please enter a valid 10-digit Indian phone number.");
+      return;
+    }
+
+    setAuthLoading(true);
+    try {
+      const { error } = await supabase.auth.signInWithOtp({ phone: `+91${loginPhone}` });
+      if (error) {
+        setLoginError(error.message);
+      } else {
+        setShowOtpInput(true);
+        triggerToast("OTP sent to your mobile number.", "info");
+      }
+    } finally {
+      setAuthLoading(false);
+    }
+  };
+
+  const handleVerifyOtp = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoginError("");
+    if (!/^\d{6}$/.test(otp)) {
+      setLoginError("Please enter a valid 6-digit OTP.");
+      return;
+    }
+
+    setAuthLoading(true);
+    try {
+      const { data, error } = await supabase.auth.verifyOtp({
+        phone: `+91${loginPhone}`,
+        token: otp,
+        type: "sms",
+      });
+      if (error) {
+        setLoginError(error.message);
+        return;
+      }
+
+      if (data.user) {
+        const { data: profile } = await supabase.from("profiles").select("*").eq("id", data.user.id).maybeSingle();
+        let finalProfile: Profile | null = profile;
+        if (!finalProfile) {
+          const newProfile: Profile = {
+            id: data.user.id,
+            email: data.user.email || "",
+            full_name: "User",
+            phone: loginPhone,
+            role: "customer",
+            created_at: new Date().toISOString(),
+          };
+          const { error: insertError } = await supabase.from("profiles").insert([newProfile]);
+          if (insertError) {
+            triggerToast(`Profile setup error: ${insertError.message}`, "warning");
+          }
+          finalProfile = newProfile;
+        }
+
+        setActiveUser(finalProfile);
+        triggerToast("Signed in successfully.");
+        if (finalProfile.role === "admin") navigate("/admin-dashboard");
+        else if (finalProfile.role === "vendor") navigate("/vendor-dashboard");
+        else navigate("/customer-dashboard");
+      }
+    } finally {
+      setAuthLoading(false);
+    }
+  };
+
+  const handleRegisterSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setRegistrationError("");
+    if (!regFullName.trim() || !regEmail.trim() || !regPhone.trim() || !regPassword) {
+      setRegistrationError("All fields are required.");
+      return;
+    }
+    if (!/^[6-9]\d{9}$/.test(regPhone.trim())) {
+      setRegistrationError("Phone must be a valid 10-digit Indian mobile number.");
+      return;
+    }
+    if (regPassword.length < 6) {
+      setRegistrationError("Password must be at least 6 characters.");
+      return;
+    }
+
+    if (registerRoleField === "vendor") {
+      if (!regBusinessName.trim()) {
+        setRegistrationError("Business name is required.");
+        return;
+      }
+      const initialCodes = regServiceAreas
+        .split(",")
+        .map((c) => c.trim())
+        .filter((c) => c.length > 0);
+      if (initialCodes.length === 0) {
+        setRegistrationError("At least one service PIN code is required.");
+        return;
+      }
+    }
+
+    setAuthLoading(true);
+    try {
+      const { data, error } = await supabase.auth.signUp({
+        email: regEmail.trim(),
+        password: regPassword,
+      });
+
+      if (error) {
+        setRegistrationError(error.message);
+        return;
+      }
+
+      if (data.user) {
+        const { error: profileError } = await supabase.from("profiles").insert([
+          {
+            id: data.user.id,
+            email: regEmail.toLowerCase().trim(),
+            full_name: regFullName.trim(),
+            phone: regPhone.trim(),
+            role: registerRoleField,
+          },
+        ]);
+
+        if (profileError) {
+          setRegistrationError(profileError.message);
+          return;
+        }
+
+        if (registerRoleField === "vendor") {
+          const initialCodes = regServiceAreas
+            .split(",")
+            .map((c) => c.trim())
+            .filter((c) => c.length > 0);
+          await supabase.from("vendors").insert([
+            {
+              user_id: data.user.id,
+              business_name: regBusinessName.trim(),
+              service_areas: initialCodes,
+              verification_status: "pending",
+            },
+          ]);
+        }
+
+        triggerToast(`Account created! Welcome, ${regFullName.trim()}.`);
+        navigate(registerRoleField === "vendor" ? "/vendor-dashboard" : "/customer-dashboard");
+
+        setRegFullName("");
+        setRegEmail("");
+        setRegPhone("");
+        setRegPassword("");
+        setRegBusinessName("");
+        setRegServiceAreas("");
+      }
+    } finally {
+      setAuthLoading(false);
+    }
+  };
+
+  const handleLogout = async () => {
+    await supabase.auth.signOut();
+    setActiveUser(null);
+    navigate("/");
+  };
+
+  const handleNavigateDashboard = () => {
+    if (!activeUser) {
+      navigate("/login");
+      return;
+    }
+    if (activeUser.role === "admin") navigate("/admin-dashboard");
+    else if (activeUser.role === "vendor") navigate("/vendor-dashboard");
+    else navigate("/customer-dashboard");
+  };
+
+  const handleCreatePickupRequest = async (payload: any): Promise<boolean> => {
+    if (!activeUser) return false;
+    const reqId = "REQ-" + Date.now().toString(36).toUpperCase() + Math.floor(Math.random() * 1000);
+    const now = new Date().toISOString();
+    const { error } = await supabase.from("pickup_requests").insert({
+      id: reqId,
+      customer_id: activeUser.id,
+      ...payload,
+    });
+    if (error) {
+      triggerToast("Error booking: " + error.message, "warning");
+      return false;
+    }
+    triggerToast("Pickup request scheduled successfully!", "success");
+    setRequests((prev) => [
+      {
+        id: reqId,
+        customer_id: activeUser.id,
+        status: "pending",
+        created_at: now,
+        updated_at: now,
+        ...payload,
+      } as PickupRequest,
+      ...prev,
+    ]);
+    return true;
+  };
+
+  const handleCancelRequest = async (requestId: string) => {
+    const { error } = await supabase.from("pickup_requests").update({ status: "cancelled" }).eq("id", requestId);
+    if (error) {
+      triggerToast("Could not cancel request: " + error.message, "warning");
+      return;
+    }
+    setRequests((prev) => prev.map((r) => (r.id === requestId ? { ...r, status: "cancelled" } : r)));
+    triggerToast("Pickup request cancelled.", "info");
+  };
+
+  const handleUpdateProfile = async (name: string, phone: string) => {
+    if (!activeUser) return;
+    const { error } = await supabase
+      .from("profiles")
+      .update({ full_name: name.trim(), phone: phone.trim() })
+      .eq("id", activeUser.id);
+    if (error) {
+      triggerToast("Failed to update profile: " + error.message, "warning");
+      return;
+    }
+    setActiveUser((prev) => (prev ? { ...prev, full_name: name.trim(), phone: phone.trim() } : prev));
+    triggerToast("Profile updated successfully.");
+  };
+
+  const handleMarkNotificationRead = async (notifId: string) => {
+    await supabase.from("notifications").update({ is_read: true }).eq("id", notifId);
+    setNotifications((prev) => prev.map((n) => (n.id === notifId ? { ...n, is_read: true } : n)));
+  };
+
+  const handleAssignVendorByAdmin = async (requestId: string, vendorId: string) => {
+    const { error } = await supabase
+      .from("pickup_requests")
+      .update({ vendor_id: vendorId, status: "assigned" })
+      .eq("id", requestId);
+    if (error) {
+      triggerToast("Assignment failed: " + error.message, "warning");
+      return;
+    }
+    setRequests((prev) =>
+      prev.map((r) => (r.id === requestId ? { ...r, vendor_id: vendorId, status: "assigned" } : r))
+    );
+    triggerToast("Collector assigned successfully.");
+  };
+
+  const handleUpdateStatusByAdmin = async (requestId: string, status: PickupRequestStatus) => {
+    const { error } = await supabase.from("pickup_requests").update({ status }).eq("id", requestId);
+    if (error) {
+      triggerToast("Status update failed: " + error.message, "warning");
+      return;
+    }
+    setRequests((prev) => prev.map((r) => (r.id === requestId ? { ...r, status } : r)));
+    triggerToast(`Status updated to ${status}.`);
+  };
+
+  const handleDeleteRequestByAdmin = async (requestId: string) => {
+    const { error } = await supabase.from("pickup_requests").delete().eq("id", requestId);
+    if (error) {
+      triggerToast("Delete failed: " + error.message, "warning");
+      return;
+    }
+    setRequests((prev) => prev.filter((r) => r.id !== requestId));
+    triggerToast("Request deleted.", "info");
+  };
+
+  const handleApproveVendorByAdmin = async (vendorId: string) => {
+    const { error } = await supabase.from("vendors").update({ verification_status: "approved" }).eq("id", vendorId);
+    if (error) {
+      triggerToast("Approval failed: " + error.message, "warning");
+      return;
+    }
+    setVendors((prev) => prev.map((v) => (v.id === vendorId ? { ...v, verification_status: "approved" } : v)));
+    triggerToast("Collector approved.");
+  };
+
+  const handleRejectVendorByAdmin = async (vendorId: string, reason: string) => {
+    const { error } = await supabase
+      .from("vendors")
+      .update({ verification_status: "rejected", rejection_reason: reason })
+      .eq("id", vendorId);
+    if (error) {
+      triggerToast("Rejection failed: " + error.message, "warning");
+      return;
+    }
+    setVendors((prev) =>
+      prev.map((v) => (v.id === vendorId ? { ...v, verification_status: "rejected", rejection_reason: reason } : v))
+    );
+    triggerToast("Collector rejected.", "info");
+  };
+
+  const handleDeleteUserByAdmin = async (userId: string) => {
+    const { error } = await supabase.from("profiles").delete().eq("id", userId);
+    if (error) {
+      triggerToast("User deletion failed: " + error.message, "warning");
+      return;
+    }
+    setAllProfiles((prev) => prev.filter((p) => p.id !== userId));
+    triggerToast("User removed.", "info");
+  };
+
+  const PublicLayout = ({ children }: { children: React.ReactNode }) => (
+    <>
+      <LiveRateTicker />
+      <Navbar activeUser={activeUser} onLogout={handleLogout} onNavigateDashboard={handleNavigateDashboard} />
+      {children}
+      <Footer />
+    </>
+  );
+
+  const DashboardLayout = ({ children }: { children: React.ReactNode }) => (
+    <div className="min-h-screen bg-gray-50 flex flex-col relative">{children}</div>
+  );
+
+  return (
+    <div className="antialiased">
+      {/* Global Toast */}
+      {toast.show && (
+        <div role="status" aria-live="polite" className="fixed top-6 left-1/2 -translate-x-1/2 z-[100] max-w-sm w-full px-4 animate-slide-down">
+          <div
+            className={`p-4 rounded-2xl shadow-xl flex gap-3 text-sm font-semibold items-center ${
+              toast.type === "success"
+                ? "bg-brand-green-700 text-white"
+                : toast.type === "warning"
+                  ? "bg-red-600 text-white"
+                  : "bg-gray-900 text-white"
+            }`}
+          >
+            {toast.type === "success" && <CheckCircle size={18} className="shrink-0" aria-hidden="true" />}
+            {toast.type === "warning" && <ShieldAlert size={18} className="shrink-0" aria-hidden="true" />}
+            {toast.type === "info" && <Info size={18} className="shrink-0" aria-hidden="true" />}
+            <p className="flex-1 leading-snug text-sm">{toast.message}</p>
+          </div>
+        </div>
+      )}
+
+      <Suspense fallback={<RouteFallback />}>
+        <Routes>
+          {/* Public pages */}
+          <Route path="/" element={<PublicLayout><HomePage /></PublicLayout>} />
+          <Route
+            path="/book"
+            element={
+              <PublicLayout>
+                <BookPage
+                  activeUser={activeUser}
+                  db={{ requests, vendors, profiles: allProfiles }}
+                  onInstantDirectBooking={handleCreatePickupRequest}
+                />
+              </PublicLayout>
+            }
+          />
+          <Route path="/about" element={<PublicLayout><AboutPage /></PublicLayout>} />
+          <Route path="/rates" element={<PublicLayout><RatesPage /></PublicLayout>} />
+          <Route path="/terms" element={<PublicLayout><TermsPage /></PublicLayout>} />
+          <Route path="/subdomains" element={<PublicLayout><SubdomainsPage /></PublicLayout>} />
+
+          {/* Auth pages */}
+          <Route
+            path="/login"
+            element={
+              <PublicLayout>
+                <LoginPage
+                  loginEmail={loginEmail}
+                  setLoginEmail={setLoginEmail}
+                  loginPassword={loginPassword}
+                  setLoginPassword={setLoginPassword}
+                  loginError={loginError}
+                  handleLoginSubmit={handleLoginSubmit}
+                  triggerToast={triggerToast}
+                  setRegisterRoleField={setRegisterRoleField}
+                  loginMethod={loginMethod}
+                  setLoginMethod={setLoginMethod}
+                  loginPhone={loginPhone}
+                  setLoginPhone={setLoginPhone}
+                  otp={otp}
+                  setOtp={setOtp}
+                  showOtpInput={showOtpInput}
+                  handleSendOtp={handleSendOtp}
+                  handleVerifyOtp={handleVerifyOtp}
+                  authLoading={authLoading}
+                />
+              </PublicLayout>
+            }
+          />
+          <Route
+            path="/register"
+            element={
+              <PublicLayout>
+                <RegisterPage
+                  regFullName={regFullName}
+                  setRegFullName={setRegFullName}
+                  regEmail={regEmail}
+                  setRegEmail={setRegEmail}
+                  regPhone={regPhone}
+                  setRegPhone={setRegPhone}
+                  regPassword={regPassword}
+                  setRegPassword={setRegPassword}
+                  regBusinessName={regBusinessName}
+                  setRegBusinessName={setRegBusinessName}
+                  regServiceAreas={regServiceAreas}
+                  setRegServiceAreas={setRegServiceAreas}
+                  registrationError={registrationError}
+                  handleRegisterSubmit={handleRegisterSubmit}
+                  registerRoleField={registerRoleField}
+                  setRegisterRoleField={setRegisterRoleField}
+                  authLoading={authLoading}
+                />
+              </PublicLayout>
+            }
+          />
+
+          {/* Protected dashboards */}
+          <Route
+            path="/customer-dashboard"
+            element={
+              activeUser && (activeUser.role === "customer" || activeUser.role === "admin") ? (
+                <DashboardLayout>
+                  <CustomerDashboard
+                    profile={activeUser}
+                    requests={requests}
+                    categories={SEED_CATEGORIES}
+                    notifications={notifications}
+                    allProfiles={allProfiles}
+                    onLogout={handleLogout}
+                    onCreateRequest={handleCreatePickupRequest}
+                    onCancelRequest={handleCancelRequest}
+                    onUpdateProfile={handleUpdateProfile}
+                    onMarkNotificationRead={handleMarkNotificationRead}
+                    onSwitchToVendor={() => navigate("/vendor-dashboard")}
+                  />
+                </DashboardLayout>
+              ) : (
+                <Navigate to="/login" replace />
+              )
+            }
+          />
+          <Route
+            path="/vendor-dashboard"
+            element={
+              activeUser && (activeUser.role === "vendor" || activeUser.role === "admin") ? (
+                <DashboardLayout>
+                  <VendorDashboard
+                    profile={activeUser}
+                    requests={requests}
+                    categories={SEED_CATEGORIES}
+                    notifications={notifications}
+                    allProfiles={allProfiles}
+                    onLogout={handleLogout}
+                    onCreateRequest={handleCreatePickupRequest}
+                    onCancelRequest={handleCancelRequest}
+                    onUpdateProfile={handleUpdateProfile}
+                    onMarkNotificationRead={handleMarkNotificationRead}
+                    onSwitchToCustomer={() => navigate("/customer-dashboard")}
+                  />
+                </DashboardLayout>
+              ) : (
+                <Navigate to="/login" replace />
+              )
+            }
+          />
+          <Route
+            path="/admin-dashboard"
+            element={
+              activeUser && activeUser.role === "admin" ? (
+                <DashboardLayout>
+                  <AdminDashboard
+                    profile={activeUser}
+                    profiles={allProfiles}
+                    vendors={vendors}
+                    requests={requests}
+                    categories={SEED_CATEGORIES}
+                    notifications={notifications}
+                    onLogout={handleLogout}
+                    onAssignVendor={handleAssignVendorByAdmin}
+                    onUpdateStatusByAdmin={handleUpdateStatusByAdmin}
+                    onDeleteRequest={handleDeleteRequestByAdmin}
+                    onApproveVendor={handleApproveVendorByAdmin}
+                    onRejectVendor={handleRejectVendorByAdmin}
+                    onDeleteUser={handleDeleteUserByAdmin}
+                  />
+                </DashboardLayout>
+              ) : (
+                <Navigate to="/login" replace />
+              )
+            }
+          />
+
+          {/* Catch-all */}
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </Suspense>
+    </div>
+  );
+}

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none">
+  <defs>
+    <radialGradient id="sh" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#000" stop-opacity="0.16"/><stop offset="100%" stop-color="#000" stop-opacity="0"/></radialGradient>
+    <linearGradient id="pet1" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#BAE6FD"/><stop offset="50%" stop-color="#38BDF8" stop-opacity="0.75"/><stop offset="100%" stop-color="#0284C7" stop-opacity="0.85"/></linearGradient>
+    <linearGradient id="pet2" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#A7F3D0"/><stop offset="55%" stop-color="#34D399" stop-opacity="0.75"/><stop offset="100%" stop-color="#059669" stop-opacity="0.85"/></linearGradient>
+  </defs>
+  <ellipse cx="128" cy="208" rx="76" ry="15" fill="url(#sh)"/>
+  <!-- Back-right Teal PET bottle -->
+  <g transform="translate(154,132) rotate(10) translate(-154,-132)">
+    <rect x="142" y="52" width="24" height="14" rx="3" fill="#0D9488"/>
+    <path d="M138 66 L170 66 L180 94 L180 184 C180 192 174 196 164 196 L144 196 C134 196 128 192 128 184 L128 94 Z" fill="url(#pet2)"/>
+    <rect x="132" y="112" width="44" height="34" rx="4" fill="#FFFFFF" opacity="0.45"/>
+    <line x1="136" y1="84" x2="136" y2="182" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity="0.55"/>
+  </g>
+  <!-- Front-left Sky Blue PET bottle -->
+  <rect x="78" y="42" width="28" height="15" rx="3.5" fill="#0369A1"/>
+  <path d="M74 57 L110 57 L122 90 L122 190 C122 199 115 204 104 204 L80 204 C69 204 62 199 62 190 L62 90 Z" fill="url(#pet1)"/>
+  <!-- Ribbed bottle rings -->
+  <g stroke="#0369A1" stroke-width="2" opacity="0.35">
+    <line x1="65" y1="106" x2="119" y2="106"/><line x1="65" y1="158" x2="119" y2="158"/><line x1="65" y1="172" x2="119" y2="172"/>
+  </g>
+  <rect x="64" y="116" width="56" height="34" rx="4" fill="#FFFFFF" opacity="0.5"/>
+  <line x1="72" y1="84" x2="72" y2="190" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" opacity="0.65"/>
+</svg>

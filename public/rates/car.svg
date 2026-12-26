@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none">
+  <defs>
+    <radialGradient id="sh" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#000" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#000" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="carBody" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#C8D0D8"/>
+      <stop offset="55%" stop-color="#8F99A5"/>
+      <stop offset="100%" stop-color="#5E6772"/>
+    </linearGradient>
+    <linearGradient id="roof" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#DCE2E8"/>
+      <stop offset="100%" stop-color="#AEB8C4"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="128" cy="186" rx="102" ry="18" fill="url(#sh)"/>
+  <!-- Cabin Roof & Pillars -->
+  <path d="M58 112 L84 78 C90 72 100 70 116 70 L146 70 C158 70 168 74 178 84 L200 110 Z" fill="url(#roof)"/>
+  <!-- Windows -->
+  <path d="M68 110 L88 83 C92 79 98 78 106 78 L122 78 L122 110 Z" fill="#2E3742"/>
+  <path d="M128 78 L145 78 C154 78 161 81 168 88 L188 110 L128 110 Z" fill="#2E3742"/>
+  <!-- Main Lower Car Body -->
+  <path d="M36 122 C38 112 46 108 58 108 L200 108 C216 110 226 118 228 132 L228 152 C228 158 222 162 214 162 L44 162 C36 162 32 156 32 148 Z" fill="url(#carBody)"/>
+  <!-- Front Bumper & Grille -->
+  <path d="M214 134 L227 134 L226 154 L214 154 Z" fill="#3B424B"/>
+  <!-- Headlight & Taillight -->
+  <path d="M206 118 L222 122 C224 125 223 130 218 131 L204 129 Z" fill="#F8FAFC"/>
+  <path d="M35 120 L48 118 L48 130 L34 130 Z" fill="#EF4444"/>
+  <!-- Door Handles -->
+  <rect x="100" y="122" width="12" height="4" rx="2" fill="#47505A"/>
+  <rect x="150" y="122" width="12" height="4" rx="2" fill="#47505A"/>
+  <!-- Wheel Arches & Wheels -->
+  <circle cx="74" cy="158" r="24" fill="#252A30"/>
+  <circle cx="74" cy="158" r="13" fill="#CBD3DC"/>
+  <circle cx="74" cy="158" r="5" fill="#4A525D"/>
+  <circle cx="186" cy="158" r="24" fill="#252A30"/>
+  <circle cx="186" cy="158" r="13" fill="#CBD3DC"/>
+  <circle cx="186" cy="158" r="5" fill="#4A525D"/>
+</svg>

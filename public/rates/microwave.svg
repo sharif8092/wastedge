@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none">
+  <defs>
+    <radialGradient id="sh" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#000" stop-opacity="0.16"/><stop offset="100%" stop-color="#000" stop-opacity="0"/></radialGradient>
+    <linearGradient id="mwTop" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#E2E8F0"/><stop offset="100%" stop-color="#94A3B8"/></linearGradient>
+    <linearGradient id="mwFront" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#F8FAFC"/><stop offset="100%" stop-color="#CBD5E1"/></linearGradient>
+    <linearGradient id="mwSide" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#94A3B8"/><stop offset="100%" stop-color="#64748B"/></linearGradient>
+  </defs>
+  <ellipse cx="128" cy="196" rx="92" ry="17" fill="url(#sh)"/>
+  <!-- Top -->
+  <path d="M36 94 L112 58 L220 98 L144 134 Z" fill="url(#mwTop)"/>
+  <!-- Right Side -->
+  <path d="M144 134 L220 98 L220 158 L144 196 Z" fill="url(#mwSide)"/>
+  <!-- Front Body -->
+  <path d="M36 94 L144 134 L144 196 L36 156 Z" fill="url(#mwFront)" stroke="#94A3B8" stroke-width="1"/>
+  <!-- Black Tempered Glass Door -->
+  <path d="M44 104 L112 130 L112 178 L44 152 Z" fill="#0F172A"/>
+  <path d="M48 110 L82 122 L66 156 L48 148 Z" fill="#38BDF8" opacity="0.22"/>
+  <!-- Sleek Brushed Handle -->
+  <line x1="104" y1="132" x2="104" y2="168" stroke="#CBD5E1" stroke-width="4" stroke-linecap="round"/>
+  <!-- Digital LED Touch Panel on Right -->
+  <path d="M118 132 L138 140 L138 186 L118 178 Z" fill="#1E293B"/>
+  <rect x="122" y="138" width="12" height="7" rx="1" transform="skewY(21)" fill="#10B981"/>
+  <circle cx="128" cy="168" r="5" fill="#94A3B8"/>
+</svg>

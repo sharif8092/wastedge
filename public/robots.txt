@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /customer-dashboard
+Disallow: /vendor-dashboard
+Disallow: /admin-dashboard
+Disallow: /subdomains
+
+Sitemap: https://wastedge.in/sitemap.xml

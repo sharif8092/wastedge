@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 180" fill="none">
+  <defs>
+    <radialGradient id="s5" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#0A0F0C" stop-opacity="0.14"/><stop offset="100%" stop-color="#0A0F0C" stop-opacity="0"/></radialGradient>
+    <linearGradient id="eco" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#4CC96F"/><stop offset="100%" stop-color="#157A36"/></linearGradient>
+  </defs>
+  <ellipse cx="110" cy="154" rx="72" ry="14" fill="url(#s5)"/>
+  <!-- Isometric Circular Ring Base -->
+  <ellipse cx="110" cy="108" rx="66" ry="34" fill="#F2FBF4" stroke="#87DF9F" stroke-width="3"/>
+  <ellipse cx="110" cy="108" rx="46" ry="22" fill="#FFFFFF" stroke="#28AC4D" stroke-width="2" stroke-dasharray="6 5"/>
+  <!-- 3D Upright Leaf Emblem -->
+  <path d="M110 114 C82 104 72 68 96 36 C126 52 138 86 110 114 Z" fill="url(#eco)"/>
+  <path d="M110 114 C122 96 132 76 146 64 C148 92 132 110 110 114 Z" fill="#135A2A"/>
+  <path d="M106 110 L102 56" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/>
+</svg>
