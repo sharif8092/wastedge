@@ -20,7 +20,7 @@ import {
   Home,
   Truck,
 } from "lucide-react";
-import { supabase } from "./lib/supabase";
+import { createSignupClient, supabase } from "./lib/supabase";
 
 const CustomerDashboard = lazy(() =>
   import("./components/CustomerDashboard").then((m) => ({ default: m.CustomerDashboard }))
@@ -371,6 +371,10 @@ function RegisterPage({
 // ──────────────────────────────────────────────────────────
 // MAIN APP
 // ──────────────────────────────────────────────────────────
+const DashboardLayout = ({ children }: { children: React.ReactNode }) => (
+  <div className="min-h-screen bg-gray-50 flex flex-col relative">{children}</div>
+);
+
 export default function App() {
   const navigate = useNavigate();
 
@@ -467,9 +471,15 @@ export default function App() {
   const [registrationError, setRegistrationError] = useState("");
 
   useEffect(() => {
+    setRequests([]);
+    setAllProfiles([]);
+    setVendors([]);
+    setNotifications([]);
     if (!activeUserId) return;
+    let refreshId = 0;
     const fetchAllData = async () => {
       try {
+        const currentRefresh = ++refreshId;
         const [requestsResult, profilesResult, vendorsResult, notificationsResult] = await Promise.allSettled([
           supabase.from("pickup_requests").select("*").order("created_at", { ascending: false }),
           supabase.from("profiles").select("*"),
@@ -481,6 +491,7 @@ export default function App() {
             .order("created_at", { ascending: false }),
         ]);
 
+        if (refreshId !== currentRefresh) return;
         const results = [
           { name: "pickup requests", result: requestsResult, setter: setRequests },
           { name: "profiles", result: profilesResult, setter: setAllProfiles },
@@ -526,6 +537,7 @@ export default function App() {
     document.addEventListener("visibilitychange", refreshOnVisible);
 
     return () => {
+      refreshId++;
       window.clearInterval(refreshInterval);
       document.removeEventListener("visibilitychange", refreshOnVisible);
       supabase.removeChannel(channel);
@@ -554,7 +566,11 @@ export default function App() {
 
       let route = "/customer-dashboard";
       if (data.user) {
-        const { data: profile } = await supabase.from("profiles").select("*").eq("id", data.user.id).maybeSingle();
+        const { data: profile, error: profileError } = await supabase.from("profiles").select("*").eq("id", data.user.id).maybeSingle();
+        if (profileError) {
+          setLoginError("Could not load your profile. Please try again.");
+          return;
+        }
         let finalProfile: Profile | null = profile;
 
         if (!finalProfile) {
@@ -566,7 +582,11 @@ export default function App() {
             role: "customer",
             created_at: new Date().toISOString(),
           };
-          await supabase.from("profiles").insert([newProfile]);
+          const { error: insertError } = await supabase.from("profiles").insert([newProfile]);
+          if (insertError) {
+            setLoginError("Could not create your profile. Please try again.");
+            return;
+          }
           finalProfile = newProfile;
         }
 
@@ -693,7 +713,7 @@ export default function App() {
     else navigate("/customer-dashboard");
   };
 
-  const handleCreatePickupRequest = async (payload: any): Promise<boolean> => {
+  const handleCreatePickupRequest = async (payload: any): Promise<PickupRequest | null> => {
     const reqId = "REQ-" + Date.now().toString(36).toUpperCase() + Math.floor(Math.random() * 1000);
     const now = new Date().toISOString();
     const { guest_name, guest_phone, ...bookingPayload } = payload;
@@ -708,30 +728,18 @@ export default function App() {
           }),
       ...bookingPayload,
     };
-    const { data: createdRequest, error } = await supabase
-      .from("pickup_requests")
-      .insert(requestRecord)
-      .select("*")
-      .single();
+    // Guests can insert but cannot read pickup records under RLS.
+    const { error } = await supabase.from("pickup_requests").insert(requestRecord);
     if (error) {
       triggerToast("Error booking: " + error.message, "warning");
-      return false;
+      return null;
     }
+    const created: PickupRequest = { ...requestRecord, created_at: now, updated_at: now };
     triggerToast("Pickup request scheduled successfully!", "success");
-    setRequests((prev) => [
-      (createdRequest as PickupRequest) || ({
-        id: reqId,
-        customer_id: activeUser?.id || null,
-        guest_name,
-        guest_phone,
-        status: "pending",
-        created_at: now,
-        updated_at: now,
-        ...bookingPayload,
-      } as PickupRequest),
-      ...prev.filter((request) => request.id !== reqId),
-    ]);
-    return true;
+    if (activeUser) {
+      setRequests(prev => [created, ...prev.filter(request => request.id !== reqId)]);
+    }
+    return created;
   };
 
   const handleCancelRequest = async (requestId: string) => {
@@ -786,7 +794,7 @@ export default function App() {
     }
 
     try {
-      const { data: signupData, error: signupError } = await supabase.auth.signUp({
+      const { data: signupData, error: signupError } = await createSignupClient().auth.signUp({
         email,
         password,
       });
@@ -795,56 +803,34 @@ export default function App() {
         return false;
       }
 
-      const collectorId = signupData.user.id;
-      const { error: profileError } = await supabase.from("profiles").insert([
-        {
-          id: collectorId,
-          email,
-          full_name: fullName,
-          phone,
-          role: "vendor",
-          created_at: new Date().toISOString(),
-        },
-      ]);
-      if (profileError) {
-        triggerToast(`${accountLabel} profile creation failed: ` + profileError.message, "warning");
+      if (signupData.user.identities?.length === 0) {
+        triggerToast("This email is already registered.", "warning");
         return false;
       }
+      const collectorId = signupData.user.id;
+      const { data: createdVendor, error: vendorError } = await supabase
+        .rpc("register_service_profile", {
+          profile_id: collectorId,
+          contact_email: email.toLowerCase(),
+          contact_name: fullName,
+          contact_phone: phone,
+          business: businessName,
+          areas: serviceAreas,
+          kind: accountType,
+        })
+        .single<Vendor>();
 
-      const serviceProfile = {
-        user_id: collectorId,
-        business_name: businessName,
-        service_areas: serviceAreas,
-        verification_status: "approved",
-        created_at: new Date().toISOString(),
-      };
-      let serviceResult = await supabase
-        .from("vendors")
-        .insert([{ ...serviceProfile, account_type: accountType }])
-        .select("*")
-        .single();
-
-      if (serviceResult.error?.code === "PGRST204") {
-        serviceResult = await supabase
-          .from("vendors")
-          .insert([serviceProfile])
-          .select("*")
-          .single();
-      }
-
-      const createdVendor = serviceResult.data;
-      const vendorError = serviceResult.error;
       if (vendorError || !createdVendor) {
         triggerToast(`${accountLabel} service profile failed: ` + (vendorError?.message || "Unknown error"), "warning");
         return false;
       }
 
       setVendors((prev) => [
-        ...prev,
+        ...prev.filter(v => v.id !== createdVendor.id),
         { ...(createdVendor as Vendor), account_type: accountType },
       ]);
       setAllProfiles((prev) => [
-        ...prev,
+        ...prev.filter(p => p.id !== collectorId),
         {
           id: collectorId,
           email,
@@ -856,11 +842,9 @@ export default function App() {
       ]);
       triggerToast(`${accountLabel} account created and ready to use.`);
       return true;
-    } finally {
-      await supabase.auth.setSession({
-        access_token: adminSession.access_token,
-        refresh_token: adminSession.refresh_token,
-      });
+    } catch (error) {
+      triggerToast(error instanceof Error ? error.message : "Account creation failed.", "warning");
+      return false;
     }
   };
 
@@ -906,30 +890,30 @@ export default function App() {
   const handleAssignVendorByAdmin = async (requestId: string, vendorId: string) => {
     const { error } = await supabase
       .from("pickup_requests")
-      .update({ vendor_id: vendorId, status: "assigned" })
-      .eq("id", requestId);
+      .update({ vendor_id: vendorId || null, status: vendorId ? "assigned" : "pending" })
+      .eq("id", requestId).select("id").single();
     if (error) {
       triggerToast("Assignment failed: " + error.message, "warning");
       return;
     }
     setRequests((prev) =>
-      prev.map((r) => (r.id === requestId ? { ...r, vendor_id: vendorId, status: "assigned" } : r))
+      prev.map((r) => (r.id === requestId ? { ...r, vendor_id: vendorId || null, status: vendorId ? "assigned" : "pending" } : r))
     );
-    triggerToast("Collector assigned successfully.");
+    triggerToast(vendorId ? "Collector assigned successfully." : "Collector unassigned.");
   };
 
   const handleUpdateStatusByAdmin = async (requestId: string, status: PickupRequestStatus) => {
-    const { error } = await supabase.from("pickup_requests").update({ status }).eq("id", requestId);
+    const { error } = await supabase.from("pickup_requests").update(status === "pending" ? { status, vendor_id: null } : { status }).eq("id", requestId).select("id").single();
     if (error) {
       triggerToast("Status update failed: " + error.message, "warning");
       return;
     }
-    setRequests((prev) => prev.map((r) => (r.id === requestId ? { ...r, status } : r)));
+    setRequests((prev) => prev.map((r) => (r.id === requestId ? { ...r, status, vendor_id: status === "pending" ? null : r.vendor_id } : r)));
     triggerToast(`Status updated to ${status}.`);
   };
 
   const handleDeleteRequestByAdmin = async (requestId: string) => {
-    const { error } = await supabase.from("pickup_requests").delete().eq("id", requestId);
+    const { error } = await supabase.from("pickup_requests").delete().eq("id", requestId).select("id").single();
     if (error) {
       triggerToast("Delete failed: " + error.message, "warning");
       return;
@@ -941,12 +925,12 @@ export default function App() {
   const handleApproveVendorByAdmin = async (vendorId: string) => {
     const accountType = vendors.find((vendor) => vendor.id === vendorId)?.account_type || "vendor";
     const accountLabel = accountType === "collector" ? "Collector" : "Vendor";
-    const { error } = await supabase.from("vendors").update({ verification_status: "approved" }).eq("id", vendorId);
+    const { error } = await supabase.from("vendors").update({ verification_status: "approved", rejection_reason: null }).eq("id", vendorId).select("id").single();
     if (error) {
       triggerToast("Approval failed: " + error.message, "warning");
       return;
     }
-    setVendors((prev) => prev.map((v) => (v.id === vendorId ? { ...v, verification_status: "approved" } : v)));
+    setVendors((prev) => prev.map((v) => (v.id === vendorId ? { ...v, verification_status: "approved", rejection_reason: null } : v)));
     triggerToast(`${accountLabel} approved.`);
   };
 
@@ -956,7 +940,7 @@ export default function App() {
     const { error } = await supabase
       .from("vendors")
       .update({ verification_status: "rejected", rejection_reason: reason })
-      .eq("id", vendorId);
+      .eq("id", vendorId).select("id").single();
     if (error) {
       triggerToast("Rejection failed: " + error.message, "warning");
       return;
@@ -968,18 +952,16 @@ export default function App() {
   };
 
   const handleDeleteUserByAdmin = async (userId: string) => {
-    const { error } = await supabase.from("profiles").delete().eq("id", userId);
+    const { error } = await supabase.from("profiles").delete().eq("id", userId).select("id").single();
     if (error) {
       triggerToast("User deletion failed: " + error.message, "warning");
       return;
     }
     setAllProfiles((prev) => prev.filter((p) => p.id !== userId));
-    triggerToast("User removed.", "info");
+    setVendors(prev => prev.filter(v => v.user_id !== userId));
+    setRequests(prev => prev.filter(r => r.customer_id !== userId));
+    triggerToast("Profile removed.", "info");
   };
-
-  const DashboardLayout = ({ children }: { children: React.ReactNode }) => (
-    <div className="min-h-screen bg-gray-50 flex flex-col relative">{children}</div>
-  );
 
   if (!authInitialized) {
     return (

@@ -1,3 +1,4 @@
+import { mapLink, validPoint } from "../lib/pickupLocation";
 import React, { useEffect, useState } from "react";
 import { 
   Profile, 
@@ -110,6 +111,7 @@ export function AdminDashboard({
   // Delete confirmations states
   const [deleteTargetRequest, setDeleteTargetRequest] = useState<string | null>(null);
   const [deleteTargetUser, setDeleteTargetUser] = useState<string | null>(null);
+  const [creating, setCreating] = useState(false);
   const [showCreateCollector, setShowCreateCollector] = useState(false);
   const [createCollectorName, setCreateCollectorName] = useState("");
   const [createCollectorEmail, setCreateCollectorEmail] = useState("");
@@ -268,6 +270,8 @@ export function AdminDashboard({
       );
       return;
     }
+    if (creating) return;
+    setCreating(true);
     const created = await onCreateCollector(
       createCollectorName.trim(),
       createCollectorEmail.trim(),
@@ -275,7 +279,7 @@ export function AdminDashboard({
       createCollectorPassword,
       createCollectorBusiness.trim(),
       areas
-    );
+    ).finally(() => setCreating(false));
     if (!created) {
       setCreateCollectorError("Collector account could not be created. Please check the details and try again.");
       return;
@@ -309,6 +313,8 @@ export function AdminDashboard({
       );
       return;
     }
+    if (creating) return;
+    setCreating(true);
     const created = await onCreateVendor(
       createVendorName.trim(),
       createVendorEmail.trim(),
@@ -316,7 +322,7 @@ export function AdminDashboard({
       createVendorPassword,
       createVendorBusiness.trim(),
       areas
-    );
+    ).finally(() => setCreating(false));
     if (!created) {
       setCreateVendorError("Vendor account could not be created. Please check the details and try again.");
       return;
@@ -331,18 +337,15 @@ export function AdminDashboard({
   };
 
   const buildMapUrl = (request: PickupRequest) =>
-    request.latitude !== undefined &&
-    request.longitude !== undefined &&
-    Number.isFinite(request.latitude) &&
-    Number.isFinite(request.longitude)
-      ? `https://www.google.com/maps/dir/?api=1&destination=${request.latitude},${request.longitude}`
+    validPoint(request)
+      ? mapLink(request)
       : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
           `${request.address}, ${request.city}, ${request.state} - ${request.pincode}`
         )}`;
 
   const buildWhatsAppUrl = (phone: string, message: string) => {
-    const cleanPhone = phone.replace(/\D/g, "").replace(/^91/, "");
-    return cleanPhone.length === 10
+    const cleanPhone = phone.replace(/\D/g, "").replace(/^91(?=\d{10}$)/, "");
+    return /^[6-9]\d{9}$/.test(cleanPhone)
       ? `https://wa.me/91${cleanPhone}?text=${encodeURIComponent(message)}`
       : "";
   };
@@ -766,10 +769,10 @@ export function AdminDashboard({
                               <select
                                 value={req.vendor_id || ""}
                                 onChange={(e) => {
-                                  if (e.target.value) void onAssignVendor(req.id, e.target.value);
+                                  void onAssignVendor(req.id, e.target.value);
                                 }}
                                 disabled={["completed", "cancelled"].includes(req.status)}
-                                aria-label={`Assign vendor to request ${req.id}`}
+                                aria-label={`Assign collector to request ${req.id}`}
                                 className="w-full bg-white border border-gray-200 text-[11px] rounded-lg p-1.5 font-sans disabled:bg-gray-100 disabled:text-gray-400"
                               >
                                 <option value="">Unassigned</option>
@@ -786,9 +789,9 @@ export function AdminDashboard({
                                 className="w-full bg-white border border-gray-200 text-[11px] rounded-lg p-1.5 font-sans"
                               >
                                 <option value="pending">Pending</option>
-                                <option value="assigned">Assigned</option>
-                                <option value="accepted">Accepted</option>
-                                <option value="in_progress">In Progress</option>
+                                <option value="assigned" disabled={!req.vendor_id}>Assigned</option>
+                                <option value="accepted" disabled={!req.vendor_id}>Accepted</option>
+                                <option value="in_progress" disabled={!req.vendor_id}>In Progress</option>
                                 <option value="completed">Completed</option>
                                 <option value="cancelled">Cancelled</option>
                               </select>
@@ -944,7 +947,7 @@ Address: ${request.address}, ${request.city}, ${request.state} - ${request.pinco
 Category: ${getCategoryName(request.category_id)}
 Details: ${request.description}
 
-Open pickup location:
+${validPoint(request) ? "Pickup pin" : "Address search (approximate)"}:
 ${mapUrl}
 
 Please contact the customer and complete the pickup.`;
@@ -1014,7 +1017,7 @@ Please contact the collector for pickup coordination.`;
                                     className="py-2 px-3 rounded-xl text-[10px] font-bold flex items-center justify-center gap-1.5 bg-white border border-gray-200 text-gray-700 hover:bg-gray-100 cursor-pointer"
                                   >
                                     <MapPin size={13} aria-hidden="true" />
-                                    Open Google Maps
+                                    {validPoint(request) ? "View pickup pin" : "Search address (approximate)"}
                                   </a>
                                 </div>
                               </div>
@@ -1442,6 +1445,7 @@ Please contact the collector for pickup coordination.`;
               )}
               <button
                 type="submit"
+                disabled={creating}
                 className="w-full py-3 bg-brand-green-700 hover:bg-brand-green-800 text-white font-bold text-sm rounded-xl cursor-pointer"
               >
                 Create Collector Account
@@ -1548,6 +1552,7 @@ Please contact the collector for pickup coordination.`;
               )}
               <button
                 type="submit"
+                disabled={creating}
                 className="w-full py-3 bg-brand-green-700 hover:bg-brand-green-800 text-white font-bold text-sm rounded-xl cursor-pointer"
               >
                 Create Vendor Account
@@ -1560,8 +1565,8 @@ Please contact the collector for pickup coordination.`;
       {/* CONFIRM DELETE REQUEST ROW MODAL */}
       {deleteTargetRequest && (
         <ConfirmDeleteModal 
-          title="Delete Scrap Request Permanent?"
-          msg="This action is irreversible. The customer's pickup request will be immediately purged from local databases."
+          title="Delete pickup request?"
+          msg="This permanently removes the pickup request."
           onCancel={() => setDeleteTargetRequest(null)}
           onConfirm={confirmDeleteRequest}
         />
@@ -1570,8 +1575,8 @@ Please contact the collector for pickup coordination.`;
       {/* CONFIRM DELETE USER DIRECTORY ROW MODAL */}
       {deleteTargetUser && (
         <ConfirmDeleteModal 
-          title="Ban and delete user profile?"
-          msg="Are you sure you want to completely erase this user account? All corresponding history structures will lock."
+          title="Delete user profile?"
+          msg="This deletes the profile, linked service record, notifications and customer pickups. The sign-in account remains active."
           onCancel={() => setDeleteTargetUser(null)}
           onConfirm={confirmDeleteUser}
         />
@@ -1597,6 +1602,9 @@ Please contact the collector for pickup coordination.`;
               <div>
                 <span className="block text-[10px] font-bold text-gray-400 uppercase tracking-widest leading-none mb-1">Assigned Client Address</span>
                 <p className="text-xs font-semibold text-gray-700 font-sans">{previewRequestDetail.address}, {previewRequestDetail.city} ({previewRequestDetail.pincode})</p>
+                <a className="text-xs underline text-brand-green-800" href={buildMapUrl(previewRequestDetail)} target="_blank" rel="noreferrer">
+                  {validPoint(previewRequestDetail) ? "View pickup pin" : "Search address (approximate)"}
+                </a>
               </div>
 
               <div>
@@ -1757,7 +1765,7 @@ function ConfirmDeleteModal({ title, msg, onCancel, onConfirm }: ConfirmDeleteMo
             onClick={onConfirm}
             className="px-5 py-2.5 bg-red-600 hover:bg-red-700 text-white font-extrabold text-xs rounded-xl shadow-md cursor-pointer animate-scale"
           >
-            Confirm Delete permanent
+            Confirm deletion
           </button>
         </div>
       </div>

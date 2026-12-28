@@ -16,3 +16,13 @@ export const supabase = createClient(
     },
   }
 );
+
+// Keep signup events and tokens out of the signed-in admin's session.
+export const createSignupClient = () => createClient(supabaseUrl, supabaseAnonKey, {
+  auth: {
+    storageKey: 'wastedge-service-signup',
+    persistSession: false,
+    autoRefreshToken: false,
+    detectSessionInUrl: false,
+  },
+});

@@ -90,22 +90,78 @@ ALTER TABLE public.notifications ENABLE ROW LEVEL SECURITY;
 CREATE POLICY "Allow anyone to read categories" ON public.categories
     FOR SELECT USING (true);
 
--- Profiles Policies
+-- BEGIN ADMIN ACCESS
+BEGIN;
+CREATE SCHEMA IF NOT EXISTS wastedge_private;
+REVOKE CREATE ON SCHEMA wastedge_private FROM PUBLIC, anon, authenticated;
+GRANT USAGE ON SCHEMA wastedge_private TO authenticated;
+
+-- Read the caller's role without re-entering the profiles SELECT policy.
+CREATE OR REPLACE FUNCTION wastedge_private.is_admin() RETURNS boolean
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
+AS $$
+  SELECT EXISTS (SELECT 1 FROM public.profiles WHERE id = auth.uid() AND role = 'admin');
+$$;
+REVOKE ALL ON FUNCTION wastedge_private.is_admin() FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION wastedge_private.is_admin() TO authenticated;
+
+DROP POLICY IF EXISTS "Allow users to read their own profile or admin to read all" ON public.profiles;
+DROP POLICY IF EXISTS "Allow users to modify their own profile" ON public.profiles;
+DROP POLICY IF EXISTS "Profile registration" ON public.profiles;
+DROP POLICY IF EXISTS "Admin profile deletion" ON public.profiles;
 CREATE POLICY "Allow users to read their own profile or admin to read all" ON public.profiles
-    FOR SELECT USING (auth.uid() = id OR (SELECT role FROM public.profiles WHERE id = auth.uid()) = 'admin');
-
+  FOR SELECT TO authenticated USING (auth.uid() = id OR wastedge_private.is_admin());
+CREATE POLICY "Profile registration" ON public.profiles FOR INSERT TO authenticated
+  WITH CHECK ((id = auth.uid() AND role IN ('customer','vendor'))
+    OR (wastedge_private.is_admin() AND role = 'vendor'));
+REVOKE UPDATE ON public.profiles FROM PUBLIC, anon, authenticated;
+GRANT UPDATE (full_name, phone, avatar_url) ON public.profiles TO authenticated;
+GRANT SELECT, INSERT, DELETE ON public.profiles TO authenticated;
 CREATE POLICY "Allow users to modify their own profile" ON public.profiles
-    FOR UPDATE USING (auth.uid() = id);
+  FOR UPDATE TO authenticated USING (auth.uid() = id) WITH CHECK (auth.uid() = id);
+CREATE POLICY "Admin profile deletion" ON public.profiles FOR DELETE TO authenticated
+  USING (wastedge_private.is_admin() AND role <> 'admin');
 
--- Vendors Policies
+DROP POLICY IF EXISTS "Allow vendor to modify their own record" ON public.vendors;
+DROP POLICY IF EXISTS "Admin vendor review" ON public.vendors;
+DROP POLICY IF EXISTS "Allow vendor registration" ON public.vendors;
+GRANT SELECT, INSERT, UPDATE ON public.vendors TO authenticated;
+CREATE POLICY "Admin vendor review" ON public.vendors FOR UPDATE TO authenticated
+  USING (wastedge_private.is_admin()) WITH CHECK (wastedge_private.is_admin());
+CREATE POLICY "Allow vendor registration" ON public.vendors FOR INSERT TO authenticated
+  WITH CHECK (wastedge_private.is_admin() OR
+    (auth.uid() = user_id AND verification_status = 'pending' AND account_type = 'vendor'));
+
+DROP POLICY IF EXISTS "Admin pickup deletion" ON public.pickup_requests;
+GRANT SELECT, UPDATE, DELETE ON public.pickup_requests TO authenticated;
+CREATE POLICY "Admin pickup deletion" ON public.pickup_requests FOR DELETE TO authenticated
+  USING (wastedge_private.is_admin());
+
+-- Insert both records in one transaction under the caller's RLS policies.
+CREATE OR REPLACE FUNCTION public.register_service_profile(
+  profile_id uuid, contact_email text, contact_name text, contact_phone text,
+  business text, areas text[], kind public.service_account_type
+) RETURNS public.vendors LANGUAGE plpgsql SECURITY INVOKER SET search_path = ''
+AS $$
+DECLARE created public.vendors;
+BEGIN
+  IF NOT wastedge_private.is_admin() THEN
+    RAISE EXCEPTION 'Admin access required';
+  END IF;
+  INSERT INTO public.profiles(id,email,full_name,phone,role)
+    VALUES(profile_id,contact_email,contact_name,contact_phone,'vendor');
+  INSERT INTO public.vendors(user_id,business_name,service_areas,account_type,verification_status)
+    VALUES(profile_id,business,areas,kind,'approved') RETURNING * INTO created;
+  RETURN created;
+END;
+$$;
+REVOKE EXECUTE ON FUNCTION public.register_service_profile FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.register_service_profile TO authenticated;
+COMMIT;
+-- END ADMIN ACCESS
+
 CREATE POLICY "Allow anyone to query active approved vendors list" ON public.vendors
     FOR SELECT USING (verification_status = 'approved' OR auth.uid() = user_id OR (SELECT role FROM public.profiles WHERE id = auth.uid()) = 'admin');
-
-CREATE POLICY "Allow vendor to modify their own record" ON public.vendors
-    FOR UPDATE USING (auth.uid() = user_id);
-
-CREATE POLICY "Allow vendor registration" ON public.vendors
-    FOR INSERT WITH CHECK (auth.uid() = user_id);
 
 CREATE POLICY "Allow guest pickup requests" ON public.pickup_requests
     FOR INSERT TO anon, authenticated

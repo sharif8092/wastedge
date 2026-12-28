@@ -1,3 +1,5 @@
+import { PickupLocation, usePickupLocation } from "./PickupLocation";
+import { mapLink, validPoint } from "../lib/pickupLocation";
 import React, { useState, useRef, useEffect } from "react";
 import { 
   Profile, 
@@ -7,9 +9,6 @@ import {
   PickupRequestStatus
 } from "../types";
 import { supabase } from "../lib/supabase";
-import { 
-  INDIAN_STATES 
-} from "../data";
 import { 
   LayoutDashboard, 
   PlusCircle, 
@@ -38,7 +37,7 @@ interface VendorDashboardProps {
   categories: Category[];
   notifications: Notification[];
   onLogout: () => void;
-  onCreateRequest: (request: Omit<PickupRequest, "id" | "customer_id" | "created_at" | "updated_at">) => void;
+  onCreateRequest: (request: Omit<PickupRequest, "id" | "customer_id" | "created_at" | "updated_at">) => Promise<PickupRequest | null>;
   onCancelRequest: (requestId: string) => void;
   onUpdateProfile: (name: string, phone: string) => void;
   onMarkNotificationRead: (notifId: string) => void;
@@ -99,10 +98,6 @@ export function VendorDashboard({
   // Forms states
   const [formCategory, setFormCategory] = useState(categories[0]?.id || "");
   const [formDescription, setFormDescription] = useState("");
-  const [formAddress, setFormAddress] = useState("");
-  const [formCity, setFormCity] = useState("");
-  const [formStateVal, setFormStateVal] = useState(INDIAN_STATES[0]);
-  const [formPincode, setFormPincode] = useState("");
   const [formImages, setFormImages] = useState<string[]>([]);
   const [isDragOver, setIsDragOver] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -114,6 +109,8 @@ export function VendorDashboard({
 
   // Form error messages
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
+  const location = usePickupLocation();
+  const [saving, setSaving] = useState(false);
   const [submitSuccess, setSubmitSuccess] = useState(false);
 
   // Total statistics calculations
@@ -191,49 +188,30 @@ export function VendorDashboard({
     if (!formCategory) errors.category = "Category is required";
     if (formDescription.length < 10) errors.description = "Please describe the items (minimum 10 characters)";
     if (formDescription.length > 500) errors.description = "Maximum 500 characters allowed";
-    if (!formAddress.trim()) errors.address = "Street address is required";
-    if (!formCity.trim()) errors.city = "City is required";
-    if (!formPincode.trim() || formPincode.length !== 6 || isNaN(Number(formPincode))) {
-      errors.pincode = "Please enter a valid 6-digit numeric Indian PIN code";
-    }
-
+    if (saving) return;
+    Object.assign(errors, location.errors);
     if (Object.keys(errors).length > 0) {
       setFormErrors(errors);
       return;
     }
 
-    // Call state provider insert
-    const reqId = 'REQ-' + Date.now().toString(36).toUpperCase() + Math.floor(Math.random()*1000);
-    const { data: newReq, error } = await supabase.from('pickup_requests').insert({
-      id: reqId,
-      customer_id: profile.id,
+    setSaving(true);
+    const created = await onCreateRequest({
+      ...location.pin,
       category_id: formCategory,
       description: formDescription,
-      address: formAddress,
-      city: formCity,
-      state: formStateVal,
-      pincode: formPincode,
+      ...location.payload,
       image_urls: formImages,
       status: "pending"
-    }).select();
-    if (newReq) setLocalRequests([newReq[0], ...localRequests]);
-    
-    onCreateRequest({
-      category_id: formCategory,
-      description: formDescription,
-      address: formAddress,
-      city: formCity,
-      state: formStateVal,
-      pincode: formPincode,
-      image_urls: formImages,
-      status: "pending"
-    });
-
+    }).finally(() => setSaving(false));
+    if (!created) {
+      setFormErrors({ save: "Could not schedule pickup. Please try again." });
+      return;
+    }
+    setLocalRequests(prev => [created, ...prev.filter(r => r.id !== created.id)]);
+    location.reset();
     setFormErrors({});
     setFormDescription("");
-    setFormAddress("");
-    setFormCity("");
-    setFormPincode("");
     setFormImages([]);
     setSubmitSuccess(true);
     setTimeout(() => {
@@ -653,7 +631,7 @@ export function VendorDashboard({
                   </p>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
                   <div>
                     <label className="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-2">Category of Scrap</label>
                     <select
@@ -669,22 +647,6 @@ export function VendorDashboard({
                     </select>
                   </div>
 
-                  <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-2">Pincode (6-digit Indian PIN)</label>
-                    <input 
-                      type="text"
-                      maxLength={6}
-                      value={formPincode}
-                      onChange={(e) => setFormPincode(e.target.value)}
-                      placeholder="E.g. 400001 (Mumbai)"
-                      className="w-full bg-white border border-gray-200 rounded-xl px-4 py-3 text-sm focus:border-brand-green-500 focus:outline-hidden"
-                    />
-                    {formErrors.pincode && (
-                      <p className="text-[10px] text-red-500 font-semibold mt-1 flex items-center gap-1">
-                        <AlertTriangle size={10} /> {formErrors.pincode}
-                      </p>
-                    )}
-                  </div>
                 </div>
 
                 <div>
@@ -757,58 +719,10 @@ export function VendorDashboard({
                   )}
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-2">Street Address</label>
-                    <input 
-                      type="text"
-                      value={formAddress}
-                      onChange={(e) => setFormAddress(e.target.value)}
-                      placeholder="E.g. Flat, building, society unit..."
-                      className="w-full bg-white border border-gray-200 rounded-xl px-4 py-3 text-sm focus:border-brand-green-500 focus:outline-hidden"
-                    />
-                    {formErrors.address && (
-                      <p className="text-[10px] text-red-500 font-semibold mt-1 flex items-center gap-1">
-                        <AlertTriangle size={10} /> {formErrors.address}
-                      </p>
-                    )}
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-2">City</label>
-                      <input 
-                        type="text"
-                        value={formCity}
-                        onChange={(e) => setFormCity(e.target.value)}
-                        placeholder="E.g. Kalyan"
-                        className="w-full bg-white border border-gray-200 rounded-xl px-4 py-3 text-sm focus:border-brand-green-500 focus:outline-hidden"
-                      />
-                      {formErrors.city && (
-                        <p className="text-[10px] text-red-500 font-semibold mt-1 flex items-center gap-1">
-                          <AlertTriangle size={10} /> {formErrors.city}
-                        </p>
-                      )}
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-2">State</label>
-                      <select
-                        value={formStateVal}
-                        onChange={(e) => setFormStateVal(e.target.value)}
-                        className="w-full bg-white border border-gray-200 rounded-xl px-4 py-3 text-sm focus:border-brand-green-500 focus:outline-hidden"
-                      >
-                        {INDIAN_STATES.map((st) => (
-                          <option key={st} value={st}>
-                            {st}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                  </div>
-                </div>
-
+                <PickupLocation {...location} formErrors={formErrors} />
+                {formErrors.save && <p role="alert" className="text-xs text-red-700">{formErrors.save}</p>}
                 <button
+                  disabled={saving}
                   type="submit"
                   className="w-full py-4 bg-brand-green-600 hover:bg-brand-green-700 text-white font-extrabold text-sm tracking-widest rounded-xl shadow-md uppercase cursor-pointer"
                 >
@@ -1047,8 +961,11 @@ export function VendorDashboard({
                       <span className="font-semibold text-gray-700">{selectedRequest.pincode}</span>
                     </div>
                     <div>
-                      <span className="block text-[10px] uppercase font-bold text-gray-400">Street Address</span>
+                      <span className="block text-[10px] uppercase font-bold text-gray-400">Full pickup address</span>
                       <span className="font-semibold text-gray-700">{selectedRequest.address}, {selectedRequest.city}, {selectedRequest.state}</span>
+                      {validPoint(selectedRequest) && (
+                        <a className="block underline text-brand-green-800" href={mapLink(selectedRequest)} target="_blank" rel="noreferrer">View pickup pin</a>
+                      )}
                     </div>
                     <div>
                       <span className="block text-[10px] uppercase font-bold text-gray-400">Full Description</span>

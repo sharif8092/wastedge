@@ -1,3 +1,5 @@
+import { PickupLocation, usePickupLocation } from "../PickupLocation";
+import { mapLink } from "../../lib/pickupLocation";
 import React, { useState, useRef } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -15,10 +17,9 @@ import {
   Info,
   Clock,
   MessageCircle,
-  MapPin,
 } from "lucide-react";
 import { Profile, PickupRequest } from "../../types";
-import { SEED_CATEGORIES, INDIAN_STATES, SCRAP_OBJECTS } from "../../data";
+import { SEED_CATEGORIES, SCRAP_OBJECTS } from "../../data";
 import { usePageMeta } from "../../hooks/usePageMeta";
 import { ScrollReveal } from "../motion/ScrollReveal";
 
@@ -48,7 +49,7 @@ function getCategoryImage(catId: string): string {
 interface BookPageProps {
   activeUser: Profile | null;
   db: { profiles: Profile[]; requests: PickupRequest[]; vendors: any[] };
-  onInstantDirectBooking: (reqData: any) => Promise<boolean>;
+  onInstantDirectBooking: (reqData: any) => Promise<PickupRequest | null>;
   onRegisterCustomerDirect?: (name: string, email: string, phone: string) => Promise<Profile | null>;
 }
 
@@ -62,7 +63,7 @@ interface BookedReceipt {
   imagesCount: number;
   customerName: string;
   customerPhone: string;
-  isGuestEnquiry: boolean;
+  pinUrl: string;
   items: { name: string; weight: number; unit: string; rate: number }[];
 }
 
@@ -77,13 +78,7 @@ export function BookPage({ activeUser, onInstantDirectBooking }: BookPageProps) 
   const [basketItems, setBasketItems] = useState<{ id: string; weight: number }[]>([
     { id: "appliances_ac", weight: 1 },
   ]);
-  const [bookAddress, setBookAddress] = useState<string>("");
-  const [bookState, setBookState] = useState<string>("Delhi");
-  const [bookCity, setBookCity] = useState<string>("New Delhi");
-  const [bookPincode, setBookPincode] = useState<string>("");
-  const [bookLatitude, setBookLatitude] = useState<number | null>(null);
-  const [bookLongitude, setBookLongitude] = useState<number | null>(null);
-  const [locationStatus, setLocationStatus] = useState("");
+  const location = usePickupLocation();
   const [bookDescription, setBookDescription] = useState<string>("");
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
   const [showAuthOverlay, setShowAuthOverlay] = useState<boolean>(false);
@@ -122,61 +117,16 @@ export function BookPage({ activeUser, onInstantDirectBooking }: BookPageProps) 
     return acc + (obj ? obj.rate * item.weight : 0);
   }, 0);
 
-  const captureCurrentLocation = (): Promise<boolean> => {
-    if (!navigator.geolocation) {
-      setLocationStatus("GPS location is not supported by this browser.");
-      return Promise.resolve(false);
-    }
-    setLocationStatus("Getting exact GPS location...");
-    return new Promise((resolve) => {
-      navigator.geolocation.getCurrentPosition(
-        (position) => {
-          setBookLatitude(position.coords.latitude);
-          setBookLongitude(position.coords.longitude);
-          setLocationStatus("Exact pickup location captured.");
-          resolve(true);
-        },
-        (error) => {
-          setLocationStatus(
-            error.code === error.PERMISSION_DENIED
-              ? "Location permission denied. Please allow GPS access."
-              : "Could not get exact location. Please try again."
-          );
-          resolve(false);
-        },
-        { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
-      );
-    });
-  };
-
   const handleProceedBooking = async (e: React.FormEvent) => {
     e.preventDefault();
     const errors: Record<string, string> = {};
     if (basketItems.length === 0) {
       errors.basket = "Please add at least one scrap item to your basket.";
     }
-    if (!bookAddress.trim() || bookAddress.trim().length < 5) {
-      errors.address = "Please enter your complete street or house address.";
-    }
-    if (!/^\d{6}$/.test(bookPincode.trim())) {
-      errors.pincode = "Enter a valid 6-digit PIN code.";
-    }
-    if (!bookCity.trim()) {
-      errors.city = "City is required.";
-    }
+    Object.assign(errors, location.errors);
     if (Object.keys(errors).length > 0) {
       setFormErrors(errors);
       return;
-    }
-    if (bookLatitude === null || bookLongitude === null) {
-      const captured = await captureCurrentLocation();
-      if (!captured) {
-        setFormErrors((prev) => ({
-          ...prev,
-          location: "Allow current location access so the collector can reach the exact pickup point.",
-        }));
-        return;
-      }
     }
     setFormErrors({});
     if (activeUser) {
@@ -184,10 +134,6 @@ export function BookPage({ activeUser, onInstantDirectBooking }: BookPageProps) 
     } else {
       setShowAuthOverlay(true);
     }
-  };
-
-  const handleCaptureLocation = () => {
-    void captureCurrentLocation();
   };
 
   const handleAuthSubmit = (e: React.FormEvent) => {
@@ -206,6 +152,7 @@ export function BookPage({ activeUser, onInstantDirectBooking }: BookPageProps) 
   };
 
   const handleFinalBookingSubmit = async (skipPhotos = false) => {
+    if (!location.pin || isSubmitting) return;
     const imagesToUse = skipPhotos ? [] : postAuthImages;
     const basketDesc = basketItems
       .map((item) => {
@@ -220,40 +167,40 @@ export function BookPage({ activeUser, onInstantDirectBooking }: BookPageProps) 
       const requestPayload = {
         category_id: bookCategory,
         description: bookDescription.trim() || `Multi-item Basket: ${basketDesc}`,
-        address: bookAddress.trim(),
-        city: bookCity.trim(),
-        state: bookState,
-        pincode: bookPincode.trim(),
-        latitude: bookLatitude,
-        longitude: bookLongitude,
+        ...location.payload,
+        ...location.pin,
         image_urls: imagesToUse,
         status: "pending" as const,
         guest_name: activeUser?.full_name || authFormName.trim(),
         guest_phone: activeUser?.phone || authFormPhone.trim(),
       };
-      const persistedToAccount = await onInstantDirectBooking(requestPayload);
+      const created = await onInstantDirectBooking(requestPayload);
+      if (!created) {
+        setShowOptionalPhotoStep(false);
+        setFormErrors({ locationSave: "Booking failed. Your details are saved on this page. Please try again." });
+        return;
+      }
 
       const firstObj = basketItems.length > 0 ? SCRAP_OBJECTS.find((o) => o.id === basketItems[0].id) : null;
-      const ticketId = `REQ-${Date.now().toString(36).toUpperCase().slice(-6)}`;
+      const ticketId = created.id;
       setBookedReceipt({
         id: ticketId,
         itemName: basketItems.length === 1 && firstObj ? firstObj.name : `${basketItems.length} items`,
         weight: basketItems.reduce((sum, item) => sum + item.weight, 0),
         unit: basketItems.length === 1 && firstObj ? firstObj.unit : "Mixed",
         payout: calculatedPayout,
-        addressStr: `${bookAddress.trim()}, ${bookCity.trim()}, ${bookState} - ${bookPincode.trim()}`,
+        addressStr: location.address,
         imagesCount: imagesToUse.length,
         customerName: activeUser?.full_name || authFormName.trim(),
         customerPhone: activeUser?.phone || authFormPhone.trim(),
-        isGuestEnquiry: !persistedToAccount,
+        pinUrl: mapLink(location.pin),
         items: basketItems.map((item) => {
           const obj = SCRAP_OBJECTS.find((o) => o.id === item.id) || SCRAP_OBJECTS[0];
           return { name: obj.name, weight: item.weight, unit: obj.unit, rate: obj.rate };
         }),
       });
       setShowOptionalPhotoStep(false);
-      setBookAddress("");
-      setBookPincode("");
+      location.reset();
       setBookDescription("");
       setPostAuthImages([]);
     } finally {
@@ -280,7 +227,7 @@ export function BookPage({ activeUser, onInstantDirectBooking }: BookPageProps) 
     const itemSummary = receipt.items
       .map((i) => `• ${i.name} (${i.weight}${i.unit} @ ₹${i.rate})`)
       .join("\n");
-    const msg = `Hello Wastedge Global Solutions,\nI would like to confirm my scrap pickup (${receipt.id}).\nName: ${receipt.customerName}\nPhone: +91 ${receipt.customerPhone}\nAddress: ${receipt.addressStr}\nItems:\n${itemSummary}\nEstimated Payout: ₹${receipt.payout.toLocaleString("en-IN")}`;
+    const msg = `Hello Wastedge Global Solutions,\nI would like to confirm my scrap pickup (${receipt.id}).\nName: ${receipt.customerName}\nPhone: +91 ${receipt.customerPhone}\nAddress: ${receipt.addressStr}\nPickup pin: ${receipt.pinUrl}\nItems:\n${itemSummary}\nEstimated Payout: ₹${receipt.payout.toLocaleString("en-IN")}`;
     return `https://wa.me/919650466229?text=${encodeURIComponent(msg)}`;
   };
 
@@ -319,15 +266,13 @@ export function BookPage({ activeUser, onInstantDirectBooking }: BookPageProps) 
                 <CheckCircle2 size={32} className="text-brand-green-700" aria-hidden="true" />
               </div>
               <span className="inline-block bg-brand-green-50 border border-brand-green-200 text-brand-green-800 text-xs font-bold px-3 py-1 rounded-full mb-3">
-                {bookedReceipt.isGuestEnquiry ? "Pickup Enquiry Ready" : "Pickup Scheduled"}
+                Pickup Scheduled
               </span>
               <h2 className="text-2xl font-extrabold text-gray-900 font-display">
-                {bookedReceipt.isGuestEnquiry ? "Confirm Dispatch via WhatsApp or Call" : "Doorstep Ticket Confirmed"}
+                Doorstep Ticket Confirmed
               </h2>
               <p className="text-gray-600 text-sm mt-1.5">
-                {bookedReceipt.isGuestEnquiry
-                  ? "Your estimate summary is ready. Tap WhatsApp below to send your pickup details straight to our dispatch team."
-                  : "Your request has been logged. Our dispatch team is assigning a nearby collector."}
+                Your request has been logged. Our dispatch team is assigning a nearby collector.
               </p>
 
               <div className="bg-gray-50 border border-gray-200 rounded-2xl p-5 mt-6 text-left space-y-3">
@@ -356,6 +301,7 @@ export function BookPage({ activeUser, onInstantDirectBooking }: BookPageProps) 
                 </div>
                 <div className="text-xs text-gray-500 border-t border-dashed border-gray-200 pt-2">
                   {bookedReceipt.addressStr}
+                  <a className="block underline" href={bookedReceipt.pinUrl} target="_blank" rel="noreferrer">View pickup pin</a>
                 </div>
               </div>
 
@@ -571,103 +517,8 @@ export function BookPage({ activeUser, onInstantDirectBooking }: BookPageProps) 
                     <h3 className="text-xs font-extrabold text-gray-600 uppercase tracking-wider mb-4">
                       Step 3: Your Pickup Address
                     </h3>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <div>
-                        <label htmlFor="book-address" className="block text-[11px] font-bold text-gray-600 uppercase tracking-wide mb-1.5">
-                          Street Address
-                        </label>
-                        <input
-                          id="book-address"
-                          type="text"
-                          placeholder="House/Flat no, Building, Area..."
-                          value={bookAddress}
-                          onChange={(e) => setBookAddress(e.target.value)}
-                          className="w-full bg-gray-50 border border-gray-300 rounded-xl px-4 py-3 text-sm text-gray-900 placeholder:text-gray-400"
-                        />
-                        {formErrors.address && (
-                          <p className="text-xs text-red-600 font-semibold mt-1 flex items-center gap-1">
-                            <AlertCircle size={12} aria-hidden="true" /> {formErrors.address}
-                          </p>
-                        )}
-                      </div>
-                      <button
-                        type="button"
-                        onClick={handleCaptureLocation}
-                        className="w-full mt-3 py-3 border border-brand-green-300 bg-brand-green-50 text-brand-green-800 font-bold text-xs rounded-xl hover:bg-brand-green-100 transition cursor-pointer flex items-center justify-center gap-2"
-                      >
-                        <MapPin size={15} aria-hidden="true" />
-                        {bookLatitude !== null ? "Update Exact GPS Location" : "Capture Exact Pickup Location"}
-                      </button>
-                      {locationStatus && (
-                        <p
-                          role="status"
-                          className={`text-[11px] mt-2 font-semibold ${
-                            bookLatitude !== null ? "text-brand-green-700" : "text-gray-500"
-                          }`}
-                        >
-                          {locationStatus}
-                        </p>
-                      )}
-                      {formErrors.location && (
-                        <p className="text-xs text-red-600 font-semibold mt-2 flex items-center gap-1">
-                          <AlertCircle size={12} aria-hidden="true" /> {formErrors.location}
-                        </p>
-                      )}
-                      <div>
-                        <label htmlFor="book-pincode" className="block text-[11px] font-bold text-gray-600 uppercase tracking-wide mb-1.5">
-                          PIN Code
-                        </label>
-                        <input
-                          id="book-pincode"
-                          type="text"
-                          inputMode="numeric"
-                          maxLength={6}
-                          placeholder="e.g. 110044"
-                          value={bookPincode}
-                          onChange={(e) => setBookPincode(e.target.value.replace(/\D/g, ""))}
-                          className="w-full bg-gray-50 border border-gray-300 rounded-xl px-4 py-3 text-sm font-mono text-gray-900 placeholder:text-gray-400"
-                        />
-                        {formErrors.pincode && (
-                          <p className="text-xs text-red-600 font-semibold mt-1 flex items-center gap-1">
-                            <AlertCircle size={12} aria-hidden="true" /> {formErrors.pincode}
-                          </p>
-                        )}
-                      </div>
-                      <div>
-                        <label htmlFor="book-city" className="block text-[11px] font-bold text-gray-600 uppercase tracking-wide mb-1.5">
-                          City
-                        </label>
-                        <input
-                          id="book-city"
-                          type="text"
-                          value={bookCity}
-                          onChange={(e) => setBookCity(e.target.value)}
-                          className="w-full bg-gray-50 border border-gray-300 rounded-xl px-4 py-3 text-sm text-gray-900"
-                        />
-                        {formErrors.city && (
-                          <p className="text-xs text-red-600 font-semibold mt-1 flex items-center gap-1">
-                            <AlertCircle size={12} aria-hidden="true" /> {formErrors.city}
-                          </p>
-                        )}
-                      </div>
-                      <div>
-                        <label htmlFor="book-state" className="block text-[11px] font-bold text-gray-600 uppercase tracking-wide mb-1.5">
-                          State
-                        </label>
-                        <select
-                          id="book-state"
-                          value={bookState}
-                          onChange={(e) => setBookState(e.target.value)}
-                          className="w-full bg-gray-50 border border-gray-300 rounded-xl px-4 py-3 text-sm text-gray-900 cursor-pointer"
-                        >
-                          {INDIAN_STATES.map((s) => (
-                            <option key={s} value={s}>
-                              {s}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-                    </div>
+                    <PickupLocation {...location} formErrors={formErrors} />
+                    {formErrors.locationSave && <p role="alert" className="text-sm text-red-700">{formErrors.locationSave}</p>}
                     <div className="mt-4">
                       <label htmlFor="book-notes" className="block text-[11px] font-bold text-gray-600 uppercase tracking-wide mb-1.5">
                         Notes (Optional)
