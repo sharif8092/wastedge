@@ -1,3 +1,5 @@
+import "dotenv/config";
+import { installWhatsApp } from "./whatsapp.js";
 import express from 'express';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -16,6 +18,9 @@ app.use((_req, res, next) => {
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   next();
 });
+
+installWhatsApp(app);
+app.use("/api/whatsapp", (_req, res) => res.status(503).json({error:"WhatsApp unavailable"}));
 
 app.use(
   express.static(path.join(__dirname, 'dist'), {

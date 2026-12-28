@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import {
   Search,
   TrendingUp,
@@ -7,6 +7,7 @@ import {
   ArrowRight,
   Info,
   PackageOpen,
+  Anvil,
   Refrigerator,
   Microwave,
   Cpu,
@@ -29,10 +30,11 @@ interface RateItem {
 }
 
 const RATE_CATEGORIES = [
-  { id: "appliances_large", label: "AC, Fridge & Washers", icon: Refrigerator },
+  { id: "appliances_large", label: "Large Appliances", icon: Refrigerator },
   { id: "it_ewaste", label: "Laptops & E-Waste", icon: Cpu },
   { id: "appliances_small", label: "Small Appliances", icon: Microwave },
-  { id: "normal", label: "Paper & Metals", icon: PackageOpen },
+  { id: "normal", label: "Paper, Clothes & More", icon: PackageOpen },
+  { id: "metals", label: "Metals", icon: Anvil },
   { id: "vehicles", label: "Vehicle Scrap", icon: Truck },
 ];
 
@@ -78,12 +80,12 @@ const ALL_RATES: RateItem[] = [
   { id: "books", name: "Books", rate: 12, unit: "kg", category: "normal", image: "/rates/books.svg" },
   { id: "cardboard", name: "Cardboard", rate: 8, unit: "kg", category: "normal", image: "/rates/cardboard.png" },
   { id: "plastic", name: "Plastic", rate: 8, unit: "kg", category: "normal", image: "/rates/plastic.svg" },
-  { id: "copper", name: "Copper", rate: 505, unit: "kg", category: "normal", image: "/rates/copper.svg" },
-  { id: "brass", name: "Brass", rate: 325, unit: "kg", category: "normal", image: "/rates/brass.png" },
-  { id: "aluminium", name: "Aluminium", rate: 112, unit: "kg", category: "normal", image: "/rates/aluminium.svg" },
-  { id: "aluminium_can", name: "Aluminium Can", rate: 40, unit: "kg", category: "normal", image: "/rates/aluminium_can.svg" },
-  { id: "steel", name: "Steel", rate: 42, unit: "kg", category: "normal", image: "/rates/steel.svg" },
-  { id: "iron", name: "Iron", rate: 25, unit: "kg", category: "normal", image: "/rates/iron.svg" },
+  { id: "copper", name: "Copper", rate: 505, unit: "kg", category: "metals", image: "/rates/copper.svg" },
+  { id: "brass", name: "Brass", rate: 325, unit: "kg", category: "metals", image: "/rates/brass.png" },
+  { id: "aluminium", name: "Aluminium", rate: 112, unit: "kg", category: "metals", image: "/rates/aluminium.svg" },
+  { id: "aluminium_can", name: "Aluminium Can", rate: 40, unit: "kg", category: "metals", image: "/rates/aluminium_can.svg" },
+  { id: "steel", name: "Steel", rate: 42, unit: "kg", category: "metals", image: "/rates/steel.svg" },
+  { id: "iron", name: "Iron", rate: 25, unit: "kg", category: "metals", image: "/rates/iron.svg" },
   { id: "glass", name: "Glass", rate: 2, unit: "kg", category: "normal", note: "Picked only with other items", image: "/rates/glass.svg" },
   { id: "clothes", name: "Clothes", rate: 5, unit: "kg", category: "normal", note: "Picked only with other items", image: "/rates/clothes.svg" },
 
@@ -100,7 +102,14 @@ export function RatesPage() {
     "/rates"
   );
 
-  const [activeCat, setActiveCat] = useState("all");
+  const [params, setParams] = useSearchParams();
+  const activeCat = RATE_CATEGORIES.find(cat => cat.id === params.get("category"))?.id ?? "all";
+  function setActiveCat(id: string) {
+    const next = new URLSearchParams(params);
+    if (id === "all") next.delete("category");
+    else next.set("category", id);
+    setParams(next, { replace: true, preventScrollReset: true });
+  }
   const [searchQuery, setSearchQuery] = useState("");
 
   const displayRates = ALL_RATES.filter((r) => {
@@ -238,7 +247,7 @@ export function RatesPage() {
               <ScrollReveal key={item.id} delay={Math.min(idx % 10, 5) * 35}>
                 <TiltCard
                   maxTilt={4}
-                  className="h-full bg-white border border-gray-200 rounded-2xl hover:border-brand-green-500/60 hover:shadow-md transition-all relative group overflow-hidden flex flex-col justify-between"
+                  className="h-full bg-[#faf8f7] rounded-[20px] hover:shadow-md transition-shadow relative group overflow-hidden flex flex-col"
                 >
                   {item.popular && (
                     <div className="absolute top-2 right-2.5 z-10 text-[9px] font-mono font-bold text-brand-green-700 bg-brand-green-50 border border-brand-green-200 px-2 py-0.5 rounded-md tracking-wider uppercase">
@@ -246,37 +255,31 @@ export function RatesPage() {
                     </div>
                   )}
 
-                  <div className="px-3.5 pt-9 pb-4 flex flex-col items-center text-center flex-1 justify-between">
+                  <div className="px-3.5 pt-7 pb-4 flex flex-col items-center text-center flex-1 justify-between">
                     <h3 className="font-bold text-sm text-gray-900 leading-snug min-h-[2.5rem] flex items-center justify-center">
                       {item.name}
                     </h3>
-                    <div className="my-3 w-28 h-28 flex items-center justify-center">
+                    <div className="mt-2 size-24 flex items-center justify-center">
                       <img
                         src={item.image}
                         alt={item.name}
                         loading="lazy"
-                        className="w-full h-full object-contain group-hover:scale-108 transition-transform duration-300"
+                        className="w-full h-full object-contain mix-blend-multiply group-hover:scale-108 transition-transform duration-300"
                       />
                     </div>
                   </div>
 
-                  <div>
-                    <div className="bg-gray-50/90 border-t border-gray-200/80 py-2.5 px-3 flex items-baseline justify-between">
-                      <span className="text-[10px] font-mono uppercase tracking-wider text-gray-400">Rate</span>
-                      <div className="flex items-baseline gap-1">
-                        <span className="text-lg font-extrabold text-brand-green-700 font-mono leading-none">
-                          ₹{item.rate.toLocaleString("en-IN")}
-                        </span>
-                        <span className="text-gray-500 text-xs font-semibold">/{item.unit}</span>
-                      </div>
+                  {item.note && (
+                    <div className="flex items-start justify-center gap-1.5 text-[11px] text-gray-600 px-3 pb-3">
+                      <Info size={13} className="shrink-0 mt-0.5" aria-hidden="true" />
+                      <span>{item.note}</span>
                     </div>
-
-                    {item.note && (
-                      <div className="flex items-start gap-1.5 text-[11px] text-amber-800 bg-amber-50 px-3 py-2 border-t border-amber-200/80">
-                        <Info size={13} className="shrink-0 mt-0.5 text-amber-700" aria-hidden="true" />
-                        <span>{item.note}</span>
-                      </div>
-                    )}
+                  )}
+                  <div className="bg-[#efedea] py-3.5 px-3 flex items-baseline justify-center gap-1.5">
+                    <span className="text-xl font-extrabold text-gray-950">
+                      ₹{item.rate.toLocaleString("en-IN")}
+                    </span>
+                    <span className="text-slate-600 text-sm">/{item.unit}</span>
                   </div>
                 </TiltCard>
               </ScrollReveal>

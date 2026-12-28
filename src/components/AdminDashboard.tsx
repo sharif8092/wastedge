@@ -1,3 +1,4 @@
+import { WhatsAppReport, whatsappEnabled } from "./WhatsApp";
 import { Link } from "react-router-dom";
 import { mapLink, validPoint } from "../lib/pickupLocation";
 import React, { useEffect, useState } from "react";
@@ -132,7 +133,8 @@ export function AdminDashboard({
   const [createVendorError, setCreateVendorError] = useState("");
 
   // Detail View State
-  const [previewRequestDetail, setPreviewRequestDetail] = useState<PickupRequest | null>(null);
+  const [previewId, setPreviewId] = useState<string | null>(null);
+  const previewRequestDetail = localRequests.find(r => r.id === previewId);
 
   // Statistics summaries
   const customerCount = localProfiles.filter(p => p.role === "customer").length;
@@ -812,12 +814,12 @@ export function AdminDashboard({
                           <td className="p-4 text-right">
                             <div className="flex justify-end gap-1.5">
                               <button
-                                onClick={() => setPreviewRequestDetail(req)}
+                                onClick={() => setPreviewId(req.id)}
                                 aria-label={`View details for request ${req.id}`}
                                 className="p-2 border border-gray-200 rounded-xl hover:bg-gray-50 text-gray-600 cursor-pointer"
-                                title="Inspect snap previews"
+                                title="Pickup details and messages"
                               >
-                                <Camera size={13} />
+                                {whatsappEnabled ? <MessageCircle size={15} /> : <Camera size={13} />}
                               </button>
                               <button
                                 onClick={() => setDeleteTargetRequest(req.id)}
@@ -1595,21 +1597,22 @@ Please contact the collector for pickup coordination.`;
 
       {/* INSPECT DETAIL REQUEST PANEL IN ADMIN */}
       {previewRequestDetail && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-center justify-center p-4 font-sans" onClick={() => setPreviewRequestDetail(null)}>
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-center justify-center p-4 font-sans" onClick={() => setPreviewId(null)}>
           <div 
-            className="glass-card rounded-[32px] w-full max-w-lg shadow-2xl shadow-slate-900/10 p-6 md:p-10 text-left animate-slide-up border border-white/60"
+            className="glass-card rounded-[32px] w-full max-w-lg max-h-[90dvh] overflow-y-auto shadow-2xl shadow-slate-900/10 p-6 md:p-10 text-left animate-slide-up border border-white/60"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between pb-3 border-b border-gray-100 mb-5">
               <h3 className="font-extrabold text-gray-900 font-display text-base">
-                Ref #{previewRequestDetail.id} Snap Previews
+                Pickup #{previewRequestDetail.id}
               </h3>
-              <button onClick={() => setPreviewRequestDetail(null)} className="p-1 px-3 bg-gray-100 border border-gray-200 rounded-xl font-bold text-[10px] text-gray-600 cursor-pointer">
+              <button onClick={() => setPreviewId(null)} className="p-1 px-3 bg-gray-100 border border-gray-200 rounded-xl font-bold text-[10px] text-gray-600 cursor-pointer">
                 Close
               </button>
             </div>
 
             <div className="space-y-4">
+              <WhatsAppReport key={previewRequestDetail.id} pickup={previewRequestDetail} />
               <div>
                 <span className="block text-[10px] font-bold text-gray-400 uppercase tracking-widest leading-none mb-1">Assigned Client Address</span>
                 <p className="text-xs font-semibold text-gray-700 font-sans">{previewRequestDetail.address}, {previewRequestDetail.city} ({previewRequestDetail.pincode})</p>

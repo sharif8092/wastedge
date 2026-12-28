@@ -1,6 +1,7 @@
+import { WhatsAppOptIn } from "./WhatsApp";
 import { PickupLocation, usePickupLocation } from "./PickupLocation";
 import { mapLink, validPoint } from "../lib/pickupLocation";
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef } from "react";
 import { 
   Profile, 
   PickupRequest, 
@@ -8,7 +9,6 @@ import {
   Notification,
   PickupRequestStatus
 } from "../types";
-import { supabase } from "../lib/supabase";
 import { 
   LayoutDashboard, 
   PlusCircle, 
@@ -59,41 +59,12 @@ export function VendorDashboard({
   onSwitchToCustomer
 }: VendorDashboardProps) {
   // Navigation tabs
-  const [localRequests, setLocalRequests] = useState<PickupRequest[]>([]);
-  const [localNotifs, setLocalNotifs] = useState<Notification[]>([]);
-  const [localProfiles, setLocalProfiles] = useState<Profile[]>([]);
-
-  useEffect(() => {
-    const fetchData = async () => {
-      const [{ data: ownRequests }, { data: assignedRequests }] = await Promise.all([
-        supabase.from('pickup_requests').select('*').eq('customer_id', profile.id),
-        supabase.from('pickup_requests').select('*').eq('vendor_id', profile.id),
-      ]);
-      const requestMap = new Map<string, PickupRequest>();
-      [...(ownRequests || []), ...(assignedRequests || [])].forEach((request) => {
-        requestMap.set(request.id, request as PickupRequest);
-      });
-      setLocalRequests(
-        Array.from(requestMap.values()).sort(
-          (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
-        )
-      );
-
-      const { data: notifs } = await supabase.from('notifications').select('*').eq('user_id', profile.id).order('created_at', { ascending: false });
-      if (notifs) setLocalNotifs(notifs);
-
-      const { data: profs } = await supabase.from('profiles').select('*');
-      if (profs) setLocalProfiles(profs);
-    };
-    fetchData();
-  }, [profile.id]);
-
   const [activeTab, setActiveTab] = useState<"overview" | "new-request" | "history" | "profile">("overview");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [notifPanelOpen, setNotifPanelOpen] = useState(false);
 
   // Detail View State
-  const [selectedRequest, setSelectedRequest] = useState<PickupRequest | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
 
   // Forms states
   const [formCategory, setFormCategory] = useState(categories[0]?.id || "");
@@ -114,9 +85,10 @@ export function VendorDashboard({
   const [submitSuccess, setSubmitSuccess] = useState(false);
 
   // Total statistics calculations
-  const myRequests = localRequests.filter(
+  const myRequests = requests.filter(
     (request) => request.customer_id === profile.id || request.vendor_id === profile.id
   );
+  const selectedRequest = myRequests.find(r => r.id === selectedId);
   const pendingCount = myRequests.filter(r => r.status === "pending").length;
   const completedCount = myRequests.filter(r => r.status === "completed").length;
   const inProgressCount = myRequests.filter(r => ["assigned", "accepted", "in_progress"].includes(r.status)).length;
@@ -129,7 +101,7 @@ export function VendorDashboard({
   });
 
   // Notifications for current customer
-  const myNotifs = localNotifs.filter(n => n.user_id === profile.id);
+  const myNotifs = notifications.filter(n => n.user_id === profile.id);
   const unreadNotifCount = myNotifs.filter(n => !n.is_read).length;
 
   // Image upload triggers
@@ -208,7 +180,6 @@ export function VendorDashboard({
       setFormErrors({ save: "Could not schedule pickup. Please try again." });
       return;
     }
-    setLocalRequests(prev => [created, ...prev.filter(r => r.id !== created.id)]);
     location.reset();
     setFormErrors({});
     setFormDescription("");
@@ -258,7 +229,7 @@ export function VendorDashboard({
   // Find vendor details
   const getVendorName = (vendorProfileId?: string) => {
     if (!vendorProfileId) return "Waiting for Admin Assignment";
-    const v = localProfiles.find(p => p.id === vendorProfileId);
+    const v = allProfiles.find(p => p.id === vendorProfileId);
     return v ? `${v.full_name} (Collector)` : "Assigned Collector Service";
   };
 
@@ -450,6 +421,7 @@ export function VendorDashboard({
       {/* Main panel container */}
       <main className="flex-1 p-6 md:p-10 max-h-screen overflow-y-auto">
         
+        <WhatsAppOptIn />
         {/* Desktop header metrics bar */}
         <div className="hidden md:flex items-center justify-between border-b border-gray-100 pb-6 mb-8">
           <div className="text-left">
@@ -592,7 +564,7 @@ export function VendorDashboard({
                             Created: {new Date(request.created_at).toLocaleDateString("en-IN")}
                           </span>
                           <button 
-                            onClick={() => { setSelectedRequest(request); }}
+                            onClick={() => { setSelectedId(request.id); }}
                             className="px-3.5 py-1.5 bg-white border border-gray-200 text-gray-700 font-bold text-[10px] rounded-lg hover:bg-gray-50 shadow-xs cursor-pointer"
                           >
                             Track Status & Details
@@ -805,9 +777,7 @@ export function VendorDashboard({
                           <button 
                             onClick={async () => {
                               if (confirm("Are you sure you want to cancel this pickup request?")) {
-                                await supabase.from('pickup_requests').update({ status: 'cancelled' }).eq('id', request.id);
-  setLocalRequests(localRequests.map(r => r.id === request.id ? { ...r, status: 'cancelled' } : r));
-  onCancelRequest(request.id);
+                                onCancelRequest(request.id);
                               }
                             }}
                             className="p-1 px-2 border border-red-200 text-red-500 hover:bg-red-50 rounded-lg text-[10px] font-bold cursor-pointer"
@@ -816,7 +786,7 @@ export function VendorDashboard({
                           </button>
                         )}
                         <button
-                          onClick={() => setSelectedRequest(request)}
+                          onClick={() => setSelectedId(request.id)}
                           className="px-3 py-1.5 bg-brand-green-600 text-white hover:bg-brand-green-700 font-bold text-[10px] rounded-lg shadow-xs cursor-pointer"
                         >
                           Details & Timeline
@@ -910,7 +880,7 @@ export function VendorDashboard({
 
       {/* MODAL WINDOW FOR REQUEST DETAILS & TIMELINE */}
       {selectedRequest && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-center justify-center p-4" onClick={() => setSelectedRequest(null)}>
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-center justify-center p-4" onClick={() => setSelectedId(null)}>
           <div 
             className="glass-card rounded-[32px] w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-2xl shadow-slate-900/10 p-6 md:p-10 text-left animate-slide-up border border-white/60"
             onClick={(e) => e.stopPropagation()}
@@ -922,7 +892,7 @@ export function VendorDashboard({
                   {getCategoryName(selectedRequest.category_id)} Pickup Details
                 </h3>
               </div>
-              <button onClick={() => setSelectedRequest(null)} className="p-1 px-2.5 hover:bg-gray-50 border border-gray-200 rounded-xl text-gray-500 font-bold text-xs cursor-pointer">
+              <button onClick={() => setSelectedId(null)} className="p-1 px-2.5 hover:bg-gray-50 border border-gray-200 rounded-xl text-gray-500 font-bold text-xs cursor-pointer">
                 Close
               </button>
             </div>
@@ -1006,10 +976,8 @@ export function VendorDashboard({
                   <button 
                     onClick={async () => {
                               if (confirm("Are you sure you want to cancel this request?")) {
-                        await supabase.from('pickup_requests').update({ status: 'cancelled' }).eq('id', selectedRequest.id);
-  setLocalRequests(localRequests.map(r => r.id === selectedRequest.id ? { ...r, status: 'cancelled' } : r));
-  onCancelRequest(selectedRequest.id);
-                        setSelectedRequest(null);
+                        onCancelRequest(selectedRequest.id);
+                        setSelectedId(null);
                       }
                     }}
                     className="py-2.5 px-4 bg-red-600 hover:bg-red-700 text-white font-bold rounded-xl shadow-md cursor-pointer"

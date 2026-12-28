@@ -73,12 +73,12 @@ export function Footer() {
           <div className="flex items-center gap-3">
             <img
               src="/logo-icon.png"
-              alt="Wastedge Global Solutions PVT. LTD. Logo"
+              alt="Wastedge Global Solutions Pvt. Ltd. Logo"
               className="w-auto h-10 object-contain"
             />
             <div>
               <div className="font-extrabold text-sm text-white font-display leading-tight">
-                Wastedge Global Solutions PVT. LTD.
+                Wastedge Global Solutions Pvt. Ltd.
               </div>
               <div className="text-[10px] font-bold tracking-widest uppercase text-brand-green-400 mt-0.5">
                 Rethink • Recover • Regenerate
@@ -162,7 +162,7 @@ export function Footer() {
       {/* Bottom Legal Bar */}
       <div className="border-t border-white/10 py-6 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-3 text-xs text-gray-400">
-          <p>© {currentYear} Wastedge Global Solutions PVT. LTD. All rights reserved.</p>
+          <p>© {currentYear} Wastedge Global Solutions Pvt. Ltd. All rights reserved.</p>
           <div className="flex gap-6">
             <Link to="/terms" className="hover:text-white transition-colors">Privacy Policy</Link>
             <Link to="/terms" className="hover:text-white transition-colors">Terms of Service</Link>

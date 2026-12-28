@@ -85,6 +85,60 @@ h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-display);
 }
 
+/* Center the visible product, accounting for transparent margins and cropped floor shadows. */
+.pickup-product {
+  translate: -50% -50%;
+}
+
+.pickup-ac {
+  width: 100%;
+  translate: -50% -34%;
+  clip-path: polygon(1.6% 12%, 2.6% 9%, 82% 2%, 91% 4%, 96% 7%, 98% 14%, 98% 36%, 96% 44%, 93% 49%, 11% 65.5%, 5% 64%, 2.5% 61%);
+  background: linear-gradient(174deg, #fafafa 8%, #e8e8e8 27%, #cecece 55%);
+}
+
+.pickup-window-ac {
+  width: 100%;
+  translate: -54% -48%;
+  clip-path: polygon(9% 14%, 65% 1%, 99% 19%, 98% 75%, 40% 93.5%, 11% 72%);
+}
+
+.pickup-double-fridge {
+  height: 100%;
+  translate: -53% -49%;
+  clip-path: polygon(12% 8%, 60% 1%, 95% 8%, 94% 85%, 46% 96%, 14% 88%);
+}
+
+.pickup-battery {
+  height: 100%;
+  translate: -56% -49%;
+  clip-path: polygon(12% 10%, 80% 0, 99% 10%, 97% 76%, 36% 97%, 16% 85%);
+}
+
+.pickup-fridge {
+  height: 100%;
+  translate: -55% -49%;
+  clip-path: polygon(15.5% 7%, 40% 1%, 95% 5%, 95% 89%, 41% 96%, 16% 90%);
+}
+
+.pickup-paper {
+  width: 100%;
+  translate: -53% -48%;
+  clip-path: polygon(14% 35%, 56% 14%, 93% 33%, 92% 56%, 50% 79.5%, 15% 61%);
+}
+
+.pickup-washer {
+  height: 100%;
+  translate: -56% -49%;
+  clip-path: polygon(15% 12%, 66% 1.5%, 97% 14.5%, 98% 23%, 97% 83.5%, 45% 96%, 17.5% 81%);
+}
+
+.pickup-microwave {
+  width: 100%;
+  translate: -47% -46%;
+  clip-path: polygon(1.5% 20%, 32% 2%, 92.5% 19.5%, 91.5% 67%, 63% 90%, 2.5% 68%);
+}
+
 @utility bg-eco-grid {
   background-image:
     linear-gradient(to right, rgba(21, 122, 54, 0.045) 1px, transparent 1px),

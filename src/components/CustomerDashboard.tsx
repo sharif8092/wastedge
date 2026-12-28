@@ -1,3 +1,4 @@
+import { WhatsAppOptIn } from "./WhatsApp";
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -179,6 +180,7 @@ export function CustomerDashboard(props: CustomerDashboardProps) {
                       {!past && phone && /^[6-9]\d{9}$/.test(phone) && <a href={`tel:+91${phone}`} className={action}><Phone size={14}/> Call collector</a>}
                     </div>}
                     {open && <div className="mt-4 space-y-3 text-sm">
+                      <WhatsAppOptIn pickup={r.id} />
                       {stage >= 0 && <ol className="flex flex-wrap gap-3">{stages.map((s,i) => <li key={s} className={"flex items-center gap-1 " + (i <= stage ? "font-semibold text-brand-green-800" : "text-gray-500")}>{i <= stage && <Check size={14}/>}{labels[s]}</li>)}</ol>}
                       {r.notes && <p>Notes · {r.notes}</p>}
                       {!!r.image_urls?.length && <div className="flex flex-wrap gap-2">{r.image_urls.map((src,i) => <img src={src} key={i} alt={`Pickup photo ${i+1}`} className="size-24 rounded-xl object-cover"/>)}</div>}

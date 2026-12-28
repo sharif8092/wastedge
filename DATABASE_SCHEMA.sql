@@ -195,3 +195,108 @@ INSERT INTO public.categories (id, category_name, price_range, icon, description
 ('metal', 'Metal Scrap', '₹35 - ₹340 / kg', 'Wrench', 'Copper lines, brass ornaments, aluminum utensils, iron rods, tin canisters.'),
 ('e-waste', 'Electronic Scrap', '₹20 - ₹120 / kg font-bold', 'Laptop', 'Discarded chargers, computers, mobile motherboards, keyboards, printers.'),
 ('lead-acid-batteries', 'Lead-Acid Batteries', '₹60 - ₹85 / kg', 'BatteryCharging', 'Dead vehicle batteries, home helper IPS UPS inverter electric cells.');
+
+-- BEGIN WHATSAPP
+BEGIN;
+-- The app uses cat-1 through cat-8 as pickup foreign keys.
+INSERT INTO public.categories(id,category_name,price_range,icon,description)
+SELECT 'cat-' || n, label, 'See rates', 'Package', label
+FROM unnest(ARRAY['Plastic Waste','Paper Waste','Metal Scrap','AC, Fridge & E-Waste',
+  'Small Appliances','Office Scrap','Industrial Scrap','Construction Waste'])
+  WITH ORDINALITY AS c(label,n) ON CONFLICT (id) DO NOTHING;
+
+CREATE SCHEMA IF NOT EXISTS wa;
+REVOKE ALL ON SCHEMA wa FROM PUBLIC, anon, authenticated;
+CREATE TABLE IF NOT EXISTS wa.contacts (
+  phone text PRIMARY KEY, opted boolean NOT NULL, changed_at timestamptz NOT NULL,
+  source_id text NOT NULL
+);
+CREATE TABLE IF NOT EXISTS wa.inbound (
+  id text PRIMARY KEY, received_at timestamptz DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS wa.jobs (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  pickup text NOT NULL REFERENCES public.pickup_requests(id) ON DELETE CASCADE,
+  kind text NOT NULL, phone text NOT NULL, assignee uuid,
+  state text NOT NULL DEFAULT 'queued', wamid text UNIQUE, error text,
+  created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+  touched timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS wa_pending ON wa.jobs(state,created_at);
+CREATE INDEX IF NOT EXISTS wa_pickup ON wa.jobs(pickup,created_at);
+CREATE TABLE IF NOT EXISTS wa.receipts (
+  pickup text PRIMARY KEY REFERENCES public.pickup_requests(id) ON DELETE CASCADE,
+  quantity numeric(10,3) NOT NULL CHECK(quantity>0), unit text NOT NULL CHECK(unit IN ('kg','pcs')),
+  rate numeric(10,2) NOT NULL CHECK(rate>0), method text NOT NULL CHECK(method IN ('Cash','UPI','Bank')),
+  issued_by uuid NOT NULL, issued_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE OR REPLACE FUNCTION wa.mobile(raw text) RETURNS text LANGUAGE sql IMMUTABLE
+SET search_path='' AS $$
+  SELECT '91' || substring(regexp_replace(raw,'[^0-9]','','g') FROM '^(?:91|0)?([6-9][0-9]{9})$')
+$$;
+
+-- Browser writes cannot initiate arbitrary assignments, change recipients or forge completion.
+CREATE OR REPLACE FUNCTION wa.guard_pickup() RETURNS trigger LANGUAGE plpgsql
+SET search_path='' AS $$
+BEGIN
+  IF current_user IN ('anon','authenticated') THEN
+    IF TG_OP='INSERT' THEN
+      IF NEW.status <> 'pending' OR NEW.vendor_id IS NOT NULL OR NEW.id !~ '^REQ-[A-Za-z0-9-]{1,46}$' THEN
+        RAISE EXCEPTION 'Invalid initial pickup';
+      END IF;
+    ELSIF current_user='anon' OR NOT wastedge_private.is_admin() THEN
+      IF OLD.customer_id IS DISTINCT FROM auth.uid() OR OLD.status <> 'pending' OR NEW.status <> 'cancelled'
+         OR (to_jsonb(NEW)-'status'-'updated_at') IS DISTINCT FROM (to_jsonb(OLD)-'status'-'updated_at') THEN
+        RAISE EXCEPTION 'Only pending pickups can be cancelled';
+      END IF;
+    END IF;
+  END IF;
+  IF TG_OP='UPDATE' THEN NEW.updated_at := now(); END IF;
+  RETURN NEW;
+END $$;
+DROP TRIGGER IF EXISTS wa_guard ON public.pickup_requests;
+CREATE TRIGGER wa_guard BEFORE INSERT OR UPDATE ON public.pickup_requests
+FOR EACH ROW EXECUTE FUNCTION wa.guard_pickup();
+
+CREATE OR REPLACE FUNCTION wa.enqueue() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER
+SET search_path='' AS $$
+DECLARE customer text; driver text; event text;
+BEGIN
+  customer := wa.mobile(CASE WHEN NEW.customer_id IS NULL THEN NEW.guest_phone
+    ELSE (SELECT phone FROM public.profiles WHERE id=NEW.customer_id) END);
+  SELECT wa.mobile(p.phone) INTO driver FROM public.profiles p JOIN public.vendors v ON v.user_id=p.id
+    WHERE p.id=NEW.vendor_id AND v.account_type='collector' AND v.verification_status='approved';
+  IF TG_OP='INSERT' THEN event := 'booked';
+  ELSIF OLD.status IS DISTINCT FROM NEW.status OR OLD.vendor_id IS DISTINCT FROM NEW.vendor_id THEN
+    event := NEW.status::text;
+    -- Superseded offers must never be actionable, even after reassignment to the same person.
+    UPDATE wa.jobs SET error='closed' WHERE pickup=NEW.id AND kind='offer' AND error IS NULL;
+    IF NEW.status='assigned' AND driver IS NOT NULL THEN
+      INSERT INTO wa.jobs(pickup,kind,phone,assignee) VALUES (NEW.id,'offer',driver,NEW.vendor_id);
+    END IF;
+    IF OLD.vendor_id IS NOT NULL AND (NEW.status='cancelled' OR OLD.vendor_id IS DISTINCT FROM NEW.vendor_id) THEN
+      INSERT INTO wa.jobs(pickup,kind,phone,assignee)
+      SELECT NEW.id,'withdrawn',phone,OLD.vendor_id FROM wa.jobs
+        WHERE pickup=NEW.id AND kind='offer' AND assignee=OLD.vendor_id AND wamid IS NOT NULL
+        ORDER BY created_at DESC LIMIT 1;
+    END IF;
+  ELSIF (NEW.latitude,NEW.longitude) IS DISTINCT FROM (OLD.latitude,OLD.longitude) THEN
+    event := 'pin_saved';
+    IF driver IS NOT NULL AND NEW.status IN ('assigned','accepted','in_progress') THEN
+      INSERT INTO wa.jobs(pickup,kind,phone,assignee) VALUES (NEW.id,'new_pin',driver,NEW.vendor_id);
+    END IF;
+  ELSE RETURN NEW;
+  END IF;
+  IF customer IS NOT NULL THEN
+    INSERT INTO wa.jobs(pickup,kind,phone) VALUES (NEW.id,event,customer);
+  END IF;
+  RETURN NEW;
+END $$;
+REVOKE ALL ON ALL FUNCTIONS IN SCHEMA wa FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON ALL TABLES IN SCHEMA wa FROM PUBLIC, anon, authenticated;
+DROP TRIGGER IF EXISTS wa_enqueue ON public.pickup_requests;
+CREATE TRIGGER wa_enqueue AFTER INSERT OR UPDATE OF status,vendor_id,latitude,longitude
+ON public.pickup_requests FOR EACH ROW EXECUTE FUNCTION wa.enqueue();
+COMMIT;
+-- END WHATSAPP

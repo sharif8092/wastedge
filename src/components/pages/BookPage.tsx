@@ -1,3 +1,4 @@
+import { WhatsAppOptIn } from "../WhatsApp";
 import { PickupLocation, usePickupLocation } from "../PickupLocation";
 import { mapLink } from "../../lib/pickupLocation";
 import React, { useState, useRef } from "react";
@@ -318,6 +319,7 @@ export function BookPage({ activeUser, onInstantDirectBooking }: BookPageProps) 
               </div>
 
               <div className="mt-6 space-y-2.5">
+                <WhatsAppOptIn pickup={bookedReceipt.id} />
                 <a
                   href={buildWhatsAppUrl(bookedReceipt)}
                   target="_blank"

@@ -1,0 +1,124 @@
+[
+  {
+    "name": "we_booking",
+    "language": "en_US",
+    "category": "UTILITY",
+    "components": [
+      {
+        "type": "BODY",
+        "text": "Your Wastedge pickup {{1}} has been booked. To correct the pickup entrance, tap Update pin and share the pickup location. Reply STOP to unsubscribe.",
+        "example": {
+          "body_text": [
+            [
+              "REQ-DEMO"
+            ]
+          ]
+        }
+      },
+      {
+        "type": "BUTTONS",
+        "buttons": [
+          {
+            "type": "QUICK_REPLY",
+            "text": "Update pin"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "we_assignment",
+    "language": "en_US",
+    "category": "UTILITY",
+    "components": [
+      {
+        "type": "BODY",
+        "text": "Wastedge pickup {{1}} is assigned to you. Items: {{2}}. Pickup address: {{3}}. Map: {{4}}. Please accept or reject this assignment. Reply STOP to unsubscribe.",
+        "example": {
+          "body_text": [
+            [
+              "REQ-DEMO",
+              "Paper Waste",
+              "Sample Road, New Delhi, Delhi, 110001",
+              "https://www.google.com/maps/search/?api=1&query=28.61,77.21"
+            ]
+          ]
+        }
+      },
+      {
+        "type": "BUTTONS",
+        "buttons": [
+          {
+            "type": "QUICK_REPLY",
+            "text": "Accept"
+          },
+          {
+            "type": "QUICK_REPLY",
+            "text": "Reject"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "we_pin",
+    "language": "en_US",
+    "category": "UTILITY",
+    "components": [
+      {
+        "type": "BODY",
+        "text": "The location for Wastedge pickup {{1}} has changed. Use this updated map link: {{2}}. Reply STOP to unsubscribe.",
+        "example": {
+          "body_text": [
+            [
+              "REQ-DEMO",
+              "https://www.google.com/maps/search/?api=1&query=28.61,77.21"
+            ]
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "name": "we_status",
+    "language": "en_US",
+    "category": "UTILITY",
+    "components": [
+      {
+        "type": "BODY",
+        "text": "Wastedge pickup {{1}} is now {{2}}. Reply STOP to unsubscribe.",
+        "example": {
+          "body_text": [
+            [
+              "REQ-DEMO",
+              "in progress"
+            ]
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "name": "we_receipt",
+    "language": "en_US",
+    "category": "UTILITY",
+    "components": [
+      {
+        "type": "BODY",
+        "text": "Payment receipt for Wastedge pickup {{1}}. Quantity: {{2}} {{3}} at INR {{4}} per unit. Total paid: INR {{5}} via {{6}}. Reply STOP to unsubscribe.",
+        "example": {
+          "body_text": [
+            [
+              "REQ-DEMO",
+              "2.5",
+              "kg",
+              "50.00",
+              "125.00",
+              "Cash"
+            ]
+          ]
+        }
+      }
+    ]
+  }
+]

@@ -7,6 +7,32 @@ import { TiltCard } from "../motion/TiltCard";
 import { HeroExplainerReel } from "../motion/HeroExplainerReel";
 import { Interactive3DStage } from "../motion/Interactive3DStage";
 
+const imageStyles: Record<string, string> = {
+  "/rates/split_ac.png": "pickup-ac",
+  "/rates/fridge_sidebyside.png": "pickup-fridge",
+  "/rates/washing_front.png": "pickup-washer",
+  "/rates/microwave.png": "pickup-microwave",
+  "/rates/newspaper.png": "pickup-paper",
+  "/rates/window_ac.png": "pickup-window-ac",
+  "/rates/fridge_double.png": "pickup-double-fridge",
+  "/rates/battery_inverter.png": "pickup-battery"
+};
+
+function MintImage({ src, alt, large = false }: { src: string; alt: string; large?: boolean }) {
+  return (
+    <div className={`mx-auto mb-4 aspect-[6/5] w-full ${large ? "max-w-56" : "max-w-44"} overflow-hidden rounded-[22px] border border-white bg-linear-to-br from-[#fafffc] via-[#e8faef] to-[#d5f8e2] p-3 sm:p-4 shadow-[0_8px_16px_rgba(21,76,45,0.08)]`}>
+      <div className="relative size-full transition-transform duration-300 group-hover:scale-105">
+        <img
+          src={src}
+          alt={alt}
+          loading="lazy"
+          className={`pickup-product absolute top-1/2 left-1/2 object-contain ${imageStyles[src] || "size-full"}`}
+        />
+      </div>
+    </div>
+  );
+}
+
 export function HomePage() {
   usePageMeta(
     "Wastedge Global Solutions PVT. LTD. | Doorstep Scrap Pickup & Recycling",
@@ -19,37 +45,50 @@ export function HomePage() {
   const collectVisualCategories = [
     {
       title: "Air Conditioners",
+      category: "appliances_large",
       sub: "Split AC & Window AC",
       image: "/rates/split_ac.png",
       tag: "Up to ₹7,500",
     },
     {
       title: "Refrigerators",
+      category: "appliances_large",
       sub: "Single, Double & Side Fridge",
       image: "/rates/fridge_sidebyside.png",
       tag: "Up to ₹3,000",
     },
     {
       title: "Washing Machines",
+      category: "appliances_large",
       sub: "Front, Top & Semi Auto",
       image: "/rates/washing_front.png",
       tag: "Up to ₹1,700",
     },
     {
       title: "Microwave Ovens",
+      category: "appliances_large",
       sub: "All Types & Models",
       image: "/rates/microwave.png",
       tag: "₹500 / unit",
     },
     {
       title: "Laptops & E-Waste",
+      category: "it_ewaste",
       sub: "Laptop, CPU, TV & Printers",
       image: "/rates/laptop.png",
       tag: "Up to ₹700+",
     },
     {
-      title: "Paper & Metals",
-      sub: "Copper, Newspaper, Iron",
+      title: "Paper, Clothes & More",
+      category: "normal",
+      sub: "Books, Plastic & Glass",
+      image: "/rates/newspaper.png",
+      tag: "Up to ₹15/kg",
+    },
+    {
+      title: "Metals",
+      category: "metals",
+      sub: "Copper, Iron & Steel",
       image: "/rates/copper.svg",
       tag: "Up to ₹505/kg",
     },
@@ -193,7 +232,7 @@ export function HomePage() {
       </div>
 
       {/* ═══════ 3. PICTURE-FIRST: WHAT YOU CAN SELL ═══════ */}
-      <section className="py-16 sm:py-20 px-4 sm:px-6 lg:px-8 bg-gray-50 border-b border-gray-200">
+      <section className="py-16 sm:py-20 px-4 sm:px-6 lg:px-8 bg-white border-b border-gray-200">
         <div className="max-w-7xl mx-auto">
           <ScrollReveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
             <div>
@@ -201,7 +240,7 @@ export function HomePage() {
                 What We Pick Up
               </h2>
               <p className="text-gray-600 text-sm sm:text-base mt-1.5">
-                Tap any category to see all 45 scrap prices
+                Tap a category to see its rates
               </p>
             </div>
             <Link
@@ -213,24 +252,17 @@ export function HomePage() {
             </Link>
           </ScrollReveal>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+          <div className="flex flex-wrap justify-center gap-4">
             {collectVisualCategories.map((cat, idx) => (
-              <ScrollReveal key={cat.title} delay={idx * 50}>
+              <ScrollReveal key={cat.title} delay={idx * 50} className="w-[calc(50%-0.5rem)] sm:w-[calc(25%-0.75rem)] lg:flex-1 lg:min-w-0">
                 <TiltCard maxTilt={5}>
                   <Link
-                    to="/rates"
-                    className="block h-full bg-white border border-gray-200 hover:border-brand-green-500 rounded-2xl p-4 text-center transition-all hover:shadow-md group"
+                    to={`/rates?category=${cat.category}`}
+                    className="group block h-full min-w-0 text-center rounded-[22px]"
                   >
-                    <div className="w-24 h-24 mx-auto my-2 flex items-center justify-center">
-                      <img
-                        src={cat.image}
-                        alt={cat.title}
-                        loading="lazy"
-                        className="w-full h-full object-contain group-hover:scale-110 transition-transform duration-300"
-                      />
-                    </div>
-                    <h3 className="font-bold text-sm text-gray-900 mt-2">{cat.title}</h3>
-                    <p className="text-[11px] text-gray-500 mt-0.5 truncate">{cat.sub}</p>
+                    <MintImage src={cat.image} alt={cat.title} />
+                    <h3 className="font-bold text-sm text-gray-900">{cat.title}</h3>
+                    <p className="text-[11px] text-gray-500 mt-0.5">{cat.sub}</p>
                     <span className="inline-block mt-2.5 text-[11px] font-mono font-bold text-brand-green-700 bg-brand-green-50 px-2.5 py-0.5 rounded-md">
                       {cat.tag}
                     </span>
@@ -259,19 +291,12 @@ export function HomePage() {
               <ScrollReveal key={step.num} delay={idx * 80}>
                 <TiltCard
                   maxTilt={4}
-                  className="h-full bg-gray-50 border border-gray-200 rounded-2xl p-6 sm:p-8 flex flex-col items-center text-center hover:border-brand-green-500/60 hover:bg-white hover:shadow-md transition-all group"
+                  className="h-full flex flex-col items-center text-center group"
                 >
                   <span className="text-xs font-mono font-extrabold text-brand-green-700 bg-white border border-brand-green-200 px-3 py-1 rounded-full mb-5">
                     STEP {step.num}
                   </span>
-                  <div className="w-44 h-36 mb-5 flex items-center justify-center">
-                    <img
-                      src={step.image}
-                      alt={step.alt}
-                      loading="lazy"
-                      className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300"
-                    />
-                  </div>
+                  <MintImage src={step.image} alt={step.alt} large />
                   <h3 className="text-xl font-extrabold text-gray-900 font-display">{step.title}</h3>
                   <p className="text-sm text-gray-600 mt-1.5">{step.shortLine}</p>
                 </TiltCard>
@@ -312,15 +337,10 @@ export function HomePage() {
                 <Link
                   key={item.name}
                   to="/rates"
-                  className="bg-gray-50 border border-gray-200 hover:border-brand-green-500 rounded-xl p-3 sm:p-4 flex flex-col items-center text-center group transition-all hover:bg-white"
+                  className="flex min-w-0 flex-col items-center rounded-[22px] text-center group"
                 >
-                  <img
-                    src={item.image}
-                    alt={item.name}
-                    loading="lazy"
-                    className="w-16 h-16 sm:w-20 sm:h-20 object-contain group-hover:scale-110 transition-transform duration-300"
-                  />
-                  <span className="text-xs font-bold text-gray-900 mt-2 leading-tight">{item.name}</span>
+                  <MintImage src={item.image} alt={item.name} />
+                  <span className="text-xs font-bold text-gray-900 leading-tight">{item.name}</span>
                   <span className="text-[11px] font-mono font-bold text-brand-green-700 mt-0.5">{item.rate}</span>
                 </Link>
               ))}
