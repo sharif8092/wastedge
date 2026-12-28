@@ -383,6 +383,7 @@ export default function App() {
   });
   const [registerRoleField, setRegisterRoleField] = useState<"customer" | "vendor">("customer");
   const [authLoading, setAuthLoading] = useState(false);
+  const activeUserId = activeUser?.id;
 
   // Supabase Auth Listener
   useEffect(() => {
@@ -466,40 +467,39 @@ export default function App() {
   const [registrationError, setRegistrationError] = useState("");
 
   useEffect(() => {
-    if (!activeUser) return;
+    if (!activeUserId) return;
     const fetchAllData = async () => {
       try {
-        const [
-          { data: reqs, error: requestsError },
-          { data: profs, error: profilesError },
-          { data: vends, error: vendorsError },
-          { data: notifs, error: notificationsError },
-        ] = await Promise.all([
+        const [requestsResult, profilesResult, vendorsResult, notificationsResult] = await Promise.allSettled([
           supabase.from("pickup_requests").select("*").order("created_at", { ascending: false }),
           supabase.from("profiles").select("*"),
           supabase.from("vendors").select("*"),
           supabase
             .from("notifications")
             .select("*")
-            .eq("user_id", activeUser.id)
+            .eq("user_id", activeUserId)
             .order("created_at", { ascending: false }),
         ]);
 
-        if (requestsError || profilesError || vendorsError || notificationsError) {
-          console.error("Admin data refresh failed:", {
-            requestsError,
-            profilesError,
-            vendorsError,
-            notificationsError,
-          });
-          triggerToast("Live data refresh failed. Please reload the page.", "warning");
-          return;
-        }
+        const results = [
+          { name: "pickup requests", result: requestsResult, setter: setRequests },
+          { name: "profiles", result: profilesResult, setter: setAllProfiles },
+          { name: "vendors", result: vendorsResult, setter: setVendors },
+          { name: "notifications", result: notificationsResult, setter: setNotifications },
+        ] as const;
 
-        if (reqs) setRequests(reqs as PickupRequest[]);
-        if (profs) setAllProfiles(profs as Profile[]);
-        if (vends) setVendors(vends as Vendor[]);
-        if (notifs) setNotifications(notifs as Notification[]);
+        results.forEach(({ name, result, setter }) => {
+          if (result.status === "rejected") {
+            console.error(`${name} refresh failed:`, result.reason);
+            return;
+          }
+          const { data, error } = result.value;
+          if (error) {
+            console.error(`${name} refresh failed:`, error.message);
+            return;
+          }
+          if (data) setter(data as never);
+        });
       } catch (err) {
         console.error("Fetch error:", err);
       }
@@ -519,13 +519,18 @@ export default function App() {
       })
       .subscribe();
 
-    const refreshInterval = window.setInterval(fetchAllData, 30000);
+    const refreshInterval = window.setInterval(fetchAllData, 5000);
+    const refreshOnVisible = () => {
+      if (document.visibilityState === "visible") void fetchAllData();
+    };
+    document.addEventListener("visibilitychange", refreshOnVisible);
 
     return () => {
       window.clearInterval(refreshInterval);
+      document.removeEventListener("visibilitychange", refreshOnVisible);
       supabase.removeChannel(channel);
     };
-  }, [activeUser]);
+  }, [activeUserId]);
 
   const handleLoginSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -689,16 +694,23 @@ export default function App() {
   };
 
   const handleCreatePickupRequest = async (payload: any): Promise<boolean> => {
-    if (!activeUser) return false;
     const reqId = "REQ-" + Date.now().toString(36).toUpperCase() + Math.floor(Math.random() * 1000);
     const now = new Date().toISOString();
+    const { guest_name, guest_phone, ...bookingPayload } = payload;
+    const requestRecord = {
+      id: reqId,
+      ...(activeUser
+        ? { customer_id: activeUser.id }
+        : {
+            customer_id: null,
+            guest_name,
+            guest_phone,
+          }),
+      ...bookingPayload,
+    };
     const { data: createdRequest, error } = await supabase
       .from("pickup_requests")
-      .insert({
-        id: reqId,
-        customer_id: activeUser.id,
-        ...payload,
-      })
+      .insert(requestRecord)
       .select("*")
       .single();
     if (error) {
@@ -709,11 +721,13 @@ export default function App() {
     setRequests((prev) => [
       (createdRequest as PickupRequest) || ({
         id: reqId,
-        customer_id: activeUser.id,
+        customer_id: activeUser?.id || null,
+        guest_name,
+        guest_phone,
         status: "pending",
         created_at: now,
         updated_at: now,
-        ...payload,
+        ...bookingPayload,
       } as PickupRequest),
       ...prev.filter((request) => request.id !== reqId),
     ]);

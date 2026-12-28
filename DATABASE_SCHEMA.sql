@@ -46,7 +46,9 @@ CREATE TABLE public.categories (
 -- 6. PICKUP REQUESTS TABLE
 CREATE TABLE public.pickup_requests (
     id VARCHAR(50) PRIMARY KEY, -- Visual short ID
-    customer_id UUID REFERENCES public.profiles(id) ON DELETE CASCADE NOT NULL,
+    customer_id UUID REFERENCES public.profiles(id) ON DELETE CASCADE,
+    guest_name TEXT,
+    guest_phone VARCHAR(15),
     category_id VARCHAR(50) REFERENCES public.categories(id) NOT NULL,
     pincode VARCHAR(10) NOT NULL,
     latitude DOUBLE PRECISION,
@@ -104,6 +106,14 @@ CREATE POLICY "Allow vendor to modify their own record" ON public.vendors
 
 CREATE POLICY "Allow vendor registration" ON public.vendors
     FOR INSERT WITH CHECK (auth.uid() = user_id);
+
+CREATE POLICY "Allow guest pickup requests" ON public.pickup_requests
+    FOR INSERT TO anon, authenticated
+    WITH CHECK (
+        customer_id IS NULL
+        AND guest_name IS NOT NULL
+        AND guest_phone IS NOT NULL
+    );
 
 -- Pickup Requests Policies
 CREATE POLICY "Customers read/modify their own requests" ON public.pickup_requests

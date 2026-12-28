@@ -217,22 +217,21 @@ export function BookPage({ activeUser, onInstantDirectBooking }: BookPageProps) 
 
     setIsSubmitting(true);
     try {
-      let persistedToAccount = false;
-      if (activeUser) {
-        const requestPayload = {
-          category_id: bookCategory,
-          description: bookDescription.trim() || `Multi-item Basket: ${basketDesc}`,
-          address: bookAddress.trim(),
-          city: bookCity.trim(),
-          state: bookState,
-          pincode: bookPincode.trim(),
-          latitude: bookLatitude,
-          longitude: bookLongitude,
-          image_urls: imagesToUse,
-          status: "pending" as const,
-        };
-        persistedToAccount = await onInstantDirectBooking(requestPayload);
-      }
+      const requestPayload = {
+        category_id: bookCategory,
+        description: bookDescription.trim() || `Multi-item Basket: ${basketDesc}`,
+        address: bookAddress.trim(),
+        city: bookCity.trim(),
+        state: bookState,
+        pincode: bookPincode.trim(),
+        latitude: bookLatitude,
+        longitude: bookLongitude,
+        image_urls: imagesToUse,
+        status: "pending" as const,
+        guest_name: activeUser?.full_name || authFormName.trim(),
+        guest_phone: activeUser?.phone || authFormPhone.trim(),
+      };
+      const persistedToAccount = await onInstantDirectBooking(requestPayload);
 
       const firstObj = basketItems.length > 0 ? SCRAP_OBJECTS.find((o) => o.id === basketItems[0].id) : null;
       const ticketId = `REQ-${Date.now().toString(36).toUpperCase().slice(-6)}`;

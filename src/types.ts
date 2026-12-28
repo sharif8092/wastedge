@@ -42,7 +42,9 @@ export interface Category {
 
 export interface PickupRequest {
   id: string;
-  customer_id: string; // References Profile.id
+  customer_id?: string | null; // References Profile.id; null for guest enquiries
+  guest_name?: string;
+  guest_phone?: string;
   vendor_id?: string; // References Profile.id (the vendor profile ID)
   category_id: string; // References Category.id
   description: string;

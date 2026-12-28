@@ -131,11 +131,15 @@ export function AdminDashboard({
   const completedRequestsCount = localRequests.filter(r => r.status === "completed").length;
 
   // Joint queries helper
-  const getProfileForId = (id: string) => {
+  const getProfileForId = (
+    id?: string | null,
+    guestName?: string,
+    guestPhone?: string
+  ) => {
     return localProfiles.find(p => p.id === id) || {
-      full_name: "Deleted User",
+      full_name: guestName || "Deleted User",
       email: "deleted@wastedge.in",
-      phone: "0000000000",
+      phone: guestPhone || "0000000000",
       avatar_url: undefined,
     };
   };
@@ -167,7 +171,7 @@ export function AdminDashboard({
 
   // Filters Requests list
   const filteredRequests = localRequests.filter(req => {
-    const customer = getProfileForId(req.customer_id);
+    const customer = getProfileForId(req.customer_id, req.guest_name, req.guest_phone);
     const catName = getCategoryName(req.category_id);
     const searchString = `${req.id} ${customer.full_name} ${catName} ${req.pincode} ${req.city}`.toLowerCase();
     const matchesSearch = searchString.includes(requestSearch.toLowerCase());
@@ -596,7 +600,7 @@ export function AdminDashboard({
                       .filter(r => r.status === "pending")
                       .slice(0, 3)
                       .map(req => {
-                        const client = getProfileForId(req.customer_id);
+                        const client = getProfileForId(req.customer_id, req.guest_name, req.guest_phone);
                         return (
                           <div key={req.id} className="p-4 bg-gray-50 border border-gray-100 rounded-2xl flex items-center justify-between text-xs">
                             <div className="text-left overflow-hidden min-w-0 flex-1">
@@ -716,7 +720,7 @@ export function AdminDashboard({
                   </thead>
                   <tbody className="divide-y divide-gray-100">
                     {filteredRequests.map(req => {
-                      const client = getProfileForId(req.customer_id);
+                      const client = getProfileForId(req.customer_id, req.guest_name, req.guest_phone);
                       return (
                         <tr key={req.id} className="hover:bg-gray-50/50 transition">
                           <td className="p-4 font-mono font-bold text-xs text-gray-400">#{req.id}</td>
@@ -905,7 +909,11 @@ export function AdminDashboard({
                       ) : (
                         <div className="space-y-3 mt-4">
                           {assignedRequests.map((request) => {
-                            const customer = getProfileForId(request.customer_id);
+                            const customer = getProfileForId(
+                              request.customer_id,
+                              request.guest_name,
+                              request.guest_phone
+                            );
                             const mapUrl = buildMapUrl(request);
                             const collectorMessage = `Hi ${contact.full_name},
 
