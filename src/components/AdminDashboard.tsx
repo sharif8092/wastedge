@@ -344,22 +344,22 @@ export function AdminDashboard({
     <div className="min-h-screen bg-gray-50 flex flex-col md:flex-row relative">
       
       {/* Sidebar navigation */}
-      <aside className="w-full md:w-68 bg-white border-r border-slate-200 p-6 flex flex-col md:h-screen sticky top-0 z-30">
-        <div className="flex items-center gap-3 pb-6 border-b border-slate-100 mb-6 text-left">
+      <aside className="w-full md:w-68 bg-white border-b md:border-b-0 md:border-r border-slate-200 p-4 md:p-6 flex flex-col md:h-screen sticky top-0 z-30">
+        <div className="flex items-center gap-3 pb-3 md:pb-6 border-b border-slate-100 mb-3 md:mb-6 text-left">
           <img
             src="/logo-icon.png"
             alt="Wastedge Global Solutions PVT. LTD. Logo"
-            className="w-9 h-9 object-contain shrink-0"
+            className="w-8 h-8 md:w-9 md:h-9 object-contain shrink-0"
           />
           <div>
-            <span className="text-lg font-bold tracking-tight text-slate-800 font-display">
+            <span className="text-sm md:text-lg font-bold tracking-tight text-slate-800 font-display">
               Wastedge Global Solutions PVT. LTD.
             </span>
           </div>
         </div>
 
         {/* Admin profile snippet */}
-        <div className="flex items-center gap-3 p-4 bg-gray-50 border border-gray-100 rounded-2xl mb-8 text-left">
+        <div className="hidden md:flex items-center gap-3 p-4 bg-gray-50 border border-gray-100 rounded-2xl mb-8 text-left">
           <div className="relative shrink-0">
             <img
               className="w-10 h-10 rounded-full object-cover border-2 border-brand-green-300"
@@ -382,7 +382,7 @@ export function AdminDashboard({
         </div>
 
         {/* Tabs sidebar selectors */}
-        <nav className="space-y-1.5 flex-1 text-left">
+        <nav className="flex gap-2 overflow-x-auto no-scrollbar md:block md:space-y-1.5 md:flex-1 text-left">
           <SidebarNavBtn 
             active={activeTab === "overview"} 
             onClick={() => setActiveTab("overview")} 
@@ -416,7 +416,7 @@ export function AdminDashboard({
         </nav>
 
         {/* Realtime database status bar */}
-        <div className="bg-brand-green-50/50 p-4 rounded-2xl mb-6 border border-brand-green-100 text-brand-green-800 text-left">
+        <div className="hidden md:block bg-brand-green-50/50 p-4 rounded-2xl mb-6 border border-brand-green-100 text-brand-green-800 text-left">
           <div className="flex items-center gap-1.5 font-bold text-xs select-none">
             <span className="inline-block w-2.5 h-2.5 bg-green-500 rounded-full animate-ping"></span>
             <span>Realtime Synchronized</span>
@@ -427,14 +427,27 @@ export function AdminDashboard({
         {/* Logout */}
         <button 
           onClick={onLogout}
-          className="w-full py-3.5 border border-red-200 bg-red-50 text-red-700 rounded-xl text-sm font-extrabold hover:bg-red-100 tracking-wider transition cursor-pointer flex items-center justify-center gap-2"
+          className="hidden md:flex w-full py-3.5 border border-red-200 bg-red-50 text-red-700 rounded-xl text-sm font-extrabold hover:bg-red-100 tracking-wider transition cursor-pointer items-center justify-center gap-2"
         >
           Logout Console
         </button>
       </aside>
 
       {/* Main Panel */}
-      <main className="flex-1 p-6 md:p-10 max-h-screen overflow-y-auto">
+      <main className="flex-1 min-w-0 p-4 sm:p-6 md:p-10 md:max-h-screen md:overflow-y-auto">
+        <div className="md:hidden flex items-center justify-between gap-3 pb-4 mb-5 border-b border-gray-200">
+          <div>
+            <h1 className="text-lg font-extrabold text-gray-900 font-display">Admin Control Room</h1>
+            <p className="text-[10px] text-gray-500">Welcome, {profile.full_name.split(" ")[0]}</p>
+          </div>
+          <button
+            type="button"
+            onClick={onLogout}
+            className="px-3 py-2 border border-red-200 bg-red-50 text-red-700 rounded-xl text-xs font-bold cursor-pointer"
+          >
+            Logout
+          </button>
+        </div>
         
         {/* TOP METADATA BAR FOR DESKTOP */}
         <div className="hidden md:flex justify-between items-center border-b border-gray-100 pb-6 mb-8 text-left">
@@ -619,7 +632,7 @@ export function AdminDashboard({
               {categoryAnalytics.length === 0 ? (
                 <p className="text-xs text-gray-400">Request analytics will appear after customers submit pickup requests.</p>
               ) : (
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
                   {categoryAnalytics.map((item, index) => {
                     const accents = [
                       "bg-sky-50 text-sky-700 border-sky-200",
@@ -654,15 +667,15 @@ export function AdminDashboard({
               </div>
 
               {/* Filters Box */}
-              <div className="flex flex-wrap gap-2">
-                <div className="relative font-sans text-xs">
+              <div className="flex flex-col sm:flex-row flex-wrap gap-2 w-full sm:w-auto">
+                <div className="relative font-sans text-xs w-full sm:w-auto">
                   <Search size={14} className="absolute left-3 top-2.5 text-gray-400" />
                   <input 
                     type="text" 
                     value={requestSearch}
                     onChange={(e) => setRequestSearch(e.target.value)}
                     placeholder="Search ID, Client, Pincode..."
-                    className="pl-9 pr-4 py-2 bg-white border border-gray-200 rounded-xl"
+                    className="w-full sm:w-auto pl-9 pr-4 py-2 bg-white border border-gray-200 rounded-xl"
                   />
                 </div>
                 <select
@@ -1000,7 +1013,7 @@ Please contact the collector for pickup coordination.`;
                 <p className="text-xs text-gray-400 mt-1">Create and approve vendor accounts, manage service areas and access.</p>
               </div>
 
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-col sm:flex-row flex-wrap gap-2 w-full sm:w-auto">
                 <button
                   type="button"
                   onClick={() => setShowCreateVendor(true)}
@@ -1008,14 +1021,14 @@ Please contact the collector for pickup coordination.`;
                 >
                   + Create Vendor Account
                 </button>
-                <div className="relative font-sans text-xs">
+                <div className="relative font-sans text-xs w-full sm:w-auto">
                   <Search size={14} className="absolute left-3 top-2.5 text-gray-400" />
                   <input
                     type="text"
                     value={vendorSearch}
                     onChange={(e) => setVendorSearch(e.target.value)}
                     placeholder="Search operational vendor..."
-                    className="pl-9 pr-4 py-2 bg-white border border-gray-200 rounded-xl"
+                    className="w-full sm:w-auto pl-9 pr-4 py-2 bg-white border border-gray-200 rounded-xl"
                   />
                 </div>
               </div>
@@ -1136,14 +1149,14 @@ Please contact the collector for pickup coordination.`;
                 <p className="text-xs text-gray-400 mt-1">Audit active citizens directory or manage user profiles safety.</p>
               </div>
 
-              <div className="relative font-sans text-xs">
+              <div className="relative font-sans text-xs w-full sm:w-auto">
                 <Search size={14} className="absolute left-3 top-2.5 text-gray-400" />
                 <input 
                   type="text" 
                   value={customerSearch}
                   onChange={(e) => setCustomerSearch(e.target.value)}
                   placeholder="Search clean clients..."
-                  className="pl-9 pr-4 py-2 bg-white border border-gray-200 rounded-xl"
+                  className="w-full sm:w-auto pl-9 pr-4 py-2 bg-white border border-gray-200 rounded-xl"
                 />
               </div>
             </div>
@@ -1598,7 +1611,7 @@ function SidebarNavBtn({ active, onClick, icon, label }: SidebarNavBtnProps) {
     <button
       onClick={onClick}
       className={`
-        w-full text-left flex items-center gap-3 px-4 py-3 rounded-xl font-bold text-sm transition-all duration-200 cursor-pointer
+        w-auto md:w-full shrink-0 md:shrink text-left flex items-center gap-3 px-4 py-3 rounded-xl font-bold text-sm transition-all duration-200 cursor-pointer
         ${active 
           ? "bg-brand-green-100 text-brand-green-700 border-l-4 border-brand-green-600" 
           : "text-gray-500 hover:text-gray-800 hover:bg-gray-100"

@@ -469,7 +469,12 @@ export default function App() {
     if (!activeUser) return;
     const fetchAllData = async () => {
       try {
-        const [{ data: reqs }, { data: profs }, { data: vends }, { data: notifs }] = await Promise.all([
+        const [
+          { data: reqs, error: requestsError },
+          { data: profs, error: profilesError },
+          { data: vends, error: vendorsError },
+          { data: notifs, error: notificationsError },
+        ] = await Promise.all([
           supabase.from("pickup_requests").select("*").order("created_at", { ascending: false }),
           supabase.from("profiles").select("*"),
           supabase.from("vendors").select("*"),
@@ -479,6 +484,17 @@ export default function App() {
             .eq("user_id", activeUser.id)
             .order("created_at", { ascending: false }),
         ]);
+
+        if (requestsError || profilesError || vendorsError || notificationsError) {
+          console.error("Admin data refresh failed:", {
+            requestsError,
+            profilesError,
+            vendorsError,
+            notificationsError,
+          });
+          triggerToast("Live data refresh failed. Please reload the page.", "warning");
+          return;
+        }
 
         if (reqs) setRequests(reqs as PickupRequest[]);
         if (profs) setAllProfiles(profs as Profile[]);
@@ -676,26 +692,30 @@ export default function App() {
     if (!activeUser) return false;
     const reqId = "REQ-" + Date.now().toString(36).toUpperCase() + Math.floor(Math.random() * 1000);
     const now = new Date().toISOString();
-    const { error } = await supabase.from("pickup_requests").insert({
-      id: reqId,
-      customer_id: activeUser.id,
-      ...payload,
-    });
+    const { data: createdRequest, error } = await supabase
+      .from("pickup_requests")
+      .insert({
+        id: reqId,
+        customer_id: activeUser.id,
+        ...payload,
+      })
+      .select("*")
+      .single();
     if (error) {
       triggerToast("Error booking: " + error.message, "warning");
       return false;
     }
     triggerToast("Pickup request scheduled successfully!", "success");
     setRequests((prev) => [
-      {
+      (createdRequest as PickupRequest) || ({
         id: reqId,
         customer_id: activeUser.id,
         status: "pending",
         created_at: now,
         updated_at: now,
         ...payload,
-      } as PickupRequest,
-      ...prev,
+      } as PickupRequest),
+      ...prev.filter((request) => request.id !== reqId),
     ]);
     return true;
   };
