@@ -452,6 +452,8 @@ export default function App() {
 
   // Data states
   const [notifications, setNotifications] = useState<Notification[]>([]);
+  const pickupRevision = React.useRef(0);
+  const [pickupLoadFailed, setPickupLoadFailed] = useState(false);
   const [requests, setRequests] = useState<PickupRequest[]>([]);
   const [allProfiles, setAllProfiles] = useState<Profile[]>([]);
   const [vendors, setVendors] = useState<Vendor[]>([]);
@@ -471,6 +473,7 @@ export default function App() {
   const [registrationError, setRegistrationError] = useState("");
 
   useEffect(() => {
+    setPickupLoadFailed(false);
     setRequests([]);
     setAllProfiles([]);
     setVendors([]);
@@ -480,6 +483,7 @@ export default function App() {
     const fetchAllData = async () => {
       try {
         const currentRefresh = ++refreshId;
+        const revision = pickupRevision.current;
         const [requestsResult, profilesResult, vendorsResult, notificationsResult] = await Promise.allSettled([
           supabase.from("pickup_requests").select("*").order("created_at", { ascending: false }),
           supabase.from("profiles").select("*"),
@@ -500,6 +504,10 @@ export default function App() {
         ] as const;
 
         results.forEach(({ name, result, setter }) => {
+          if (name === "pickup requests") {
+            if (revision !== pickupRevision.current) return;
+            setPickupLoadFailed(result.status === "rejected" || !!result.value.error);
+          }
           if (result.status === "rejected") {
             console.error(`${name} refresh failed:`, result.reason);
             return;
@@ -737,33 +745,40 @@ export default function App() {
     const created: PickupRequest = { ...requestRecord, created_at: now, updated_at: now };
     triggerToast("Pickup request scheduled successfully!", "success");
     if (activeUser) {
+      pickupRevision.current++;
       setRequests(prev => [created, ...prev.filter(request => request.id !== reqId)]);
     }
     return created;
   };
 
   const handleCancelRequest = async (requestId: string) => {
-    const { error } = await supabase.from("pickup_requests").update({ status: "cancelled" }).eq("id", requestId);
+    if (!activeUser) return;
+    const { error } = await supabase.from("pickup_requests")
+      .update({ status: "cancelled" })
+      .eq("id", requestId).eq("customer_id", activeUser.id).eq("status", "pending")
+      .select("id").single();
     if (error) {
-      triggerToast("Could not cancel request: " + error.message, "warning");
+      triggerToast("Could not cancel this pickup. Check its latest status and try again.", "warning");
       return;
     }
+    pickupRevision.current++;
     setRequests((prev) => prev.map((r) => (r.id === requestId ? { ...r, status: "cancelled" } : r)));
     triggerToast("Pickup request cancelled.", "info");
   };
 
   const handleUpdateProfile = async (name: string, phone: string) => {
-    if (!activeUser) return;
+    if (!activeUser) return false;
     const { error } = await supabase
       .from("profiles")
       .update({ full_name: name.trim(), phone: phone.trim() })
-      .eq("id", activeUser.id);
+      .eq("id", activeUser.id).select("id").single();
     if (error) {
       triggerToast("Failed to update profile: " + error.message, "warning");
-      return;
+      return false;
     }
     setActiveUser((prev) => (prev ? { ...prev, full_name: name.trim(), phone: phone.trim() } : prev));
     triggerToast("Profile updated successfully.");
+    return true;
   };
 
   const handleUpdateAvatar = async (userId: string, avatarUrl: string) => {
@@ -883,7 +898,13 @@ export default function App() {
   );
 
   const handleMarkNotificationRead = async (notifId: string) => {
-    await supabase.from("notifications").update({ is_read: true }).eq("id", notifId);
+    if (!activeUser) return;
+    const { error } = await supabase.from("notifications").update({ is_read: true })
+      .eq("id", notifId).eq("user_id", activeUser.id).select("id").single();
+    if (error) {
+      triggerToast("Could not mark notification as read.", "warning");
+      return;
+    }
     setNotifications((prev) => prev.map((n) => (n.id === notifId ? { ...n, is_read: true } : n)));
   };
 
@@ -1089,6 +1110,9 @@ export default function App() {
               activeUser && (activeUser.role === "customer" || activeUser.role === "admin") ? (
                 <DashboardLayout>
                   <CustomerDashboard
+                    key={activeUser.id}
+                    pickupLoadFailed={pickupLoadFailed}
+                    vendors={vendors}
                     profile={activeUser}
                     requests={requests}
                     categories={SEED_CATEGORIES}
@@ -1099,7 +1123,6 @@ export default function App() {
                     onCancelRequest={handleCancelRequest}
                     onUpdateProfile={handleUpdateProfile}
                     onMarkNotificationRead={handleMarkNotificationRead}
-                    onSwitchToVendor={() => navigate("/vendor-dashboard")}
                   />
                 </DashboardLayout>
               ) : (

@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { mapLink, validPoint } from "../lib/pickupLocation";
 import React, { useEffect, useState } from "react";
 import { 
@@ -8,6 +9,7 @@ import {
   PickupRequestStatus
 } from "../types";
 import { 
+  Home,
   LayoutDashboard, 
   Truck, 
   CheckCircle, 
@@ -363,7 +365,7 @@ export function AdminDashboard({
     <div className="min-h-screen bg-gray-50 flex flex-col md:flex-row relative">
       
       {/* Sidebar navigation */}
-      <aside className="w-full md:w-68 bg-white border-b md:border-b-0 md:border-r border-slate-200 p-4 md:p-6 flex flex-col md:h-screen sticky top-0 z-30">
+      <aside className="w-full md:w-68 bg-white border-b md:border-b-0 md:border-r border-slate-200 p-4 md:p-6 flex flex-col md:h-screen md:overflow-y-auto sticky top-0 z-30">
         <div className="flex items-center gap-3 pb-3 md:pb-6 border-b border-slate-100 mb-3 md:mb-6 text-left">
           <img
             src="/logo-icon.png"
@@ -400,8 +402,17 @@ export function AdminDashboard({
           </div>
         </div>
 
+        <div className="grid grid-cols-2 md:grid-cols-1 gap-2 mb-3 md:mb-5">
+          <Link to="/" className="flex items-center justify-center gap-2 rounded-xl border border-slate-200 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50">
+            <Home size={16} /> Back to Home
+          </Link>
+          <Link to="/customer-dashboard" className="flex items-center justify-center gap-2 rounded-xl bg-brand-green-700 py-2.5 text-xs font-bold text-white hover:bg-brand-green-800">
+            <User size={16} /> Customer View
+          </Link>
+        </div>
+
         {/* Tabs sidebar selectors */}
-        <nav className="flex gap-2 overflow-x-auto no-scrollbar md:block md:space-y-1.5 md:flex-1 text-left">
+        <nav className="flex gap-2 overflow-x-auto no-scrollbar md:block md:space-y-1.5 md:shrink-0 md:grow text-left">
           <SidebarNavBtn 
             active={activeTab === "overview"} 
             onClick={() => setActiveTab("overview")} 

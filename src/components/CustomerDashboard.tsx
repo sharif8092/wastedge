@@ -1,35 +1,13 @@
+import React, { useState } from "react";
+import { Link } from "react-router-dom";
+import {
+  ArrowLeft, ArrowUpRight, Bell, Camera, Check, ChevronDown, CircleHelp, Home,
+  LayoutDashboard, LogOut, MapPin, MessageCircle, Package, Phone, Plus,
+  RotateCcw, Search, Tag, Truck, User, X,
+} from "lucide-react";
+import type { Vendor, Profile, PickupRequest, Category, Notification, PickupRequestStatus } from "../types";
 import { PickupLocation, usePickupLocation } from "./PickupLocation";
 import { mapLink, validPoint } from "../lib/pickupLocation";
-import React, { useState, useRef, useEffect } from "react";
-import { 
-  Profile, 
-  PickupRequest, 
-  Category, 
-  Notification,
-  PickupRequestStatus
-} from "../types";
-import { supabase } from "../lib/supabase";
-import { 
-  LayoutDashboard, 
-  PlusCircle, 
-  History, 
-  User, 
-  LogOut, 
-  Trash2, 
-  Clock, 
-  CheckCircle,
-  Truck, 
-  AlertTriangle, 
-  Info,
-  MapPin, 
-  Camera, 
-  X, 
-  Menu, 
-  Bell,
-  Trash,
-  Phone,
-  FileText
-} from "lucide-react";
 
 interface CustomerDashboardProps {
   profile: Profile;
@@ -38,1043 +16,377 @@ interface CustomerDashboardProps {
   notifications: Notification[];
   onLogout: () => void;
   onCreateRequest: (request: Omit<PickupRequest, "id" | "customer_id" | "created_at" | "updated_at">) => Promise<PickupRequest | null>;
-  onCancelRequest: (requestId: string) => void;
-  onUpdateProfile: (name: string, phone: string) => void;
+  onCancelRequest: (requestId: string) => Promise<void>;
+  onUpdateProfile: (name: string, phone: string) => Promise<boolean>;
   onMarkNotificationRead: (notifId: string) => void;
   allProfiles: Profile[]; // to show assigned vendor business name
-  onSwitchToVendor?: () => void;
+  vendors: Vendor[];
+  pickupLoadFailed: boolean;
 }
 
-export function CustomerDashboard({
-  profile,
-  requests,
-  categories,
-  notifications,
-  onLogout,
-  onCreateRequest,
-  onCancelRequest,
-  onUpdateProfile,
-  onMarkNotificationRead,
-  allProfiles,
-  onSwitchToVendor
-}: CustomerDashboardProps) {
-  // Navigation tabs
-  const [localRequests, setLocalRequests] = useState<PickupRequest[]>([]);
-  const [localNotifs, setLocalNotifs] = useState<Notification[]>([]);
-  const [localProfiles, setLocalProfiles] = useState<Profile[]>([]);
+const stages = ["pending", "assigned", "accepted", "in_progress", "completed"] as const;
+const labels: Record<PickupRequestStatus, string> = {
+  pending: "Pending", assigned: "Assigned", accepted: "Accepted",
+  in_progress: "In progress", completed: "Completed", cancelled: "Cancelled",
+};
+const statusText = {
+  pending: "Waiting for a collector to be assigned.",
+  assigned: "Waiting for the collector to accept.",
+  accepted: "The collector has accepted your pickup.",
+  in_progress: "Your pickup is in progress.",
+};
+const card = "rounded-2xl border border-gray-200 bg-white";
+const field = "w-full min-w-0 rounded-xl border border-gray-300 bg-white px-3.5 py-3 text-sm font-normal text-gray-900";
+const button = "inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-bold transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-wait";
+const primary = button + " bg-brand-green-700 text-white hover:bg-brand-green-800";
+const secondary = button + " bg-white border border-gray-200 text-gray-800 hover:bg-gray-50";
+const action = "inline-flex items-center justify-center gap-1.5 py-2 text-sm font-semibold text-brand-green-800 hover:underline cursor-pointer";
+const date = (value: string) => new Date(value).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+const fullAddress = (r: PickupRequest) => [r.address, r.city, r.state, r.pincode].filter(Boolean).join(", ");
+const isActive = (r: PickupRequest) => r.status !== "completed" && r.status !== "cancelled";
+const support = "919650466229";
 
-  useEffect(() => {
-    const fetchData = async () => {
-      const { data: reqs } = await supabase.from('pickup_requests').select('*').eq('customer_id', profile.id).order('created_at', { ascending: false });
-      if (reqs) setLocalRequests(reqs);
+export function CustomerDashboard(props: CustomerDashboardProps) {
+  const { profile, requests, vendors, notifications, categories, allProfiles, pickupLoadFailed } = props;
+  const [page, setPage] = useState<"pickups" | "new" | "profile" | "alerts">("pickups");
+  const [past, setPast] = useState(false);
+  const [query, setQuery] = useState("");
+  const [filter, setFilter] = useState("");
+  const [expanded, setExpanded] = useState<string | null>(null);
+  const [repeat, setRepeat] = useState<PickupRequest | null>(null);
+  const [cancelling, setCancelling] = useState<string | null>(null);
+  const mine = requests.filter(r => r.customer_id === profile.id);
+  const active = mine.filter(isActive);
+  const history = mine.filter(r => !isActive(r));
+  const alerts = notifications.filter(n => n.user_id === profile.id);
+  const unread = alerts.filter(n => !n.is_read).length;
+  const category = (r: PickupRequest) => categories.find(c => c.id === r.category_id)?.category_name || "Scrap pickup";
+  const collector = (r: PickupRequest) => vendors.find(v => v.user_id === r.vendor_id)?.business_name ||
+    allProfiles.find(p => p.id === r.vendor_id)?.full_name;
+  const rows = past ? history : active;
+  const visible = rows.filter(r => (!filter || r.status === filter) &&
+    [r.id, category(r), r.description, fullAddress(r), collector(r)].join(" ").toLowerCase().includes(query.trim().toLowerCase()));
+  const recent = mine.find(r => validPoint(r) && r.address && r.city && r.state && /^[1-9]\d{5}$/.test(r.pincode));
+  function changeList(showPast: boolean) {
+    setPast(showPast);
+    setQuery("");
+    setFilter("");
+    setExpanded(null);
+  }
+  function go(next: typeof page) {
+    setPage(next);
+    window.scrollTo(0, 0);
+  }
+  function start(request: PickupRequest | null = null) {
+    setRepeat(request);
+    go("new");
+  }
+  async function cancel(id: string) {
+    if (cancelling || !window.confirm("Cancel this pickup?")) return;
+    setCancelling(id);
+    try { await props.onCancelRequest(id); }
+    finally { setCancelling(null); }
+  }
 
-      const { data: notifs } = await supabase.from('notifications').select('*').eq('user_id', profile.id).order('created_at', { ascending: false });
-      if (notifs) setLocalNotifs(notifs);
+  return (
+    <div className="min-h-screen bg-[#f5f7f4] text-gray-900">
+      <header className="border-b border-gray-200 bg-white">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-4 sm:px-8">
+          <Link to="/" aria-label="Wastedge home" className="flex items-center gap-2">
+            <img src="/logo-icon.png" alt="" className="size-9 object-contain" />
+            <span className="font-display text-xl font-extrabold tracking-tight text-brand-green-900">Wastedge</span>
+          </Link>
+          <nav className="flex items-center gap-2 sm:gap-5" aria-label="Account">
+            <Link to="/" aria-label="Back to Home" className={action}><Home size={18}/><span className="hidden sm:inline">Home</span></Link>
+            <button aria-label={`Notifications, ${unread} unread`} className="relative p-2 cursor-pointer" onClick={() => go(page === "alerts" ? "pickups" : "alerts")}>
+              <Bell size={20}/>{unread > 0 && <span className="absolute top-0 right-0 rounded-full bg-brand-green-700 px-1 text-[10px] font-bold text-white">{unread}</span>}
+            </button>
+            <button aria-label="My profile" onClick={() => go(page === "profile" ? "pickups" : "profile")} className="flex items-center gap-2 cursor-pointer">
+              <span className="grid size-10 place-items-center rounded-full bg-brand-green-100 font-bold text-brand-green-900">{profile.full_name.trim()[0]?.toUpperCase() || <User size={18}/>}</span>
+              <span className="hidden sm:block max-w-40 truncate text-sm font-semibold">{profile.full_name}</span>
+            </button>
+          </nav>
+        </div>
+      </header>
+      <main className="mx-auto max-w-6xl px-4 py-6 sm:px-8 sm:py-10">
+        {profile.role === "admin" && <div className="mb-5 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-brand-green-100 px-4 py-2 text-sm text-brand-green-900">
+          <span><b>Customer view</b> · Changes apply to your admin account.</span>
+          <Link to="/admin-dashboard" className={action}><LayoutDashboard size={16}/> Back to Admin</Link>
+        </div>}
+        {page !== "pickups" && <button className={action + " mb-4"} onClick={() => go("pickups")}><ArrowLeft size={17}/> My pickups</button>}
+        {pickupLoadFailed && <p role="alert" className="mb-4 rounded-xl bg-amber-50 p-4 text-sm text-amber-900">Couldn't refresh pickups. Retrying automatically.</p>}
+        {page === "pickups" && <>
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+            <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight">My pickups</h1>
+            <button className={primary} onClick={() => start()}><Plus size={18}/> New pickup</button>
+          </div>
+          <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px] items-start">
+            <section className="min-w-0">
+              <div className="mb-4 flex gap-6 border-b border-gray-200">
+                {[false, true].map(showPast => <button key={String(showPast)} aria-pressed={past === showPast} onClick={() => changeList(showPast)}
+                  className={`flex items-center gap-2 pb-3 text-sm font-bold cursor-pointer border-b-2 ${past === showPast ? "border-brand-green-700 text-brand-green-800" : "border-transparent text-gray-600"}`}>
+                  {showPast ? "History" : "Active"} <span className="rounded-full bg-gray-200 px-2 py-0.5 text-xs">{showPast ? history.length : active.length}</span>
+                </button>)}
+              </div>
+              {(rows.length > 1 || query || filter) && <div className="mb-4 flex gap-2">
+                <label className="relative min-w-0 flex-1">
+                  <Search className="absolute top-3.5 left-3 text-gray-500" size={17}/>
+                  <input type="search" aria-label="Search pickups" placeholder="Search by item, address or ID" value={query} onChange={e => setQuery(e.target.value)} className={field + " pl-10"}/>
+                </label>
+                <select aria-label="Pickup status" value={filter} onChange={e => setFilter(e.target.value)} className="max-w-[42%] rounded-xl border border-gray-300 bg-white px-2 text-sm">
+                  <option value="">All statuses</option>
+                  {(past ? ["completed","cancelled"] as const : stages.slice(0,-1)).map(s => <option key={s} value={s}>{labels[s]}</option>)}
+                </select>
+              </div>}
+              {!visible.length && !pickupLoadFailed && <div className={card + " px-5 py-10 text-center"}>
+                {query || filter ? <>
+                  <h2 className="text-xl font-bold">No matching pickups</h2>
+                  <button className={action} onClick={() => changeList(past)}>Clear filters</button>
+                </> : <>
+                  <img src="/illustrations/pickup-van-3d.png" alt="" className="mx-auto mb-4 h-32 w-48 object-contain" />
+                  <h2 className="text-xl font-bold">{past ? "No past pickups" : "No active pickups"}</h2>
+                  <p className="mt-2 text-sm text-gray-600">{past ? "Completed and cancelled pickups will appear here." : "Start a pickup or check what your scrap is worth."}</p>
+                  {!past && <Link className={action + " mt-3"} to="/book">Estimate your payout <ArrowUpRight size={16}/></Link>}
+                </>}
+              </div>}
+              <div className="space-y-4">
+                {visible.map(r => {
+                  const open = expanded === r.id;
+                  const person = allProfiles.find(p => p.id === r.vendor_id);
+                  const phone = person?.phone?.replace(/\D/g,"").replace(/^91(?=\d{10}$)/,"");
+                  const stage = stages.findIndex(s => s === r.status);
+                  return <article key={r.id} className={card + " p-4 sm:p-6 break-words"}>
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex min-w-0 gap-3">
+                        <div className="hidden sm:grid size-11 shrink-0 place-items-center rounded-xl bg-brand-green-50 text-brand-green-700"><Package size={22}/></div>
+                        <div className="min-w-0">
+                          <h2 className="font-bold text-lg leading-tight">{category(r)}</h2>
+                          <p className="mt-1 text-xs text-gray-600">{date(r.created_at)} · {r.id}</p>
+                        </div>
+                      </div>
+                      <span className={`shrink-0 rounded-full px-3 py-1 text-xs font-bold ${r.status === "pending" ? "bg-amber-50 text-amber-800" : r.status === "cancelled" ? "bg-gray-100 text-gray-600" : "bg-brand-green-50 text-brand-green-800"}`}>{labels[r.status]}</span>
+                    </div>
+                    {r.description && <p className={"mt-4 text-sm text-gray-700 " + (open ? "whitespace-pre-wrap" : "line-clamp-2")}>{r.description}</p>}
+                    {!past && <div className="my-4 rounded-xl bg-gray-50 p-4">
+                      <div aria-hidden="true" className="mb-3 flex gap-1">{stages.map((s,i) => <span key={s} className={"h-1.5 flex-1 rounded-full " + (i <= stage ? "bg-brand-green-600" : "bg-gray-200")}/>)}</div>
+                      <p className="text-sm font-medium text-gray-700">{statusText[r.status as keyof typeof statusText]}</p>
+                    </div>}
+                    <div className="mt-3 flex items-start gap-2 text-sm text-gray-700">
+                      <MapPin size={17} className="mt-0.5 shrink-0"/><span className="min-w-0">{fullAddress(r)}</span>
+                    </div>
+                    {r.vendor_id && <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
+                      <Truck size={17}/>{collector(r) || "Assigned collector"}
+                      {!past && phone && /^[6-9]\d{9}$/.test(phone) && <a href={`tel:+91${phone}`} className={action}><Phone size={14}/> Call collector</a>}
+                    </div>}
+                    {open && <div className="mt-4 space-y-3 text-sm">
+                      {stage >= 0 && <ol className="flex flex-wrap gap-3">{stages.map((s,i) => <li key={s} className={"flex items-center gap-1 " + (i <= stage ? "font-semibold text-brand-green-800" : "text-gray-500")}>{i <= stage && <Check size={14}/>}{labels[s]}</li>)}</ol>}
+                      {r.notes && <p>Notes · {r.notes}</p>}
+                      {!!r.image_urls?.length && <div className="flex flex-wrap gap-2">{r.image_urls.map((src,i) => <img src={src} key={i} alt={`Pickup photo ${i+1}`} className="size-24 rounded-xl object-cover"/>)}</div>}
+                      <div className="flex flex-wrap justify-between gap-2">
+                        <a className={action} target="_blank" rel="noreferrer" href={`https://wa.me/${support}?text=${encodeURIComponent("Hi Wastedge, I need help with pickup " + r.id)}`}><MessageCircle size={16}/> Get help with this pickup</a>
+                        {r.status === "pending" && <button className="cursor-pointer py-2 font-semibold text-red-700" disabled={!!cancelling} onClick={() => cancel(r.id)}>{cancelling === r.id ? "Cancelling..." : "Cancel pickup"}</button>}
+                      </div>
+                    </div>}
+                    <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1 border-t border-gray-100 pt-2">
+                      <button aria-expanded={open} className={action} onClick={() => setExpanded(open ? null : r.id)}>{open ? "Less" : "Details"} <ChevronDown size={16} className={open ? "rotate-180" : ""}/></button>
+                      {validPoint(r) && <a href={mapLink(r)} target="_blank" rel="noreferrer" className={action}>View pin <ArrowUpRight size={15}/></a>}
+                      {past && <button className={action + " ml-auto"} onClick={() => start(r)}><RotateCcw size={15}/> Book again</button>}
+                    </div>
+                  </article>;
+                })}
+              </div>
+            </section>
+            <aside className="space-y-4">
+              {recent && <section className="rounded-2xl bg-brand-green-900 p-5 text-white">
+                <div className="flex items-center gap-2"><MapPin size={18}/><h2 className="font-bold text-lg">Last pickup address</h2></div>
+                <p className="my-4 break-words text-sm leading-relaxed text-brand-green-50">{fullAddress(recent)}</p>
+                <button onClick={() => start()} className={secondary + " w-full"}>Use this address <ArrowUpRight size={16}/></button>
+              </section>}
+              <section className={card + " divide-y divide-gray-100 px-5"}>
+                <Link to="/rates" className="flex items-center gap-3 py-5 text-sm font-bold hover:text-brand-green-700"><Tag size={19}/> Scrap rates <ArrowUpRight className="ml-auto" size={16}/></Link>
+                <Link to="/book" className="flex items-center gap-3 py-5 text-sm font-bold hover:text-brand-green-700"><Package size={19}/> Estimate payout <ArrowUpRight className="ml-auto" size={16}/></Link>
+                <div className="py-4">
+                  <h2 className="flex items-center gap-3 text-sm font-bold"><CircleHelp size={19}/> Need help?</h2>
+                  <div className="mt-2 flex gap-5">
+                    <a className={action} href={`tel:+${support}`}><Phone size={16}/> Call</a>
+                    <a className={action} href={`https://wa.me/${support}`} target="_blank" rel="noreferrer"><MessageCircle size={16}/> WhatsApp</a>
+                  </div>
+                </div>
+              </section>
+            </aside>
+          </div>
+        </>}
+        <div hidden={page !== "new"} className="mx-auto max-w-2xl">
+          {page === "new" && <BookingForm {...props} previous={repeat || recent} repeat={!!repeat}
+            onCreated={id => { changeList(false); setExpanded(id); go("pickups"); }} />}
+        </div>
+        {page === "alerts" && <section className={card + " max-w-2xl divide-y divide-gray-100 px-5"}>
+          <h1 className="py-5 text-2xl font-bold">Notifications</h1>
+          {!alerts.length && <p className="py-6 text-gray-600">No notifications yet.</p>}
+          {alerts.map(n => <article key={n.id} className="py-4">
+            <h2 className="font-bold">{n.title}</h2>
+            <p className="mt-1 text-sm text-gray-700">{n.message}</p>
+            <div className="mt-2 flex justify-between items-center text-xs text-gray-500">
+              {date(n.created_at)}
+              {!n.is_read && <button className={action} onClick={() => props.onMarkNotificationRead(n.id)}>Mark as read</button>}
+            </div>
+          </article>)}
+        </section>}
+        {page === "profile" && <Account {...props}/>}
+      </main>
+    </div>
+  );
+}
 
-      const { data: profs } = await supabase.from('profiles').select('*');
-      if (profs) setLocalProfiles(profs);
-    };
-    fetchData();
-  }, [profile.id]);
-
-  const [activeTab, setActiveTab] = useState<"overview" | "new-request" | "history" | "profile">("overview");
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [notifPanelOpen, setNotifPanelOpen] = useState(false);
-
-  // Detail View State
-  const [selectedRequest, setSelectedRequest] = useState<PickupRequest | null>(null);
-
-  // Forms states
-  const [formCategory, setFormCategory] = useState(categories[0]?.id || "");
-  const [formDescription, setFormDescription] = useState("");
-  const [formImages, setFormImages] = useState<string[]>([]);
-  const [isDragOver, setIsDragOver] = useState(false);
-  const fileInputRef = useRef<HTMLInputElement>(null);
-
-  // Profile Edit Form State
+function Account({ profile, onUpdateProfile, onLogout }: CustomerDashboardProps) {
   const [profileName, setProfileName] = useState(profile.full_name);
   const [profilePhone, setProfilePhone] = useState(profile.phone);
   const [profileMessage, setProfileMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
-
-  // Form error messages
-  const [formErrors, setFormErrors] = useState<Record<string, string>>({});
-  const location = usePickupLocation();
-  const [saving, setSaving] = useState(false);
-  const [submitSuccess, setSubmitSuccess] = useState(false);
-
-  // Total statistics calculations
-  const myRequests = localRequests.filter(r => r.customer_id === profile.id);
-  const pendingCount = myRequests.filter(r => r.status === "pending").length;
-  const completedCount = myRequests.filter(r => r.status === "completed").length;
-  const inProgressCount = myRequests.filter(r => ["assigned", "accepted", "in_progress"].includes(r.status)).length;
-
-  // Filter requests
-  const [historyFilter, setHistoryFilter] = useState<"all" | PickupRequestStatus>("all");
-  const filteredHistory = myRequests.filter(r => {
-    if (historyFilter === "all") return true;
-    return r.status === historyFilter;
-  });
-
-  // Notifications for current customer
-  const myNotifs = localNotifs.filter(n => n.user_id === profile.id);
-  const unreadNotifCount = myNotifs.filter(n => !n.is_read).length;
-
-  // Image upload triggers
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files) {
-      appendFiles(e.target.files);
-    }
-  };
-
-  const appendFiles = (files: FileList) => {
-    const fileArray = Array.from(files);
-    const validFiles = fileArray.filter(file => file.type.startsWith("image/"));
-    
-    if (validFiles.length + formImages.length > 5) {
-      alert("A maximum of 5 images are allowed per pickup request.");
-      return;
-    }
-
-    validFiles.forEach(file => {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        if (typeof reader.result === "string") {
-          setFormImages(prev => [...prev, reader.result as string]);
-        }
-      };
-      reader.readAsDataURL(file);
-    });
-  };
-
-  const removeUploadedImage = (indexToRemove: number) => {
-    setFormImages(prev => prev.filter((_, idx) => idx !== indexToRemove));
-  };
-
-  const handleDragOver = (e: React.DragEvent) => {
-    e.preventDefault();
-    setIsDragOver(true);
-  };
-
-  const handleDragLeave = () => {
-    setIsDragOver(false);
-  };
-
-  const handleDrop = (e: React.DragEvent) => {
-    e.preventDefault();
-    setIsDragOver(false);
-    if (e.dataTransfer.files) {
-      appendFiles(e.dataTransfer.files);
-    }
-  };
-
-  // Create Request Submit
-  const handleCreateSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const errors: Record<string, string> = {};
-
-    if (!formCategory) errors.category = "Category is required";
-    if (formDescription.length < 10) errors.description = "Please describe the items (minimum 10 characters)";
-    if (formDescription.length > 500) errors.description = "Maximum 500 characters allowed";
-    if (saving) return;
-    Object.assign(errors, location.errors);
-    if (Object.keys(errors).length > 0) {
-      setFormErrors(errors);
-      return;
-    }
-
-    setSaving(true);
-    const created = await onCreateRequest({
-      ...location.pin,
-      category_id: formCategory,
-      description: formDescription,
-      ...location.payload,
-      image_urls: formImages,
-      status: "pending"
-    }).finally(() => setSaving(false));
-    if (!created) {
-      setFormErrors({ save: "Could not schedule pickup. Please try again." });
-      return;
-    }
-    setLocalRequests(prev => [created, ...prev.filter(r => r.id !== created.id)]);
-    location.reset();
-    setFormErrors({});
-    setFormDescription("");
-    setFormImages([]);
-    setSubmitSuccess(true);
-    setTimeout(() => {
-      setSubmitSuccess(false);
-      setActiveTab("history");
-    }, 2000);
-  };
-
-  // Profile update submit
-  const handleProfileSubmit = (e: React.FormEvent) => {
+  const [updating, setUpdating] = useState(false);
+  const handleProfileSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!profileName.trim()) {
       setProfileMessage({ type: "error", text: "Full name cannot be blank." });
       return;
     }
-    if (profilePhone.length !== 10 || isNaN(Number(profilePhone))) {
-      setProfileMessage({ type: "error", text: "Phone number must be exactly 10 digits." });
+    if (updating) return;
+    if (!/^[6-9]\d{9}$/.test(profilePhone.trim())) {
+      setProfileMessage({ type: "error", text: "Enter a valid 10-digit Indian mobile number." });
       return;
     }
 
-    onUpdateProfile(profileName, profilePhone);
-    setProfileMessage({ type: "success", text: "Account profile records updated successfully!" });
-    setTimeout(() => setProfileMessage(null), 3500);
+    setUpdating(true);
+    setProfileMessage(null);
+    const saved = await onUpdateProfile(profileName.trim(), profilePhone.trim()).finally(() => setUpdating(false));
+    if (saved) {
+      setProfileName(profileName.trim());
+      setProfilePhone(profilePhone.trim());
+    }
+    setProfileMessage(saved
+      ? { type: "success", text: "Profile saved." }
+      : { type: "error", text: "Could not save your profile. Please try again." });
   };
+  return <section className={card + " max-w-lg p-5 sm:p-7"}>
+    <h1 className="text-2xl font-bold">My profile</h1>
+    <p className="mt-1 break-words text-sm text-gray-600">{profile.email}</p>
+    <form onSubmit={handleProfileSubmit} className="mt-6 space-y-5" onChange={() => setProfileMessage(null)}>
+      <label className="block text-sm font-bold">Full name
+        <input className={field + " mt-2"} required value={profileName} disabled={updating} onChange={e => setProfileName(e.target.value)}/>
+      </label>
+      <label className="block text-sm font-bold">Mobile number (+91)
+        <input className={field + " mt-2"} type="tel" maxLength={10} required value={profilePhone} disabled={updating} onChange={e => setProfilePhone(e.target.value.replace(/\D/g, ""))}/>
+      </label>
+      {profileMessage && <p role="status" className={profileMessage.type === "error" ? "text-red-700" : "text-brand-green-800"}>{profileMessage.text}</p>}
+      <div className="flex flex-wrap justify-between gap-3">
+        <button className={primary} disabled={updating}>{updating ? "Saving..." : "Save changes"}</button>
+        <button type="button" onClick={onLogout} className={button + " text-red-700"}><LogOut size={16}/> Log out</button>
+      </div>
+    </form>
+  </section>;
+}
 
-  // Helper helper to get Category Name from ID
-  const getCategoryName = (id: string) => {
-    const cat = categories.find(c => c.id === id);
-    return cat ? cat.category_name : "General Waste";
+function BookingForm({ previous: initial, repeat, categories, profile, onCreateRequest, onCreated }: CustomerDashboardProps & {
+  previous?: PickupRequest;
+  repeat: boolean;
+  onCreated: (id: string) => void;
+}) {
+  const [previous] = useState(initial);
+  const [category, setCategory] = useState(repeat && categories.some(c => c.id === previous?.category_id) ? previous!.category_id : "");
+  const [description, setDescription] = useState(repeat ? previous?.description || "" : "");
+  const [images, setImages] = useState<string[]>([]);
+  const [reading, setReading] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [errors, setErrors] = useState<Record<string,string>>({});
+  const [photoError, setPhotoError] = useState("");
+  const location = usePickupLocation();
+  const saved = previous && validPoint(previous) && previous.address && previous.city && previous.state && /^[1-9]\d{5}$/.test(previous.pincode) ? previous : null;
+  const [reuse, setReuse] = useState(!!saved);
+  const [confirmed, setConfirmed] = useState(false);
+
+  async function addImages(files: File[]) {
+    setPhotoError("");
+    if (files.length + images.length > 5 || files.some(file => !file.type.startsWith("image/"))) {
+      setPhotoError("Choose up to five image files.");
+      return;
+    }
+    setReading(true);
+    try {
+      const urls = await Promise.all(files.map(file => new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result));
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      })));
+      setImages(prev => [...prev, ...urls]);
+    } catch {
+      setPhotoError("Could not load the photos. Try again.");
+    } finally { setReading(false); }
   }
 
-  const getStatusColor = (status: PickupRequestStatus) => {
-    const colors = {
-      pending: "bg-amber-100 text-amber-800 border-amber-200",
-      assigned: "bg-indigo-100 text-indigo-800 border-indigo-200",
-      accepted: "bg-sky-100 text-sky-800 border-sky-200",
-      in_progress: "bg-blue-100 text-blue-800 border-blue-200",
-      completed: "bg-green-100 text-green-800 border-green-200",
-      cancelled: "bg-gray-100 text-gray-800 border-gray-200"
-    };
-    return colors[status] || "bg-gray-100 text-gray-800 border-gray-200";
-  };
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    if (saving || reading) return;
+    const address = reuse && saved ? {
+      address: saved.address, city: saved.city, state: saved.state, pincode: saved.pincode,
+      latitude: saved.latitude, longitude: saved.longitude,
+    } : { ...location.payload, ...location.pin };
+    if (reuse && saved ? !confirmed : Object.keys(location.errors).length) {
+      setErrors(reuse && saved ? { confirm: "Confirm the address and pin before booking." } : location.errors);
+      return;
+    }
+    setSaving(true);
+    try {
+      const created = await onCreateRequest({
+        ...address, category_id: category, description: description.trim(), image_urls: images, status: "pending"
+      });
+      if (created) onCreated(created.id);
+      else setErrors({ save: "Couldn't save this pickup. Please try again." });
+    } finally { setSaving(false); }
+  }
 
-  // Find vendor details
-  const getVendorName = (vendorProfileId?: string) => {
-    if (!vendorProfileId) return "Waiting for Admin Assignment";
-    const v = localProfiles.find(p => p.id === vendorProfileId);
-    return v ? `${v.full_name} (Collector)` : "Assigned Collector Service";
-  };
-
-  return (
-    <div className="min-h-screen bg-gray-50 flex flex-col md:flex-row relative font-sans">
-      
-      {/* Mobile Top Header Bar */}
-      <header className="md:hidden bg-white px-6 py-4 border-b border-gray-200 flex items-center justify-between sticky top-0 z-40">
-        <div className="flex items-center gap-2">
-          <img
-            src="/logo-icon.png"
-            alt="Wastedge Global Solutions PVT. LTD. Logo"
-            className="w-8 h-8 object-contain shrink-0"
-          />
-          <span className="font-bold text-slate-800 font-display text-sm">
-            Wastedge Global Solutions PVT. LTD.
-          </span>
-        </div>
-        <div className="flex items-center gap-3">
-          <button 
-            onClick={() => setNotifPanelOpen(!notifPanelOpen)} 
-            className="p-2 relative bg-gray-50 rounded-lg text-gray-600"
-          >
-            <Bell size={20} />
-            {unreadNotifCount > 0 && (
-              <span className="absolute -top-1 -right-1 bg-red-500 text-white w-4 h-4 rounded-full text-[10px] flex items-center justify-center font-bold">
-                {unreadNotifCount}
-              </span>
-            )}
-          </button>
-          <button 
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)} 
-            className="p-2 bg-gray-100 rounded-lg text-gray-700"
-          >
-            <Menu size={20} />
-          </button>
-        </div>
-      </header>
-
-      {/* Floating Notification Panel */}
-      {notifPanelOpen && (
-        <div className="fixed inset-0 bg-transparent z-50 flex justify-end" onClick={() => setNotifPanelOpen(false)}>
-          <div 
-            className="w-80 bg-white shadow-2xl h-full border-l border-gray-150 p-6 flex flex-col mt-[60px] md:mt-0"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between pb-4 border-b border-gray-100 mb-4 animate-fade-in">
-              <h3 className="font-bold text-gray-800 flex items-center gap-2">
-                <Bell className="text-brand-green-600" size={18} /> Notifications
-              </h3>
-              <button onClick={() => setNotifPanelOpen(false)} className="text-gray-400 hover:text-gray-600">
-                <X size={18} />
-              </button>
-            </div>
-            
-            <div className="flex-1 overflow-y-auto space-y-3 pr-1">
-              {myNotifs.length === 0 ? (
-                <div className="text-center py-12 text-gray-400 text-xs">
-                  No notifications recorded yet.
-                </div>
-              ) : (
-                myNotifs.map(notif => (
-                  <div 
-                    key={notif.id} 
-                    className={`p-3 rounded-xl border transition-all text-left relative ${
-                      notif.is_read 
-                        ? 'bg-gray-50/50 border-gray-100 text-gray-500' 
-                        : 'bg-brand-green-50/70 border-brand-green-100 text-gray-800 shadow-xs'
-                    }`}
-                  >
-                    <h4 className="font-semibold text-xs text-gray-800">{notif.title}</h4>
-                    <p className="text-[11px] text-gray-500 mt-1 leading-relaxed">{notif.message}</p>
-                    <span className="block text-[9px] text-gray-400 mt-2">
-                      {new Date(notif.created_at).toLocaleString("en-IN", { hour: "numeric", minute: "2-digit" })}
-                    </span>
-                    {!notif.is_read && (
-                      <button 
-                        onClick={() => onMarkNotificationRead(notif.id)}
-                        className="absolute top-2 right-2 text-[9px] font-bold text-brand-green-700 hover:underline cursor-pointer"
-                      >
-                        Mark Read
-                      </button>
-                    )}
-                  </div>
-                ))
-              )}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Navigation Drawer Sidebar */}
-      <aside className={`
-        fixed inset-y-0 left-0 bg-white border-r border-gray-200 w-64 p-6 flex flex-col z-50 transform transition-transform duration-350 ease-in-out
-        md:translate-x-0 md:static md:h-screen md:w-68
-        ${mobileMenuOpen ? "translate-x-0" : "-translate-x-full"}
-      `}>
-        <div className="flex items-center justify-between pb-6 mb-6 border-b border-gray-150">
-          <div className="flex items-center gap-2.5 text-left">
-            <img
-              src="/logo-icon.png"
-              alt="Wastedge Global Solutions PVT. LTD. Logo"
-              className="w-9 h-9 object-contain shrink-0"
-            />
-            <span className="text-lg font-bold tracking-tight text-slate-800 font-display">
-              Wastedge Global Solutions PVT. LTD.
-            </span>
-          </div>
-          <button className="md:hidden text-gray-400 hover:text-gray-600" onClick={() => setMobileMenuOpen(false)}>
-            <X size={20} />
-          </button>
-        </div>
-
-        {/* User Card */}
-        <div className="bg-gray-50/80 p-4 rounded-2xl mb-8 flex items-center gap-3 border border-gray-100">
-          <img 
-            className="w-10 h-10 rounded-full object-cover border-2 border-brand-green-200" 
-            src={profile.avatar_url || "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=150"} 
-            alt="customer profile placeholder avatar" 
-          />
-          <div className="text-left overflow-hidden min-w-0 flex-1">
-            <span className="block font-bold text-sm text-gray-800 truncate leading-tight">{profile.full_name.split(' ')[0]}</span>
-            <span className="inline-flex py-0.5 px-2 bg-brand-green-100 text-brand-green-700 rounded-full text-[9px] font-semibold tracking-wider font-mono mt-1 uppercase">
-              {profile.role}
-            </span>
-          </div>
-        </div>
-
-        {/* Sidebar Navigation */}
-        <nav className="space-y-1.5 flex-1">
-          <SidebarNavBtn 
-            active={activeTab === "overview"} 
-            onClick={() => { setActiveTab("overview"); setMobileMenuOpen(false); }}
-            icon={<LayoutDashboard size={18} />} 
-            label="Overview Panel" 
-          />
-          <SidebarNavBtn 
-            active={activeTab === "new-request"} 
-            onClick={() => { setActiveTab("new-request"); setMobileMenuOpen(false); }}
-            icon={<PlusCircle size={18} />} 
-            label="New Pickup" 
-          />
-          <SidebarNavBtn 
-            active={activeTab === "history"} 
-            onClick={() => { setActiveTab("history"); setMobileMenuOpen(false); }}
-            icon={<History size={18} />} 
-            label="My Scrap Jobs" 
-          />
-          <SidebarNavBtn 
-            active={activeTab === "profile"} 
-            onClick={() => { setActiveTab("profile"); setMobileMenuOpen(false); }}
-            icon={<User size={18} />} 
-            label="Account Profile" 
-          />
-          {profile.role === "vendor" && onSwitchToVendor && (
-            <div className="border-t border-slate-150 pt-4 mt-4">
-              <button
-                type="button"
-                onClick={() => { onSwitchToVendor(); setMobileMenuOpen(false); }}
-                className="w-full text-left flex items-center gap-3 px-4 py-3 bg-brand-sky-50 text-brand-sky-650 hover:bg-brand-sky-100 rounded-xl font-bold text-sm transition-all duration-200 cursor-pointer border border-brand-sky-100/50"
-              >
-                <Truck size={18} className="animate-pulse" />
-                <span>Collector Hub</span>
-              </button>
-            </div>
-          )}
-        </nav>
-
-        {/* Info Box */}
-        <div className="bg-brand-sky-50 rounded-2xl p-4 border border-brand-sky-100 text-left mb-6">
-          <div className="flex gap-2 items-start text-brand-sky-700">
-            <Info size={16} className="mt-0.5 shrink-0" />
-            <div>
-              <span className="block text-xs font-bold leading-normal">Fair Weighing</span>
-              <span className="block text-[10px] text-gray-500 mt-0.5 leading-normal">Collectors arrive with calibrated handheld scales. Cash paid on spot.</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Logout bottom */}
-        <button 
-          onClick={onLogout}
-          className="w-full py-3.5 border border-red-100 text-red-500 bg-red-50 hover:bg-red-100/50 rounded-xl font-bold text-sm transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer"
-        >
-          <LogOut size={16} /> Log Out
-        </button>
-      </aside>
-
-      {/* Main panel container */}
-      <main className="flex-1 p-6 md:p-10 max-h-screen overflow-y-auto">
-        
-        {/* Desktop header metrics bar */}
-        <div className="hidden md:flex items-center justify-between border-b border-gray-100 pb-6 mb-8">
-          <div className="text-left">
-            <h1 className="text-2xl font-extrabold text-gray-900 tracking-tight font-display">
-              Welcome back, {profile.full_name.split(' ')[0]}!
-            </h1>
-            <p className="text-xs text-gray-400 mt-1">Ready to recycle household scrap today?</p>
-          </div>
-          
-          <div className="flex items-center gap-4">
-            {/* Desktop Notification Selector */}
-            <div className="relative">
-              <button 
-                onClick={() => setNotifPanelOpen(!notifPanelOpen)}
-                className="p-3 bg-white border border-gray-150 rounded-xl text-gray-600 hover:bg-gray-50 transition cursor-pointer relative"
-              >
-                <Bell size={20} />
-                {unreadNotifCount > 0 && (
-                  <span className="absolute -top-1 -right-1 bg-red-500 text-white w-5 h-5 rounded-full text-[10px] flex items-center justify-center font-extrabold">
-                    {unreadNotifCount}
-                  </span>
-                )}
-              </button>
-            </div>
-
-            <div className="text-right">
-              <span className="block text-xs text-gray-400 font-bold tracking-wider font-mono uppercase">User Session</span>
-              <span className="text-sm font-semibold text-gray-700">Phone: +91 {profile.phone}</span>
-            </div>
-          </div>
-        </div>
-
-        {/* OVERVIEW PANEL */}
-        {activeTab === "overview" && (
-          <div className="space-y-8 animate-fade-in">
-             {/* Quick dashboard metrics */}
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-              <div className="bg-white/80 backdrop-blur-md p-6 rounded-[24px] border border-slate-200 shadow-xl shadow-slate-100/40 text-left relative overflow-hidden group hover:-translate-y-1 transition-all duration-300">
-                <span className="block text-slate-400 font-bold text-[10px] tracking-wider uppercase">Total Requests</span>
-                <span className="block text-3xl font-black text-slate-800 mt-1.5">{myRequests.length}</span>
-                <div className="absolute right-4 bottom-4 p-2.5 bg-slate-50 text-slate-500 rounded-2xl group-hover:bg-slate-100 transition-colors">
-                  <History size={20} />
-                </div>
-              </div>
-              
-              <div className="bg-white/80 backdrop-blur-md p-6 rounded-[24px] border border-amber-100 shadow-xl shadow-amber-50/40 text-left relative overflow-hidden group hover:-translate-y-1 transition-all duration-300">
-                <span className="block text-amber-650 font-bold text-[10px] tracking-wider uppercase">Pending Verification</span>
-                <span className="block text-3xl font-black text-slate-800 mt-1.5">{pendingCount}</span>
-                <div className="absolute right-4 bottom-4 p-2.5 bg-amber-50 text-amber-500 rounded-2xl group-hover:bg-amber-100 transition-colors animate-pulse">
-                  <Clock size={20} />
-                </div>
-              </div>
-
-              <div className="bg-white/80 backdrop-blur-md p-6 rounded-[24px] border border-sky-100 shadow-xl shadow-sky-50/40 text-left relative overflow-hidden group hover:-translate-y-1 transition-all duration-300">
-                <span className="block text-brand-sky-600 font-bold text-[10px] tracking-wider uppercase">Active Pickups</span>
-                <span className="block text-3xl font-black text-slate-800 mt-1.5">{inProgressCount}</span>
-                <div className="absolute right-4 bottom-4 p-2.5 bg-sky-50 text-brand-sky-500 rounded-2xl group-hover:bg-sky-100 transition-colors">
-                  <Truck size={20} />
-                </div>
-              </div>
-
-              <div className="bg-white/80 backdrop-blur-md p-6 rounded-[24px] border border-emerald-100 shadow-xl shadow-emerald-50/40 text-left relative overflow-hidden group hover:-translate-y-1 transition-all duration-300">
-                <span className="block text-brand-green-600 font-bold text-[10px] tracking-wider uppercase">Completed Orders</span>
-                <span className="block text-3xl font-black text-slate-800 mt-1.5">{completedCount}</span>
-                <div className="absolute right-4 bottom-4 p-2.5 bg-emerald-50 text-brand-green-600 rounded-2xl group-hover:bg-emerald-100 transition-colors">
-                  <CheckCircle size={20} />
-                </div>
-              </div>
-            </div>
-
-            {/* Quick Action Block */}
-            <div className="bg-gradient-to-br from-brand-green-600 via-emerald-600 to-teal-700 rounded-[32px] p-8 md:p-10 text-white relative shadow-2xl shadow-emerald-700/20 overflow-hidden flex flex-col md:flex-row justify-between items-center gap-8 mt-8 hover:shadow-emerald-600/30 transition-shadow duration-300">
-              <div className="absolute top-0 right-0 w-96 h-96 bg-white/5 rounded-full blur-3xl -z-5 animate-pulse"></div>
-              <div className="text-left max-w-xl relative z-10">
-                <span className="inline-block bg-white/20 text-white text-[10px] uppercase font-bold tracking-widest px-3 py-1 rounded-full mb-3">
-                  Eco-Initiative Instant Form
-                </span>
-                <h2 className="text-2xl md:text-3xl font-black mb-3 leading-tight tracking-tight">Need scrap collected at your doorstep?</h2>
-                <p className="text-emerald-100 text-xs md:text-sm font-medium leading-relaxed opacity-90">
-                  Submit an interactive pickup request in seconds. Our verified nearby recycler agencies will immediately evaluate the live value rate and call to schedule collection!
-                </p>
-              </div>
-              <button 
-                onClick={() => setActiveTab("new-request")}
-                className="px-8 py-4 bg-white text-brand-green-700 hover:text-white hover:bg-brand-green-850 rounded-2xl font-black text-xs uppercase tracking-widest shadow-xl transition-all hover:scale-105 active:scale-95 shrink-0 cursor-pointer relative z-10 border border-transparent hover:border-white/20"
-              >
-                + Create Request
-              </button>
-            </div>
-
-            {/* Recent Requests list overview */}
-            <div className="glass-card shadow-xl rounded-[28px] p-6 md:p-8 text-left hover:shadow-2xl transition-all duration-300">
-              <div className="flex items-center justify-between pb-4 border-b border-gray-100 mb-6">
-                <h3 className="font-bold text-gray-900 text-base">Your Active Requests</h3>
-                <button 
-                  onClick={() => { setActiveTab("history"); setHistoryFilter("all"); }}
-                  className="text-xs text-brand-green-700 font-bold hover:underline cursor-pointer"
-                >
-                  View Histories
-                </button>
-              </div>
-
-              {myRequests.filter(r => r.status !== "completed" && r.status !== "cancelled").length === 0 ? (
-                <div className="text-center py-16">
-                  <div className="w-16 h-16 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-4 text-gray-300">
-                    <History size={26} />
-                  </div>
-                  <h4 className="font-bold text-gray-700 text-sm">No Active Scrap Pickup Assignments</h4>
-                  <p className="text-xs text-gray-400 mt-1 max-w-sm mx-auto">Create a collection request when ready. Your active tracking will display here.</p>
-                </div>
-              ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {myRequests
-                    .filter(r => r.status !== "completed" && r.status !== "cancelled")
-                    .slice(0, 4)
-                    .map(request => (
-                      <div 
-                        key={request.id}
-                        className="bg-white/55 border border-white/70 p-5 rounded-2xl hover:border-brand-green-300 hover:shadow-lg transition-all duration-350 flex flex-col justify-between backdrop-blur-md"
-                      >
-                        <div className="text-left">
-                          <div className="flex items-center justify-between mb-3">
-                            <span className="font-bold text-xs text-gray-400 font-mono">Job #{request.id}</span>
-                            <span className={`px-2.5 py-0.5 rounded-full border text-[10px] font-bold font-mono tracking-wider uppercase ${getStatusColor(request.status)}`}>
-                              {request.status}
-                            </span>
-                          </div>
-                          
-                          <h4 className="font-bold text-gray-800 text-sm font-display">{getCategoryName(request.category_id)}</h4>
-                          <p className="text-xs text-gray-500 mt-1 line-clamp-2 leading-relaxed">{request.description}</p>
-                          
-                          <div className="flex items-center gap-1.5 mt-3 text-gray-400">
-                            <MapPin size={12} />
-                            <span className="text-[10px] font-semibold truncate max-w-full">{request.address}, {request.city}</span>
-                          </div>
-                        </div>
-
-                        <div className="flex items-center justify-between border-t border-gray-100 pt-4 mt-4">
-                          <span className="text-[10px] text-gray-400">
-                            Created: {new Date(request.created_at).toLocaleDateString("en-IN")}
-                          </span>
-                          <button 
-                            onClick={() => { setSelectedRequest(request); }}
-                            className="px-3.5 py-1.5 bg-white border border-gray-200 text-gray-700 font-bold text-[10px] rounded-lg hover:bg-gray-50 shadow-xs cursor-pointer"
-                          >
-                            Track Status & Details
-                          </button>
-                        </div>
-                      </div>
-                    ))}
-                </div>
-              )}
-            </div>
-          </div>
-        )}
-
-        {/* CREATE PICKUP REQUEST FORM */}
-        {activeTab === "new-request" && (
-          <div className="max-w-3xl glass-card rounded-[32px] p-6 md:p-10 text-left shadow-2xl animate-fade-in">
-            <div className="pb-4 border-b border-gray-105 mb-6">
-              <h2 className="text-xl font-bold text-gray-900 font-display">Schedule Free Doorstep Pickup</h2>
-              <p className="text-xs text-gray-400 mt-1 font-sans">Fill in waste descriptions, upload optional images, and tell vendors where to arrive.</p>
-            </div>
-
-            {submitSuccess ? (
-              <div className="bg-brand-green-100 text-brand-green-800 border border-brand-green-200 p-8 rounded-2xl text-center flex flex-col items-center">
-                <CheckCircle className="text-brand-green-600 w-16 h-16 mb-4 animate-scale" />
-                <h3 className="text-lg font-bold">Scrap Pickup Scheduled!</h3>
-                <p className="text-xs mt-1 text-brand-green-700">Thank you. Your request is registered as PENDING and dispatched to an administrator for vendor allocation.</p>
-              </div>
-            ) : (
-              <form onSubmit={handleCreateSubmit} className="space-y-6">
-                
-                {/* Visual Alert */}
-                <div className="bg-brand-green-50 border border-brand-green-150 p-4 rounded-xl flex gap-3 text-brand-green-800 text-xs">
-                  <Info size={18} className="shrink-0" />
-                  <p className="leading-relaxed">
-                    <strong>Preloaded Info:</strong> We have attached details for customer <strong>{profile.full_name.split(' ')[0]}</strong> (+91 {profile.phone}). Our collectors will use this line to initiate calls before cargo load.
-                  </p>
-                </div>
-
-                <div>
-                  <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-2">Category of Scrap</label>
-                    <select
-                      value={formCategory}
-                      onChange={(e) => setFormCategory(e.target.value)}
-                      className="w-full bg-white border border-gray-200 rounded-xl px-4 py-3 text-sm focus:border-brand-green-500 focus:outline-hidden"
-                    >
-                      {categories.map((cat) => (
-                        <option key={cat.id} value={cat.id}>
-                          {cat.category_name}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                </div>
-
-                <div>
-                  <div className="flex justify-between items-center mb-2">
-                    <label className="block text-xs font-bold uppercase tracking-wider text-gray-500">Provide Scrap Description</label>
-                    <span className="text-[10px] font-semibold font-mono text-gray-400">
-                      {formDescription.length} / 500
-                    </span>
-                  </div>
-                  <textarea 
-                    rows={4}
-                    maxLength={500}
-                    value={formDescription}
-                    onChange={(e) => setFormDescription(e.target.value)}
-                    placeholder="E.g. Old textbooks, steel construction rods, or dead chargers. Mention estimated weight and pile size..."
-                    className="w-full bg-white border border-gray-200 rounded-xl px-4 py-3 text-sm focus:border-brand-green-500 focus:outline-hidden"
-                  ></textarea>
-                  {formErrors.description && (
-                    <p className="text-[10px] text-red-500 font-semibold mt-1 flex items-center gap-1">
-                      <AlertTriangle size={10} /> {formErrors.description}
-                    </p>
-                  )}
-                </div>
-
-                {/* Drag-and-Drop Image Uploader */}
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-2">
-                    Upload Waste Images (Optional - Max 5 snaps)
-                  </label>
-                  
-                  <div
-                    onDragOver={handleDragOver}
-                    onDragLeave={handleDragLeave}
-                    onDrop={handleDrop}
-                    onClick={() => fileInputRef.current?.click()}
-                    className={`
-                      border-2 border-dashed rounded-2xl p-6 text-center transition flex flex-col items-center justify-center cursor-pointer
-                      ${isDragOver ? "border-brand-green-500 bg-brand-green-50" : "border-gray-200 bg-gray-50 hover:bg-gray-100/50"}
-                    `}
-                  >
-                    <input 
-                      type="file"
-                      ref={fileInputRef}
-                      multiple
-                      accept="image/*"
-                      onChange={handleFileChange}
-                      className="hidden"
-                    />
-                    <Camera className="text-gray-450 w-8 h-8 mb-2" />
-                    <span className="block text-xs font-bold text-gray-700">Drag & Drop Waste snapshots here</span>
-                    <span className="block text-[10px] text-gray-400 mt-1">Or click to browse storage files (PNG / JPEG)</span>
-                  </div>
-
-                  {/* Thumbnail gallery */}
-                  {formImages.length > 0 && (
-                    <div className="grid grid-cols-5 gap-3 mt-4">
-                      {formImages.map((b64, index) => (
-                        <div key={index} className="relative group rounded-lg overflow-hidden border border-gray-150 aspect-square">
-                          <img src={b64} alt="waste preview" className="w-full h-full object-cover" />
-                          <button
-                            type="button"
-                            onClick={(e) => { e.stopPropagation(); removeUploadedImage(index); }}
-                            className="absolute top-1 right-1 p-1 bg-red-600 text-white rounded-full hover:bg-red-700 shadow"
-                          >
-                            <X size={10} />
-                          </button>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-
-                <PickupLocation {...location} formErrors={formErrors} />
-                {formErrors.save && <p role="alert" className="text-xs text-red-700">{formErrors.save}</p>}
-                <button
-                  disabled={saving}
-                  type="submit"
-                  className="w-full py-4 bg-brand-green-600 hover:bg-brand-green-700 text-white font-extrabold text-sm tracking-widest rounded-xl shadow-md uppercase cursor-pointer"
-                >
-                  Create Recycling Request ♻️
-                </button>
-              </form>
-            )}
-          </div>
-        )}
-
-        {/* MY REQUESTS / HISTORY */}
-        {activeTab === "history" && (
-          <div className="space-y-6 text-left animate-fade-in">
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-4 border-b border-gray-100">
-              <div>
-                <h2 className="text-xl font-bold text-gray-900 font-display">Recycling Request History</h2>
-                <p className="text-xs text-gray-400 mt-1">Track progress, view logs, or cancel pending collections.</p>
-              </div>
-
-              {/* Status Filters */}
-              <div className="flex gap-2 bg-white p-1 rounded-xl border border-gray-150 overflow-x-auto max-w-full">
-                <FilterBtn active={historyFilter === "all"} onClick={() => setHistoryFilter("all")} label="All" />
-                <FilterBtn active={historyFilter === "pending"} onClick={() => setHistoryFilter("pending")} label="Pending" />
-                <FilterBtn active={historyFilter === "assigned"} onClick={() => setHistoryFilter("assigned")} label="Assigned" />
-                <FilterBtn active={historyFilter === "accepted"} onClick={() => setHistoryFilter("accepted")} label="Accepted" />
-                <FilterBtn active={historyFilter === "completed"} onClick={() => setHistoryFilter("completed")} label="Completed" />
-                <FilterBtn active={historyFilter === "cancelled"} onClick={() => setHistoryFilter("cancelled")} label="Cancelled" />
-              </div>
-            </div>
-
-            {filteredHistory.length === 0 ? (
-              <div className="glass-card p-16 rounded-[28px] text-center shadow-lg">
-                <div className="w-16 h-16 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-4 text-gray-300">
-                  <History size={26} />
-                </div>
-                <h4 className="font-bold text-gray-700 text-sm">No Scrap Request Entries Matches Filter</h4>
-                <p className="text-xs text-gray-400 mt-1">Adjust filters or submit a new doorstep collection request.</p>
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                {filteredHistory.map((request) => (
-                  <div 
-                    key={request.id} 
-                    className="glass-card p-5 rounded-2xl hover:shadow-xl hover:scale-[1.01] transition-all duration-300 flex flex-col justify-between"
-                  >
-                    <div>
-                      <div className="flex items-center justify-between mb-4">
-                        <span className="font-mono text-[10px] text-gray-400 font-semibold">REF: #{request.id}</span>
-                        <span className={`px-2 py-0.5 rounded-full border text-[9px] font-bold tracking-wider font-mono uppercase ${getStatusColor(request.status)}`}>
-                          {request.status}
-                        </span>
-                      </div>
-
-                      <h3 className="font-bold text-gray-800 text-base font-display">{getCategoryName(request.category_id)}</h3>
-                      <p className="text-xs text-gray-500 mt-2 line-clamp-3 leading-relaxed">{request.description}</p>
-
-                      <div className="border-t border-gray-50 pt-3 mt-4 space-y-2 text-xs">
-                        <div className="flex justify-between">
-                          <span className="text-gray-400">Pincode:</span>
-                          <span className="font-semibold text-gray-700">{request.pincode}</span>
-                        </div>
-                        <div className="flex justify-between">
-                          <span className="text-gray-400">City Location:</span>
-                          <span className="font-semibold text-gray-700">{request.city}</span>
-                        </div>
-                        <div className="flex justify-between items-center gap-1 overflow-hidden">
-                          <span className="text-gray-400 shrink-0">Assigned Vendor:</span>
-                          <span className="font-bold text-brand-green-700 truncate">{getVendorName(request.vendor_id)}</span>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="border-t border-gray-100 pt-4 mt-6 flex justify-between items-center">
-                      <span className="text-[10px] text-gray-400">
-                        {new Date(request.created_at).toLocaleDateString("en-IN")}
-                      </span>
-                      
-                      <div className="flex gap-2">
-                        {request.status === "pending" && (
-                          <button 
-                            onClick={async () => {
-                              if (confirm("Are you sure you want to cancel this pickup request?")) {
-                                await supabase.from('pickup_requests').update({ status: 'cancelled' }).eq('id', request.id);
-  setLocalRequests(localRequests.map(r => r.id === request.id ? { ...r, status: 'cancelled' } : r));
-  onCancelRequest(request.id);
-                              }
-                            }}
-                            className="p-1 px-2 border border-red-200 text-red-500 hover:bg-red-50 rounded-lg text-[10px] font-bold cursor-pointer"
-                          >
-                            <Trash size={12} className="inline mr-1" /> Cancel
-                          </button>
-                        )}
-                        <button
-                          onClick={() => setSelectedRequest(request)}
-                          className="px-3 py-1.5 bg-brand-green-600 text-white hover:bg-brand-green-700 font-bold text-[10px] rounded-lg shadow-xs cursor-pointer"
-                        >
-                          Details & Timeline
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* PROFILE CARD TAB */}
-        {activeTab === "profile" && (
-          <div className="max-w-2xl glass-card rounded-[32px] p-6 md:p-10 text-left shadow-2xl animate-fade-in">
-            <div className="pb-4 border-b border-gray-105 mb-6">
-              <h2 className="text-xl font-bold text-gray-900 font-display">Manage Account Credentials</h2>
-              <p className="text-xs text-gray-400 mt-1">Edit default billing/shipping collections details used below forms.</p>
-            </div>
-
-            {profileMessage && (
-              <div className={`p-4 rounded-xl text-xs font-semibold border mb-6 flex gap-2 ${
-                profileMessage.type === "success" 
-                  ? "bg-brand-green-100 text-brand-green-800 border-brand-green-200" 
-                  : "bg-red-50 text-red-700 border-red-100"
-              }`}>
-                <Info size={16} /> {profileMessage.text}
-              </div>
-            )}
-
-            <form onSubmit={handleProfileSubmit} className="space-y-6">
-              <div className="flex items-center gap-4 pb-4">
-                <img className="w-16 h-16 rounded-full object-cover border-4 border-brand-green-100" src={profile.avatar_url || "https://images.unsplash.com/photo-1544005313-94ddf0286df2"} alt="Customer Avatar" />
-                <div>
-                  <h3 className="font-bold text-gray-800 text-base">{profile.full_name.split(' ')[0]}</h3>
-                  <span className="text-xs text-gray-400 font-medium">Joined: {new Date(profile.created_at).toLocaleDateString()}</span>
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-2">Registered Email Address</label>
-                <input 
-                  type="email"
-                  disabled
-                  value={profile.email} 
-                  className="w-full bg-gray-50 border border-gray-150 rounded-xl px-4 py-3 text-sm text-gray-400 cursor-not-allowed"
-                />
-                <span className="text-[10px] text-gray-400 mt-1 block">Account emails cannot be changed once authenticated.</span>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-2">Full Legal Name</label>
-                  <input 
-                    type="text"
-                    value={profileName}
-                    onChange={(e) => setProfileName(e.target.value)}
-                    placeholder="E.g. Aarav Mehta"
-                    className="w-full bg-white border border-gray-200 rounded-xl px-4 py-3 text-sm focus:border-brand-green-500 focus:outline-hidden"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-2">Mobile Phone Number</label>
-                  <div className="relative">
-                    <span className="absolute left-4 top-3.5 text-xs text-gray-400 font-extrabold">+91</span>
-                    <input 
-                      type="text"
-                      maxLength={10}
-                      value={profilePhone}
-                      onChange={(e) => setProfilePhone(e.target.value)}
-                      placeholder="9876543210"
-                      className="w-full bg-white border border-gray-200 rounded-xl pl-12 pr-4 py-3 text-sm focus:border-brand-green-500 focus:outline-hidden font-mono"
-                    />
-                  </div>
-                </div>
-              </div>
-
-              <button
-                type="submit"
-                className="w-full py-3.5 bg-brand-green-600 hover:bg-brand-green-700 text-white font-bold text-xs tracking-widest rounded-xl shadow-md uppercase transition cursor-pointer"
-              >
-                Save Profile Records
-              </button>
-            </form>
-          </div>
-        )}
-
-      </main>
-
-      {/* MODAL WINDOW FOR REQUEST DETAILS & TIMELINE */}
-      {selectedRequest && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-center justify-center p-4" onClick={() => setSelectedRequest(null)}>
-          <div 
-            className="glass-card rounded-[32px] w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-2xl shadow-slate-900/10 p-6 md:p-10 text-left animate-slide-up border border-white/60"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between pb-4 border-b border-gray-100 mb-5">
-              <div>
-                <span className="text-[10px] font-bold text-gray-400 font-mono uppercase">Ref: #{selectedRequest.id}</span>
-                <h3 className="font-extrabold text-gray-900 text-lg md:text-xl font-display mt-0.5">
-                  {getCategoryName(selectedRequest.category_id)} Pickup Details
-                </h3>
-              </div>
-              <button onClick={() => setSelectedRequest(null)} className="p-1 px-2.5 hover:bg-gray-50 border border-gray-200 rounded-xl text-gray-500 font-bold text-xs cursor-pointer">
-                Close
-              </button>
-            </div>
-
-            {/* Details Content */}
-            <div className="space-y-6">
-              
-              {/* Timeline Graphic */}
-              <div className="bg-gray-50 p-5 rounded-2xl border border-gray-100">
-                <span className="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-4">Request Status Timeline</span>
-                <div className="grid grid-cols-5 gap-2 relative">
-                  <TimelineStep active={true} done={true} index={1} label="Pending" />
-                  <TimelineStep active={["assigned", "accepted", "in_progress", "completed"].includes(selectedRequest.status)} done={["assigned", "accepted", "in_progress", "completed"].includes(selectedRequest.status)} index={2} label="Assigned" />
-                  <TimelineStep active={["accepted", "in_progress", "completed"].includes(selectedRequest.status)} done={["accepted", "in_progress", "completed"].includes(selectedRequest.status)} index={3} label="Accepted" />
-                  <TimelineStep active={["in_progress", "completed"].includes(selectedRequest.status)} done={["in_progress", "completed"].includes(selectedRequest.status)} index={4} label="In Progress" />
-                  <TimelineStep active={selectedRequest.status === "completed"} done={selectedRequest.status === "completed"} index={5} label="Completed" />
-                </div>
-                {selectedRequest.status === "cancelled" && (
-                  <div className="mt-4 p-2 bg-red-50 text-red-700 rounded-lg text-xs font-semibold text-center border border-red-100 flex items-center justify-center gap-2">
-                    <AlertTriangle size={14} /> Request cancelled by Customer
-                  </div>
-                )}
-              </div>
-
-              {/* Grid content split info and images */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm">
-                <div className="space-y-4">
-                  <span className="block text-xs font-bold uppercase tracking-wider text-gray-400">Information Logs</span>
-                  <div className="space-y-3.5">
-                    <div>
-                      <span className="block text-[10px] uppercase font-bold text-gray-400">Assigned Recycler</span>
-                      <span className="font-extrabold text-brand-green-800 text-sm">{getVendorName(selectedRequest.vendor_id)}</span>
-                    </div>
-                    <div>
-                      <span className="block text-[10px] uppercase font-bold text-gray-400">Pincode Area</span>
-                      <span className="font-semibold text-gray-700">{selectedRequest.pincode}</span>
-                    </div>
-                    <div>
-                      <span className="block text-[10px] uppercase font-bold text-gray-400">Full pickup address</span>
-                      <span className="font-semibold text-gray-700">{selectedRequest.address}, {selectedRequest.city}, {selectedRequest.state}</span>
-                      {validPoint(selectedRequest) && (
-                        <a className="block underline text-brand-green-800" href={mapLink(selectedRequest)} target="_blank" rel="noreferrer">View pickup pin</a>
-                      )}
-                    </div>
-                    <div>
-                      <span className="block text-[10px] uppercase font-bold text-gray-400">Full Description</span>
-                      <p className="text-gray-500 leading-relaxed text-xs">{selectedRequest.description}</p>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="space-y-4">
-                  <span className="block text-xs font-bold uppercase tracking-wider text-gray-400">Uploaded Snapshots</span>
-                  {selectedRequest.image_urls.length === 0 ? (
-                    <div className="bg-gray-50 border border-gray-150 rounded-2xl h-40 flex flex-col items-center justify-center text-gray-400 text-xs">
-                      <Camera size={22} className="mb-2" /> No pictures attached
-                    </div>
-                  ) : (
-                    <div className="grid grid-cols-2 gap-2 max-h-[220px] overflow-y-auto">
-                      {selectedRequest.image_urls.map((url, idx) => (
-                        <div key={idx} className="rounded-xl overflow-hidden border border-gray-100 aspect-video">
-                          <img src={url} alt="attached waste pile" className="w-full h-full object-cover" />
-                        </div>
-                      ))}
-                    </div>
-                  )}
-
-                  {selectedRequest.notes && (
-                    <div className="bg-brand-sky-50 p-4 rounded-xl border border-brand-sky-100 text-brand-sky-900 text-xs text-left">
-                      <span className="font-bold block mb-1">📋 Vendor Handover Notes:</span>
-                      <p className="italic">{selectedRequest.notes}</p>
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              {/* Bottom footer controls */}
-              <div className="border-t border-gray-100 pt-4 flex justify-between items-center text-xs">
-                <span className="text-gray-450 font-medium">Logged on: {new Date(selectedRequest.created_at).toLocaleString()}</span>
-                {selectedRequest.status === "pending" && (
-                  <button 
-                    onClick={async () => {
-                              if (confirm("Are you sure you want to cancel this request?")) {
-                        await supabase.from('pickup_requests').update({ status: 'cancelled' }).eq('id', selectedRequest.id);
-  setLocalRequests(localRequests.map(r => r.id === selectedRequest.id ? { ...r, status: 'cancelled' } : r));
-  onCancelRequest(selectedRequest.id);
-                        setSelectedRequest(null);
-                      }
-                    }}
-                    className="py-2.5 px-4 bg-red-600 hover:bg-red-700 text-white font-bold rounded-xl shadow-md cursor-pointer"
-                  >
-                    Cancel This Request
-                  </button>
-                )}
-              </div>
-
-            </div>
-          </div>
-        </div>
-      )}
-
-    </div>
-  );
-}
-
-// Sub components helper
-interface SidebarNavBtnProps {
-  active: boolean;
-  onClick: () => void;
-  icon: React.ReactNode;
-  label: string;
-}
-
-function SidebarNavBtn({ active, onClick, icon, label }: SidebarNavBtnProps) {
-  return (
-    <button
-      onClick={onClick}
-      className={`
-        w-full text-left flex items-center gap-3 px-4 py-3 rounded-xl font-bold text-sm transition-all duration-200 cursor-pointer
-        ${active 
-          ? "bg-brand-green-100 text-brand-green-700 border-l-4 border-brand-green-600" 
-          : "text-gray-500 hover:text-gray-800 hover:bg-gray-100/50"
-        }
-      `}
-    >
-      {icon}
-      <span>{label}</span>
-    </button>
-  );
-}
-
-function FilterBtn({ active, onClick, label }: { active: boolean; onClick: () => void; label: string }) {
-  return (
-    <button
-      onClick={onClick}
-      className={`
-        px-3.5 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap cursor-pointer
-        ${active 
-          ? "bg-brand-green-600 text-white shadow-sm" 
-          : "text-gray-550 hover:bg-gray-100"
-        }
-      `}
-    >
-      {label}
-    </button>
-  );
-}
-
-function TimelineStep({ active, done, index, label }: { active: boolean; done: boolean; index: number; label: string }) {
-  return (
-    <div className="flex flex-col items-center text-center">
-      <div className={`
-        w-6 h-6 rounded-full flex items-center justify-center font-bold text-[10px] transition-all relative z-10
-        ${done 
-          ? 'bg-brand-green-500 text-white ring-4 ring-brand-green-100' 
-          : active 
-            ? 'bg-white border-2 border-brand-green-500 text-brand-green-600 animate-pulse' 
-            : 'bg-white border text-gray-300'
-        }
-      `}>
-        {done ? "✓" : index}
+  return <form onSubmit={submit} className={card + " p-4 sm:p-7"}>
+    <h1 className="text-2xl font-bold">{repeat ? "Book again" : "New pickup"}</h1>
+    <p className="mt-2 text-sm text-gray-600">Pickup contact · {profile.full_name} · {profile.phone}</p>
+    <fieldset disabled={saving} className="mt-6 min-w-0 space-y-5">
+      <label className="block text-sm font-bold">Scrap category
+        <select className={field + " mt-2"} required value={category} onChange={e => setCategory(e.target.value)}>
+          <option value="">Choose a category</option>
+          {categories.map(c => <option key={c.id} value={c.id}>{c.category_name}</option>)}
+        </select>
+      </label>
+      <label className="block text-sm font-bold">Items and approximate quantity
+        <textarea rows={3} className={field + " mt-2"} required maxLength={500} value={description}
+          placeholder="E.g. 10 kg of newspapers" onChange={e => setDescription(e.target.value)}/>
+      </label>
+      <div className="flex flex-wrap items-center gap-2">
+        {images.map((src,i) => <button type="button" key={i} aria-label={`Remove photo ${i+1}`} onClick={() => setImages(prev => prev.filter((_,j) => i !== j))} className="relative">
+          <img src={src} alt="" className="size-16 rounded-lg object-cover"/><X size={18} className="absolute top-0 right-0 rounded-full bg-white"/>
+        </button>)}
+        <label className={secondary + " relative overflow-hidden focus-within:ring-2"}>
+          <Camera size={17}/> {reading ? "Loading..." : "Add photos (" + images.length + "/5)"}
+          <input type="file" multiple accept="image/*" disabled={reading || images.length === 5} className="absolute inset-0 opacity-0 cursor-pointer"
+            onChange={e => { void addImages(Array.from(e.target.files || [])); e.target.value = ""; }}/>
+        </label>
       </div>
-      <span className={`block text-[8px] md:text-[10px] font-bold mt-2 truncate max-w-full ${active ? 'text-brand-green-700 font-extrabold' : 'text-gray-400'}`}>
-        {label}
-      </span>
-    </div>
-  );
+      {photoError && <p role="alert" className="text-sm text-red-700">{photoError}</p>}
+      {saved && <div className={card + " p-4 text-sm"}>
+        <h2 className="font-bold text-lg">Previous pickup address</h2>
+        <p className="mt-2 break-words">{fullAddress(saved)}</p>
+        <div className="flex flex-wrap justify-between gap-2">
+          <a className={action} href={mapLink(saved)} target="_blank" rel="noreferrer">Check pin <ArrowUpRight size={15}/></a>
+          <button className={action} type="button" onClick={() => { setReuse(!reuse); setConfirmed(false); setErrors({}); }}>
+            {reuse ? "Change address" : "Use previous address"}
+          </button>
+        </div>
+        {reuse && <label className="mt-2 flex items-center gap-2">
+          <input type="checkbox" className="size-4 accent-brand-green-700" checked={confirmed} onChange={e => setConfirmed(e.target.checked)}/>
+          This address and pin are correct
+        </label>}
+        {errors.confirm && !confirmed && <p role="alert" className="mt-2 text-red-700">{errors.confirm}</p>}
+      </div>}
+      {(!reuse || !saved) && <PickupLocation {...location} formErrors={errors}/>}
+      {errors.save && <p role="alert" className="text-red-700">{errors.save}</p>}
+      <button disabled={reading || saving || !description.trim()} className={primary + " w-full"}>{saving ? "Saving..." : "Schedule pickup"}</button>
+    </fieldset>
+  </form>;
 }
