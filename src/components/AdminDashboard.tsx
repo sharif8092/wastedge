@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { 
   Profile, 
   Vendor, 
@@ -57,6 +57,11 @@ interface AdminDashboardProps {
   ) => Promise<boolean>;
 }
 
+type AdminTab = "overview" | "requests" | "vendors" | "collectors" | "customers";
+
+const ADMIN_TAB_STORAGE_KEY = "wastedge-admin-active-tab";
+const ADMIN_TABS: AdminTab[] = ["overview", "requests", "vendors", "collectors", "customers"];
+
 export function AdminDashboard({
   profile,
   profiles,
@@ -80,9 +85,16 @@ export function AdminDashboard({
   const getAccountType = (vendor: Vendor): "vendor" | "collector" =>
     vendor.account_type || "collector";
 
-  const [activeTab, setActiveTab] = useState<
-    "overview" | "requests" | "vendors" | "collectors" | "customers"
-  >("overview");
+  const [activeTab, setActiveTab] = useState<AdminTab>(() => {
+    const storedTab = sessionStorage.getItem(ADMIN_TAB_STORAGE_KEY);
+    return storedTab && ADMIN_TABS.includes(storedTab as AdminTab)
+      ? (storedTab as AdminTab)
+      : "overview";
+  });
+
+  useEffect(() => {
+    sessionStorage.setItem(ADMIN_TAB_STORAGE_KEY, activeTab);
+  }, [activeTab]);
 
   // Search & Filter state
   const [requestSearch, setRequestSearch] = useState("");
@@ -430,7 +442,10 @@ export function AdminDashboard({
 
         {/* Logout */}
         <button 
-          onClick={onLogout}
+          onClick={() => {
+            sessionStorage.removeItem(ADMIN_TAB_STORAGE_KEY);
+            onLogout();
+          }}
           className="hidden md:flex w-full py-3.5 border border-red-200 bg-red-50 text-red-700 rounded-xl text-sm font-extrabold hover:bg-red-100 tracking-wider transition cursor-pointer items-center justify-center gap-2"
         >
           Logout Console
@@ -446,7 +461,10 @@ export function AdminDashboard({
           </div>
           <button
             type="button"
-            onClick={onLogout}
+            onClick={() => {
+              sessionStorage.removeItem(ADMIN_TAB_STORAGE_KEY);
+              onLogout();
+            }}
             className="px-3 py-2 border border-red-200 bg-red-50 text-red-700 rounded-xl text-xs font-bold cursor-pointer"
           >
             Logout
