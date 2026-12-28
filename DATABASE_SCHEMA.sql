@@ -8,6 +8,7 @@ CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 -- 2. ENUMS & CONSTANTS
 CREATE TYPE user_role AS ENUM ('customer', 'vendor', 'admin');
 CREATE TYPE verification_status AS ENUM ('pending', 'approved', 'rejected');
+CREATE TYPE service_account_type AS ENUM ('vendor', 'collector');
 CREATE TYPE pickup_status AS ENUM ('pending', 'assigned', 'accepted', 'in_progress', 'completed', 'cancelled');
 
 -- 3. PROFILES TABLE (Linked with Supabase Auth auth.users)
@@ -27,6 +28,7 @@ CREATE TABLE public.vendors (
     user_id UUID REFERENCES public.profiles(id) ON DELETE CASCADE UNIQUE NOT NULL,
     business_name VARCHAR(255) NOT NULL,
     service_areas TEXT[] NOT NULL, -- List of target operational pincodes
+    account_type service_account_type DEFAULT 'vendor'::service_account_type NOT NULL,
     verification_status verification_status DEFAULT 'pending'::verification_status NOT NULL,
     rejection_reason TEXT,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL
@@ -47,6 +49,8 @@ CREATE TABLE public.pickup_requests (
     customer_id UUID REFERENCES public.profiles(id) ON DELETE CASCADE NOT NULL,
     category_id VARCHAR(50) REFERENCES public.categories(id) NOT NULL,
     pincode VARCHAR(10) NOT NULL,
+    latitude DOUBLE PRECISION,
+    longitude DOUBLE PRECISION,
     city VARCHAR(100) NOT NULL,
     state VARCHAR(100) NOT NULL,
     address TEXT NOT NULL,

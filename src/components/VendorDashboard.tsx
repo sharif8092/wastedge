@@ -66,8 +66,19 @@ export function VendorDashboard({
 
   useEffect(() => {
     const fetchData = async () => {
-      const { data: reqs } = await supabase.from('pickup_requests').select('*').eq('customer_id', profile.id).order('created_at', { ascending: false });
-      if (reqs) setLocalRequests(reqs);
+      const [{ data: ownRequests }, { data: assignedRequests }] = await Promise.all([
+        supabase.from('pickup_requests').select('*').eq('customer_id', profile.id),
+        supabase.from('pickup_requests').select('*').eq('vendor_id', profile.id),
+      ]);
+      const requestMap = new Map<string, PickupRequest>();
+      [...(ownRequests || []), ...(assignedRequests || [])].forEach((request) => {
+        requestMap.set(request.id, request as PickupRequest);
+      });
+      setLocalRequests(
+        Array.from(requestMap.values()).sort(
+          (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+        )
+      );
 
       const { data: notifs } = await supabase.from('notifications').select('*').eq('user_id', profile.id).order('created_at', { ascending: false });
       if (notifs) setLocalNotifs(notifs);
@@ -106,7 +117,9 @@ export function VendorDashboard({
   const [submitSuccess, setSubmitSuccess] = useState(false);
 
   // Total statistics calculations
-  const myRequests = localRequests.filter(r => r.customer_id === profile.id);
+  const myRequests = localRequests.filter(
+    (request) => request.customer_id === profile.id || request.vendor_id === profile.id
+  );
   const pendingCount = myRequests.filter(r => r.status === "pending").length;
   const completedCount = myRequests.filter(r => r.status === "completed").length;
   const inProgressCount = myRequests.filter(r => ["assigned", "accepted", "in_progress"].includes(r.status)).length;

@@ -1,6 +1,7 @@
 export type UserRole = "customer" | "vendor" | "admin";
 
 export type VendorVerificationStatus = "pending" | "approved" | "rejected";
+export type ServiceAccountType = "vendor" | "collector";
 
 export type PickupRequestStatus = 
   | "pending"
@@ -25,6 +26,7 @@ export interface Vendor {
   user_id: string; // References Profile.id
   business_name: string;
   service_areas: string[]; // cities or pincodes
+  account_type?: ServiceAccountType;
   verification_status: VendorVerificationStatus;
   rejection_reason?: string;
   created_at: string;
@@ -48,6 +50,8 @@ export interface PickupRequest {
   city: string;
   state: string;
   pincode: string;
+  latitude?: number;
+  longitude?: number;
   image_urls: string[]; // Can be object URLs or base64 strings
   status: PickupRequestStatus;
   notes?: string;

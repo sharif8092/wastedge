@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Menu, X, Phone, ArrowRight, MessageCircle } from "lucide-react";
+import { Menu, X, Phone, ArrowRight, MessageCircle, LogOut } from "lucide-react";
 
 interface NavbarProps {
   activeUser: { full_name: string; role: string } | null;
@@ -8,7 +8,7 @@ interface NavbarProps {
   onLogout?: () => void;
 }
 
-export function Navbar({ activeUser, onNavigateDashboard }: NavbarProps) {
+export function Navbar({ activeUser, onNavigateDashboard, onLogout }: NavbarProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const location = useLocation();
@@ -95,13 +95,24 @@ export function Navbar({ activeUser, onNavigateDashboard }: NavbarProps) {
             </a>
 
             {activeUser ? (
-              <button
-                type="button"
-                onClick={onNavigateDashboard}
-                className="px-5 py-2.5 text-sm font-bold rounded-xl bg-gray-900 text-white hover:bg-brand-green-700 transition-colors cursor-pointer"
-              >
-                Dashboard
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={onNavigateDashboard}
+                  className="px-5 py-2.5 text-sm font-bold rounded-xl bg-gray-900 text-white hover:bg-brand-green-700 transition-colors cursor-pointer"
+                >
+                  Dashboard
+                </button>
+                <button
+                  type="button"
+                  onClick={onLogout}
+                  className="p-2.5 text-red-600 border border-red-200 rounded-xl hover:bg-red-50 transition-colors cursor-pointer"
+                  aria-label="Logout"
+                  title="Logout"
+                >
+                  <LogOut size={17} aria-hidden="true" />
+                </button>
+              </div>
             ) : (
               <div className="flex items-center gap-2.5">
                 <Link
@@ -169,13 +180,23 @@ export function Navbar({ activeUser, onNavigateDashboard }: NavbarProps) {
             </div>
 
             {activeUser ? (
-              <button
-                type="button"
-                onClick={onNavigateDashboard}
-                className="w-full mt-2 px-4 py-3.5 text-center text-sm font-bold rounded-xl bg-gray-900 text-white hover:bg-brand-green-700 transition-colors cursor-pointer"
-              >
-                Go to Dashboard
-              </button>
+              <div className="grid grid-cols-2 gap-2 mt-2">
+                <button
+                  type="button"
+                  onClick={onNavigateDashboard}
+                  className="px-4 py-3.5 text-center text-sm font-bold rounded-xl bg-gray-900 text-white hover:bg-brand-green-700 transition-colors cursor-pointer"
+                >
+                  Dashboard
+                </button>
+                <button
+                  type="button"
+                  onClick={onLogout}
+                  className="px-4 py-3.5 text-center text-sm font-bold rounded-xl border border-red-200 text-red-600 bg-red-50 hover:bg-red-100 transition-colors cursor-pointer flex items-center justify-center gap-2"
+                >
+                  <LogOut size={16} aria-hidden="true" />
+                  Logout
+                </button>
+              </div>
             ) : (
               <div className="grid grid-cols-2 gap-2 pt-2">
                 <Link

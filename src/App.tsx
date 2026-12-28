@@ -17,8 +17,6 @@ import {
   CheckCircle,
   Info,
   ArrowLeft,
-  Mail,
-  Smartphone,
   Home,
   Truck,
 } from "lucide-react";
@@ -33,9 +31,6 @@ const VendorDashboard = lazy(() =>
 const AdminDashboard = lazy(() =>
   import("./components/AdminDashboard").then((m) => ({ default: m.AdminDashboard }))
 );
-const SubdomainsPage = lazy(() =>
-  import("./components/pages/SubdomainsPage").then((m) => ({ default: m.SubdomainsPage }))
-);
 
 function RouteFallback() {
   return (
@@ -45,6 +40,29 @@ function RouteFallback() {
         <p className="text-sm font-semibold text-gray-600">Loading...</p>
       </div>
     </div>
+  );
+}
+
+interface PublicLayoutProps {
+  children: React.ReactNode;
+  activeUser: Profile | null;
+  onNavigateDashboard: () => void;
+  onLogout?: () => void;
+}
+
+function PublicLayout({
+  children,
+  activeUser,
+  onNavigateDashboard,
+  onLogout,
+}: PublicLayoutProps) {
+  return (
+    <>
+      <LiveRateTicker />
+      <Navbar activeUser={activeUser} onLogout={onLogout} onNavigateDashboard={onNavigateDashboard} />
+      {children}
+      <Footer />
+    </>
   );
 }
 
@@ -60,15 +78,6 @@ function LoginPage({
   handleLoginSubmit,
   triggerToast,
   setRegisterRoleField,
-  loginMethod,
-  setLoginMethod,
-  loginPhone,
-  setLoginPhone,
-  otp,
-  setOtp,
-  showOtpInput,
-  handleSendOtp,
-  handleVerifyOtp,
   authLoading,
 }: any) {
   const navigate = useNavigate();
@@ -111,37 +120,7 @@ function LoginPage({
             </div>
           )}
 
-          <div className="flex gap-2 mb-5 bg-gray-100 p-1.5 rounded-xl border border-gray-200">
-            {(["email", "phone"] as const).map((method) => (
-              <button
-                key={method}
-                type="button"
-                onClick={() => setLoginMethod(method)}
-                className={`flex-1 py-2.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
-                  loginMethod === method
-                    ? "bg-brand-green-700 text-white shadow-xs"
-                    : "text-gray-600 hover:text-gray-900"
-                }`}
-              >
-                {method === "email" ? (
-                  <>
-                    <Mail size={14} aria-hidden="true" /> Email
-                  </>
-                ) : (
-                  <>
-                    <Smartphone size={14} aria-hidden="true" /> Phone OTP
-                  </>
-                )}
-              </button>
-            ))}
-          </div>
-
-          <form
-            onSubmit={loginMethod === "email" ? handleLoginSubmit : showOtpInput ? handleVerifyOtp : handleSendOtp}
-            className="space-y-4"
-          >
-            {loginMethod === "email" ? (
-              <>
+          <form onSubmit={handleLoginSubmit} className="space-y-4">
                 <div>
                   <label htmlFor="login-email" className="block text-xs font-bold text-gray-600 uppercase tracking-wider mb-1.5">
                     Email Address
@@ -195,62 +174,6 @@ function LoginPage({
                   <span>{authLoading ? "Signing In..." : "Sign In"}</span>
                   <ArrowRight size={16} aria-hidden="true" />
                 </button>
-              </>
-            ) : !showOtpInput ? (
-              <>
-                <div>
-                  <label htmlFor="login-phone" className="block text-xs font-bold text-gray-600 uppercase tracking-wider mb-1.5">
-                    Mobile Number (+91)
-                  </label>
-                  <input
-                    id="login-phone"
-                    type="tel"
-                    inputMode="numeric"
-                    required
-                    value={loginPhone}
-                    onChange={(e) => setLoginPhone(e.target.value.replace(/\D/g, ""))}
-                    placeholder="10-digit mobile number"
-                    maxLength={10}
-                    className="w-full bg-gray-50 border border-gray-300 rounded-xl px-4 py-3.5 text-sm text-gray-900 font-mono placeholder:text-gray-400"
-                  />
-                </div>
-                <button
-                  type="submit"
-                  disabled={authLoading}
-                  className="w-full py-4 bg-brand-green-700 hover:bg-brand-green-800 text-white font-bold text-sm rounded-xl shadow-md transition-all cursor-pointer flex items-center justify-center gap-2 disabled:opacity-60"
-                >
-                  <span>{authLoading ? "Sending OTP..." : "Send OTP"}</span>
-                  <ArrowRight size={16} aria-hidden="true" />
-                </button>
-              </>
-            ) : (
-              <>
-                <div>
-                  <label htmlFor="login-otp" className="block text-xs font-bold text-gray-600 uppercase tracking-wider mb-1.5">
-                    Enter 6-Digit OTP
-                  </label>
-                  <input
-                    id="login-otp"
-                    type="text"
-                    inputMode="numeric"
-                    required
-                    value={otp}
-                    onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))}
-                    placeholder="000000"
-                    maxLength={6}
-                    className="w-full bg-gray-50 border border-gray-300 rounded-xl px-4 py-3.5 text-sm text-gray-900 font-mono tracking-widest text-center"
-                  />
-                </div>
-                <button
-                  type="submit"
-                  disabled={authLoading}
-                  className="w-full py-4 bg-brand-green-700 hover:bg-brand-green-800 text-white font-bold text-sm rounded-xl shadow-md transition-all cursor-pointer flex items-center justify-center gap-2 disabled:opacity-60"
-                >
-                  <span>{authLoading ? "Verifying..." : "Verify OTP"}</span>
-                  <CheckCircle size={16} aria-hidden="true" />
-                </button>
-              </>
-            )}
           </form>
 
           <p className="text-center text-sm text-gray-600 mt-6">
@@ -452,6 +375,7 @@ export default function App() {
   const navigate = useNavigate();
 
   const [activeUser, setActiveUser] = useState<Profile | null>(null);
+  const [authInitialized, setAuthInitialized] = useState(false);
   const [toast, setToast] = useState<{ message: string; type: "success" | "info" | "warning"; show: boolean }>({
     message: "",
     type: "success",
@@ -463,17 +387,44 @@ export default function App() {
   // Supabase Auth Listener
   useEffect(() => {
     const fetchProfile = async (userId: string) => {
-      const { data: profile } = await supabase.from("profiles").select("*").eq("id", userId).maybeSingle();
-      if (profile) {
-        setActiveUser(profile);
+      try {
+        const { data: profile, error } = await supabase.from("profiles").select("*").eq("id", userId).maybeSingle();
+        if (error) {
+          console.error("Profile restore failed:", error.message);
+          setActiveUser(null);
+        } else if (profile) {
+          setActiveUser(profile);
+        } else {
+          setActiveUser(null);
+        }
+      } catch (error) {
+        console.error("Profile restore failed:", error);
+        setActiveUser(null);
+      } finally {
+        setAuthInitialized(true);
       }
     };
 
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      if (session?.user) {
-        fetchProfile(session.user.id);
+    const restoreSession = async () => {
+      try {
+        const { data: { session }, error } = await supabase.auth.getSession();
+        if (error) {
+          console.error("Saved login restore failed:", error.message);
+          setActiveUser(null);
+          setAuthInitialized(true);
+        } else if (session?.user) {
+          await fetchProfile(session.user.id);
+        } else {
+          setActiveUser(null);
+          setAuthInitialized(true);
+        }
+      } catch (error) {
+        console.error("Saved login restore failed:", error);
+        setActiveUser(null);
+        setAuthInitialized(true);
       }
-    });
+    };
+    restoreSession();
 
     const {
       data: { subscription },
@@ -482,6 +433,7 @@ export default function App() {
         fetchProfile(session.user.id);
       } else {
         setActiveUser(null);
+        setAuthInitialized(true);
       }
     });
 
@@ -503,10 +455,6 @@ export default function App() {
   const [loginEmail, setLoginEmail] = useState("");
   const [loginPassword, setLoginPassword] = useState("");
   const [loginError, setLoginError] = useState("");
-  const [loginMethod, setLoginMethod] = useState<"email" | "phone">("email");
-  const [loginPhone, setLoginPhone] = useState("");
-  const [otp, setOtp] = useState("");
-  const [showOtpInput, setShowOtpInput] = useState(false);
 
   // Register states
   const [regFullName, setRegFullName] = useState("");
@@ -543,13 +491,22 @@ export default function App() {
     fetchAllData();
 
     const channel = supabase
-      .channel("public-changes")
+      .channel("admin-data-changes")
       .on("postgres_changes", { event: "*", schema: "public", table: "pickup_requests" }, () => {
+        fetchAllData();
+      })
+      .on("postgres_changes", { event: "*", schema: "public", table: "profiles" }, () => {
+        fetchAllData();
+      })
+      .on("postgres_changes", { event: "*", schema: "public", table: "vendors" }, () => {
         fetchAllData();
       })
       .subscribe();
 
+    const refreshInterval = window.setInterval(fetchAllData, 30000);
+
     return () => {
+      window.clearInterval(refreshInterval);
       supabase.removeChannel(channel);
     };
   }, [activeUser]);
@@ -597,79 +554,8 @@ export default function App() {
         else if (finalProfile.role === "vendor") route = "/vendor-dashboard";
       }
       triggerToast("Signed in successfully.");
+      setLoginPassword("");
       navigate(route);
-    } finally {
-      setAuthLoading(false);
-    }
-  };
-
-  const handleSendOtp = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoginError("");
-    if (!/^[6-9]\d{9}$/.test(loginPhone)) {
-      setLoginError("Please enter a valid 10-digit Indian phone number.");
-      return;
-    }
-
-    setAuthLoading(true);
-    try {
-      const { error } = await supabase.auth.signInWithOtp({ phone: `+91${loginPhone}` });
-      if (error) {
-        setLoginError(error.message);
-      } else {
-        setShowOtpInput(true);
-        triggerToast("OTP sent to your mobile number.", "info");
-      }
-    } finally {
-      setAuthLoading(false);
-    }
-  };
-
-  const handleVerifyOtp = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoginError("");
-    if (!/^\d{6}$/.test(otp)) {
-      setLoginError("Please enter a valid 6-digit OTP.");
-      return;
-    }
-
-    setAuthLoading(true);
-    try {
-      const { data, error } = await supabase.auth.verifyOtp({
-        phone: `+91${loginPhone}`,
-        token: otp,
-        type: "sms",
-      });
-      if (error) {
-        setLoginError(error.message);
-        return;
-      }
-
-      if (data.user) {
-        const { data: profile } = await supabase.from("profiles").select("*").eq("id", data.user.id).maybeSingle();
-        let finalProfile: Profile | null = profile;
-        if (!finalProfile) {
-          const newProfile: Profile = {
-            id: data.user.id,
-            email: data.user.email || "",
-            full_name: "User",
-            phone: loginPhone,
-            role: "customer",
-            created_at: new Date().toISOString(),
-          };
-          const { error: insertError } = await supabase.from("profiles").insert([newProfile]);
-          if (insertError) {
-            triggerToast(`Profile setup error: ${insertError.message}`, "warning");
-          }
-          finalProfile = newProfile;
-        }
-
-        setActiveUser(finalProfile);
-        triggerToast("Signed in successfully.");
-        if (finalProfile.role === "admin") navigate("/admin-dashboard");
-        else if (finalProfile.role === "vendor") navigate("/vendor-dashboard");
-        else navigate("/customer-dashboard");
-      }
     } finally {
       setAuthLoading(false);
     }
@@ -765,9 +651,15 @@ export default function App() {
   };
 
   const handleLogout = async () => {
-    await supabase.auth.signOut();
-    setActiveUser(null);
-    navigate("/");
+    try {
+      const { error } = await supabase.auth.signOut({ scope: "local" });
+      if (error) {
+        triggerToast("Logout failed: " + error.message, "warning");
+      }
+    } finally {
+      setActiveUser(null);
+      navigate("/");
+    }
   };
 
   const handleNavigateDashboard = () => {
@@ -832,6 +724,146 @@ export default function App() {
     triggerToast("Profile updated successfully.");
   };
 
+  const handleUpdateAvatar = async (userId: string, avatarUrl: string) => {
+    const { error } = await supabase.from("profiles").update({ avatar_url: avatarUrl }).eq("id", userId);
+    if (error) {
+      triggerToast("Profile picture update failed: " + error.message, "warning");
+      return;
+    }
+    setAllProfiles((prev) => prev.map((item) => (item.id === userId ? { ...item, avatar_url: avatarUrl } : item)));
+    setActiveUser((prev) => (prev?.id === userId ? { ...prev, avatar_url: avatarUrl } : prev));
+    triggerToast("Profile picture updated.");
+  };
+
+  const handleCreateServiceAccountByAdmin = async (
+    accountType: "vendor" | "collector",
+    fullName: string,
+    email: string,
+    phone: string,
+    password: string,
+    businessName: string,
+    serviceAreas: string[]
+  ): Promise<boolean> => {
+    const accountLabel = accountType === "vendor" ? "Vendor" : "Collector";
+    const adminSession = (await supabase.auth.getSession()).data.session;
+    if (!adminSession) {
+      triggerToast("Admin session expired. Please sign in again.", "warning");
+      return false;
+    }
+
+    try {
+      const { data: signupData, error: signupError } = await supabase.auth.signUp({
+        email,
+        password,
+      });
+      if (signupError || !signupData.user) {
+        triggerToast(`${accountLabel} account creation failed: ` + (signupError?.message || "Unknown error"), "warning");
+        return false;
+      }
+
+      const collectorId = signupData.user.id;
+      const { error: profileError } = await supabase.from("profiles").insert([
+        {
+          id: collectorId,
+          email,
+          full_name: fullName,
+          phone,
+          role: "vendor",
+          created_at: new Date().toISOString(),
+        },
+      ]);
+      if (profileError) {
+        triggerToast(`${accountLabel} profile creation failed: ` + profileError.message, "warning");
+        return false;
+      }
+
+      const serviceProfile = {
+        user_id: collectorId,
+        business_name: businessName,
+        service_areas: serviceAreas,
+        verification_status: "approved",
+        created_at: new Date().toISOString(),
+      };
+      let serviceResult = await supabase
+        .from("vendors")
+        .insert([{ ...serviceProfile, account_type: accountType }])
+        .select("*")
+        .single();
+
+      if (serviceResult.error?.code === "PGRST204") {
+        serviceResult = await supabase
+          .from("vendors")
+          .insert([serviceProfile])
+          .select("*")
+          .single();
+      }
+
+      const createdVendor = serviceResult.data;
+      const vendorError = serviceResult.error;
+      if (vendorError || !createdVendor) {
+        triggerToast(`${accountLabel} service profile failed: ` + (vendorError?.message || "Unknown error"), "warning");
+        return false;
+      }
+
+      setVendors((prev) => [
+        ...prev,
+        { ...(createdVendor as Vendor), account_type: accountType },
+      ]);
+      setAllProfiles((prev) => [
+        ...prev,
+        {
+          id: collectorId,
+          email,
+          full_name: fullName,
+          phone,
+          role: "vendor",
+          created_at: new Date().toISOString(),
+        },
+      ]);
+      triggerToast(`${accountLabel} account created and ready to use.`);
+      return true;
+    } finally {
+      await supabase.auth.setSession({
+        access_token: adminSession.access_token,
+        refresh_token: adminSession.refresh_token,
+      });
+    }
+  };
+
+  const handleCreateCollectorByAdmin = (
+    fullName: string,
+    email: string,
+    phone: string,
+    password: string,
+    businessName: string,
+    serviceAreas: string[]
+  ) => handleCreateServiceAccountByAdmin(
+    "collector",
+    fullName,
+    email,
+    phone,
+    password,
+    businessName,
+    serviceAreas
+  );
+
+  const handleCreateVendorByAdmin = (
+    fullName: string,
+    email: string,
+    phone: string,
+    password: string,
+    businessName: string,
+    serviceAreas: string[]
+  ) => handleCreateServiceAccountByAdmin(
+    "vendor",
+    fullName,
+    email,
+    phone,
+    password,
+    businessName,
+    serviceAreas
+  );
+
   const handleMarkNotificationRead = async (notifId: string) => {
     await supabase.from("notifications").update({ is_read: true }).eq("id", notifId);
     setNotifications((prev) => prev.map((n) => (n.id === notifId ? { ...n, is_read: true } : n)));
@@ -873,16 +905,20 @@ export default function App() {
   };
 
   const handleApproveVendorByAdmin = async (vendorId: string) => {
+    const accountType = vendors.find((vendor) => vendor.id === vendorId)?.account_type || "vendor";
+    const accountLabel = accountType === "collector" ? "Collector" : "Vendor";
     const { error } = await supabase.from("vendors").update({ verification_status: "approved" }).eq("id", vendorId);
     if (error) {
       triggerToast("Approval failed: " + error.message, "warning");
       return;
     }
     setVendors((prev) => prev.map((v) => (v.id === vendorId ? { ...v, verification_status: "approved" } : v)));
-    triggerToast("Collector approved.");
+    triggerToast(`${accountLabel} approved.`);
   };
 
   const handleRejectVendorByAdmin = async (vendorId: string, reason: string) => {
+    const accountType = vendors.find((vendor) => vendor.id === vendorId)?.account_type || "vendor";
+    const accountLabel = accountType === "collector" ? "Collector" : "Vendor";
     const { error } = await supabase
       .from("vendors")
       .update({ verification_status: "rejected", rejection_reason: reason })
@@ -894,7 +930,7 @@ export default function App() {
     setVendors((prev) =>
       prev.map((v) => (v.id === vendorId ? { ...v, verification_status: "rejected", rejection_reason: reason } : v))
     );
-    triggerToast("Collector rejected.", "info");
+    triggerToast(`${accountLabel} rejected.`, "info");
   };
 
   const handleDeleteUserByAdmin = async (userId: string) => {
@@ -907,18 +943,20 @@ export default function App() {
     triggerToast("User removed.", "info");
   };
 
-  const PublicLayout = ({ children }: { children: React.ReactNode }) => (
-    <>
-      <LiveRateTicker />
-      <Navbar activeUser={activeUser} onLogout={handleLogout} onNavigateDashboard={handleNavigateDashboard} />
-      {children}
-      <Footer />
-    </>
-  );
-
   const DashboardLayout = ({ children }: { children: React.ReactNode }) => (
     <div className="min-h-screen bg-gray-50 flex flex-col relative">{children}</div>
   );
+
+  if (!authInitialized) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="flex items-center gap-3 text-sm font-bold text-gray-600">
+          <span className="w-5 h-5 border-2 border-brand-green-700 border-t-transparent rounded-full animate-spin" />
+          Restoring your saved login...
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="antialiased">
@@ -945,11 +983,18 @@ export default function App() {
       <Suspense fallback={<RouteFallback />}>
         <Routes>
           {/* Public pages */}
-          <Route path="/" element={<PublicLayout><HomePage /></PublicLayout>} />
+          <Route
+            path="/"
+            element={
+              <PublicLayout activeUser={activeUser} onNavigateDashboard={handleNavigateDashboard} onLogout={handleLogout}>
+                <HomePage />
+              </PublicLayout>
+            }
+          />
           <Route
             path="/book"
             element={
-              <PublicLayout>
+              <PublicLayout activeUser={activeUser} onNavigateDashboard={handleNavigateDashboard} onLogout={handleLogout}>
                 <BookPage
                   activeUser={activeUser}
                   db={{ requests, vendors, profiles: allProfiles }}
@@ -958,43 +1003,46 @@ export default function App() {
               </PublicLayout>
             }
           />
-          <Route path="/about" element={<PublicLayout><AboutPage /></PublicLayout>} />
-          <Route path="/rates" element={<PublicLayout><RatesPage /></PublicLayout>} />
-          <Route path="/terms" element={<PublicLayout><TermsPage /></PublicLayout>} />
-          <Route path="/subdomains" element={<PublicLayout><SubdomainsPage /></PublicLayout>} />
+          <Route path="/about" element={<PublicLayout activeUser={activeUser} onNavigateDashboard={handleNavigateDashboard} onLogout={handleLogout}><AboutPage /></PublicLayout>} />
+          <Route path="/rates" element={<PublicLayout activeUser={activeUser} onNavigateDashboard={handleNavigateDashboard} onLogout={handleLogout}><RatesPage /></PublicLayout>} />
+          <Route path="/terms" element={<PublicLayout activeUser={activeUser} onNavigateDashboard={handleNavigateDashboard} onLogout={handleLogout}><TermsPage /></PublicLayout>} />
 
           {/* Auth pages */}
           <Route
             path="/login"
             element={
-              <PublicLayout>
-                <LoginPage
-                  loginEmail={loginEmail}
-                  setLoginEmail={setLoginEmail}
-                  loginPassword={loginPassword}
-                  setLoginPassword={setLoginPassword}
-                  loginError={loginError}
-                  handleLoginSubmit={handleLoginSubmit}
-                  triggerToast={triggerToast}
-                  setRegisterRoleField={setRegisterRoleField}
-                  loginMethod={loginMethod}
-                  setLoginMethod={setLoginMethod}
-                  loginPhone={loginPhone}
-                  setLoginPhone={setLoginPhone}
-                  otp={otp}
-                  setOtp={setOtp}
-                  showOtpInput={showOtpInput}
-                  handleSendOtp={handleSendOtp}
-                  handleVerifyOtp={handleVerifyOtp}
-                  authLoading={authLoading}
+              activeUser ? (
+                <Navigate
+                  to={
+                    activeUser.role === "admin"
+                      ? "/admin-dashboard"
+                      : activeUser.role === "vendor"
+                        ? "/vendor-dashboard"
+                        : "/customer-dashboard"
+                  }
+                  replace
                 />
-              </PublicLayout>
+              ) : (
+                <PublicLayout activeUser={activeUser} onNavigateDashboard={handleNavigateDashboard} onLogout={handleLogout}>
+                  <LoginPage
+                    loginEmail={loginEmail}
+                    setLoginEmail={setLoginEmail}
+                    loginPassword={loginPassword}
+                    setLoginPassword={setLoginPassword}
+                    loginError={loginError}
+                    handleLoginSubmit={handleLoginSubmit}
+                    triggerToast={triggerToast}
+                    setRegisterRoleField={setRegisterRoleField}
+                    authLoading={authLoading}
+                  />
+                </PublicLayout>
+              )
             }
           />
           <Route
             path="/register"
             element={
-              <PublicLayout>
+              <PublicLayout activeUser={activeUser} onNavigateDashboard={handleNavigateDashboard} onLogout={handleLogout}>
                 <RegisterPage
                   regFullName={regFullName}
                   setRegFullName={setRegFullName}
@@ -1078,7 +1126,6 @@ export default function App() {
                     vendors={vendors}
                     requests={requests}
                     categories={SEED_CATEGORIES}
-                    notifications={notifications}
                     onLogout={handleLogout}
                     onAssignVendor={handleAssignVendorByAdmin}
                     onUpdateStatusByAdmin={handleUpdateStatusByAdmin}
@@ -1086,6 +1133,9 @@ export default function App() {
                     onApproveVendor={handleApproveVendorByAdmin}
                     onRejectVendor={handleRejectVendorByAdmin}
                     onDeleteUser={handleDeleteUserByAdmin}
+                    onUpdateAvatar={handleUpdateAvatar}
+                    onCreateCollector={handleCreateCollectorByAdmin}
+                    onCreateVendor={handleCreateVendorByAdmin}
                   />
                 </DashboardLayout>
               ) : (

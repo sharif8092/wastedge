@@ -15,6 +15,7 @@ import {
   Info,
   Clock,
   MessageCircle,
+  MapPin,
 } from "lucide-react";
 import { Profile, PickupRequest } from "../../types";
 import { SEED_CATEGORIES, INDIAN_STATES, SCRAP_OBJECTS } from "../../data";
@@ -80,6 +81,9 @@ export function BookPage({ activeUser, onInstantDirectBooking }: BookPageProps) 
   const [bookState, setBookState] = useState<string>("Delhi");
   const [bookCity, setBookCity] = useState<string>("New Delhi");
   const [bookPincode, setBookPincode] = useState<string>("");
+  const [bookLatitude, setBookLatitude] = useState<number | null>(null);
+  const [bookLongitude, setBookLongitude] = useState<number | null>(null);
+  const [locationStatus, setLocationStatus] = useState("");
   const [bookDescription, setBookDescription] = useState<string>("");
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
   const [showAuthOverlay, setShowAuthOverlay] = useState<boolean>(false);
@@ -118,7 +122,34 @@ export function BookPage({ activeUser, onInstantDirectBooking }: BookPageProps) 
     return acc + (obj ? obj.rate * item.weight : 0);
   }, 0);
 
-  const handleProceedBooking = (e: React.FormEvent) => {
+  const captureCurrentLocation = (): Promise<boolean> => {
+    if (!navigator.geolocation) {
+      setLocationStatus("GPS location is not supported by this browser.");
+      return Promise.resolve(false);
+    }
+    setLocationStatus("Getting exact GPS location...");
+    return new Promise((resolve) => {
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          setBookLatitude(position.coords.latitude);
+          setBookLongitude(position.coords.longitude);
+          setLocationStatus("Exact pickup location captured.");
+          resolve(true);
+        },
+        (error) => {
+          setLocationStatus(
+            error.code === error.PERMISSION_DENIED
+              ? "Location permission denied. Please allow GPS access."
+              : "Could not get exact location. Please try again."
+          );
+          resolve(false);
+        },
+        { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+      );
+    });
+  };
+
+  const handleProceedBooking = async (e: React.FormEvent) => {
     e.preventDefault();
     const errors: Record<string, string> = {};
     if (basketItems.length === 0) {
@@ -137,12 +168,26 @@ export function BookPage({ activeUser, onInstantDirectBooking }: BookPageProps) 
       setFormErrors(errors);
       return;
     }
+    if (bookLatitude === null || bookLongitude === null) {
+      const captured = await captureCurrentLocation();
+      if (!captured) {
+        setFormErrors((prev) => ({
+          ...prev,
+          location: "Allow current location access so the collector can reach the exact pickup point.",
+        }));
+        return;
+      }
+    }
     setFormErrors({});
     if (activeUser) {
       setShowOptionalPhotoStep(true);
     } else {
       setShowAuthOverlay(true);
     }
+  };
+
+  const handleCaptureLocation = () => {
+    void captureCurrentLocation();
   };
 
   const handleAuthSubmit = (e: React.FormEvent) => {
@@ -181,6 +226,8 @@ export function BookPage({ activeUser, onInstantDirectBooking }: BookPageProps) 
           city: bookCity.trim(),
           state: bookState,
           pincode: bookPincode.trim(),
+          latitude: bookLatitude,
+          longitude: bookLongitude,
           image_urls: imagesToUse,
           status: "pending" as const,
         };
@@ -544,6 +591,29 @@ export function BookPage({ activeUser, onInstantDirectBooking }: BookPageProps) 
                           </p>
                         )}
                       </div>
+                      <button
+                        type="button"
+                        onClick={handleCaptureLocation}
+                        className="w-full mt-3 py-3 border border-brand-green-300 bg-brand-green-50 text-brand-green-800 font-bold text-xs rounded-xl hover:bg-brand-green-100 transition cursor-pointer flex items-center justify-center gap-2"
+                      >
+                        <MapPin size={15} aria-hidden="true" />
+                        {bookLatitude !== null ? "Update Exact GPS Location" : "Capture Exact Pickup Location"}
+                      </button>
+                      {locationStatus && (
+                        <p
+                          role="status"
+                          className={`text-[11px] mt-2 font-semibold ${
+                            bookLatitude !== null ? "text-brand-green-700" : "text-gray-500"
+                          }`}
+                        >
+                          {locationStatus}
+                        </p>
+                      )}
+                      {formErrors.location && (
+                        <p className="text-xs text-red-600 font-semibold mt-2 flex items-center gap-1">
+                          <AlertCircle size={12} aria-hidden="true" /> {formErrors.location}
+                        </p>
+                      )}
                       <div>
                         <label htmlFor="book-pincode" className="block text-[11px] font-bold text-gray-600 uppercase tracking-wide mb-1.5">
                           PIN Code

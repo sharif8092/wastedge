@@ -156,6 +156,7 @@ export const SEED_VENDORS: Vendor[] = [
     user_id: "prof-vendor-1",
     business_name: "Kalyan Green Recyclers Association",
     service_areas: ["400001", "Mumbai", "Kalyan", "Thane", "421301"],
+    account_type: "vendor",
     verification_status: "approved",
     created_at: "2026-02-15T09:45:00Z"
   },
@@ -164,6 +165,7 @@ export const SEED_VENDORS: Vendor[] = [
     user_id: "prof-vendor-2",
     business_name: "Green Planet Scrap Distributors",
     service_areas: ["110001", "Delhi", "Noida", "Gurugram"],
+    account_type: "vendor",
     verification_status: "pending",
     created_at: "2026-05-20T11:15:00Z"
   }
