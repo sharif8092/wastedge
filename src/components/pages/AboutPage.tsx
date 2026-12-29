@@ -4,6 +4,7 @@ import { ShieldCheck, Scale, Globe, Zap, ArrowRight, MapPin, Clock, CheckCircle2
 import { usePageMeta } from "../../hooks/usePageMeta";
 import { ScrollReveal } from "../motion/ScrollReveal";
 import { TiltCard } from "../motion/TiltCard";
+import { CircularMotionVisual } from "../motion/CircularMotionVisual";
 
 export function AboutPage() {
   usePageMeta(
@@ -83,11 +84,7 @@ export function AboutPage() {
                 </div>
                 <span className="text-[11px] font-mono font-bold text-brand-green-700">EST. SERVICE</span>
               </div>
-              <img
-                src="/illustrations/service-circular-3d.svg"
-                alt="Circular economy recycling flow illustration"
-                className="w-full h-48 object-contain"
-              />
+              <CircularMotionVisual />
             </TiltCard>
           </div>
         </div>

@@ -228,11 +228,6 @@ export function HomePage() {
             {/* Left: Short, Clear, Everyday Language + Big Actions */}
             <div className="lg:col-span-6">
               <ScrollReveal>
-                <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-brand-green-700 mb-4">
-                  <span className="w-2 h-2 rounded-full bg-brand-green-600" aria-hidden="true" />
-                  <span>Free doorstep pickup across Delhi NCR</span>
-                </div>
-
                 <h1 className="text-4xl sm:text-5xl lg:text-[3.5rem] font-extrabold text-gray-900 leading-[1.06] tracking-[-0.025em] font-display">
                   Sell Old Appliances &amp; Scrap{" "}
                   <span className="text-brand-green-700 whitespace-nowrap">From Home.</span>

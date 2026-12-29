@@ -122,6 +122,47 @@ h1, h2, h3, h4, h5, h6 {
   filter: drop-shadow(0 28px 28px rgba(10, 46, 23, 0.22));
 }
 
+/* CircularMotionVisual (About page looping vector motion) */
+@keyframes ecoLeafFloat {
+  0%, 100% { transform: translateY(0px) rotate(-1.5deg); }
+  50%      { transform: translateY(-9px) rotate(2deg); }
+}
+@keyframes ecoShadowPulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50%      { transform: scale(0.84); opacity: 0.62; }
+}
+@keyframes ecoAuraPulse {
+  0%, 100% { transform: scale(0.95); opacity: 0.55; }
+  50%      { transform: scale(1.08); opacity: 0.9; }
+}
+@keyframes ecoRipple {
+  0%   { transform: scale(0.94); opacity: 0.65; }
+  100% { transform: scale(1.24); opacity: 0; }
+}
+@keyframes ecoOrbitDash {
+  from { stroke-dashoffset: 0; }
+  to   { stroke-dashoffset: -120; }
+}
+@keyframes ecoLeafSheen {
+  0%, 55% { transform: rotate(24deg) translateX(-48px); }
+  100%    { transform: rotate(24deg) translateX(132px); }
+}
+@keyframes ecoMoteRise {
+  0%   { transform: translateY(0px) scale(0.6); opacity: 0; }
+  25%  { opacity: 0.85; }
+  100% { transform: translateY(-28px) scale(1.1); opacity: 0; }
+}
+
+.eco-leaf-float   { animation: ecoLeafFloat 3.8s ease-in-out infinite; }
+.eco-shadow-pulse { animation: ecoShadowPulse 3.8s ease-in-out infinite; }
+.eco-aura-pulse   { animation: ecoAuraPulse 3.2s ease-in-out infinite; }
+.eco-ripple       { animation: ecoRipple 2.8s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
+.eco-orbit-dash   { animation: ecoOrbitDash 7s linear infinite; }
+.eco-leaf-sheen   { animation: ecoLeafSheen 4.4s ease-in-out infinite; }
+.eco-mote-a       { animation: ecoMoteRise 3.2s ease-out infinite; }
+.eco-mote-b       { animation: ecoMoteRise 3.8s ease-out 1.1s infinite; }
+.eco-mote-c       { animation: ecoMoteRise 2.9s ease-out 2.0s infinite; }
+
 /* Center the visible product, accounting for transparent margins and cropped floor shadows. */
 .pickup-product {
   translate: -50% -50%;
