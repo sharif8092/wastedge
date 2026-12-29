@@ -7,8 +7,8 @@ import { TiltCard } from "../motion/TiltCard";
 
 export function AboutPage() {
   usePageMeta(
-    "About Us | Wastedge Global Solutions PVT. LTD.",
-    "Learn about Wastedge Global Solutions PVT. LTD. — doorstep scrap collection, digital weighing, and responsible recycling across Delhi NCR.",
+    "About Us | Wastedge Global Solutions Private Limited",
+    "Learn about Wastedge Global Solutions Private Limited — doorstep scrap collection, digital weighing, and responsible recycling across Delhi NCR.",
     "/about"
   );
 
@@ -63,7 +63,7 @@ export function AboutPage() {
               <span className="text-brand-green-700">transparency.</span>
             </h1>
             <p className="text-gray-600 mt-5 text-base sm:text-lg leading-relaxed max-w-2xl">
-              Wastedge Global Solutions PVT. LTD. serves households and commercial sites across South Delhi &amp; Delhi NCR with published pricing, digital weighing, and immediate on-site settlement.
+              Wastedge Global Solutions Private Limited serves households and commercial sites across South Delhi &amp; Delhi NCR with published pricing, digital weighing, and immediate on-site settlement.
             </p>
           </div>
 
@@ -73,12 +73,12 @@ export function AboutPage() {
                 <div className="flex items-center gap-3">
                   <img
                     src="/logo-icon.png"
-                    alt="Wastedge Global Solutions PVT. LTD. Logo"
+                    alt="Wastedge Global Solutions Private Limited Logo"
                     className="w-9 h-9 object-contain"
                   />
                   <div>
                     <p className="text-xs font-extrabold tracking-tight text-gray-900 uppercase">Wastedge Global Solutions</p>
-                    <p className="text-[11px] font-mono text-gray-500">PVT. LTD. • Delhi NCR</p>
+                    <p className="text-[11px] font-mono text-gray-500">Private Limited • Delhi NCR</p>
                   </div>
                 </div>
                 <span className="text-[11px] font-mono font-bold text-brand-green-700">EST. SERVICE</span>
@@ -126,7 +126,7 @@ export function AboutPage() {
             </h2>
             <div className="mt-6 space-y-4 text-gray-600 text-base leading-relaxed">
               <p>
-                <strong className="text-gray-900">Wastedge Global Solutions PVT. LTD.</strong> connects households and businesses directly with trained collection crews for hassle-free scrap and appliance pickup.
+                <strong className="text-gray-900">Wastedge Global Solutions Private Limited</strong> connects households and businesses directly with trained collection crews for hassle-free scrap and appliance pickup.
               </p>
               <p>
                 From daily newspapers, cardboard, and metals to air conditioners, refrigerators, washing machines, and IT e-waste, we ensure transparent weighing and prompt payment at your doorstep.

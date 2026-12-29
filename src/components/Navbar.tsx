@@ -49,13 +49,13 @@ export function Navbar({ activeUser, onNavigateDashboard, onLogout }: NavbarProp
         Skip to main content
       </a>
 
-      <div className="max-w-6xl mx-auto px-4 sm:px-6">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           {/* Brand logo lockup */}
           <Link to="/" className="flex items-center gap-3 select-none group shrink-0">
             <img
               src="/logo-icon.png"
-              alt="Wastedge Global Solutions PVT. LTD. Logo"
+              alt="Wastedge Global Solutions Private Limited Logo"
               width={74}
               height={56}
               className="w-auto h-10 sm:h-11 object-contain group-hover:scale-[1.03] transition-transform"

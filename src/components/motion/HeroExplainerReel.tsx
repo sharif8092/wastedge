@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Play, Pause, CheckCircle2, ArrowRight } from "lucide-react";
+import { Play, Pause, ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
 
 interface ReelScene {
@@ -8,6 +8,7 @@ interface ReelScene {
   title: string;
   subtitle: string;
   heroGraphic: string;
+  thumbGraphic: string;
   heroAlt: string;
   propsImages: { src: string; label: string }[];
   highlightText: string;
@@ -18,9 +19,10 @@ const SCENES: ReelScene[] = [
     id: "book",
     step: "01",
     title: "Select AC, Fridge, E-Waste or Scrap",
-    subtitle: "Pick appliances, laptops, microwave, or scrap in 30 seconds",
-    heroGraphic: "/illustrations/pickup-van-3d.png",
-    heroAlt: "Realistic 3D electric scrap pickup mini-truck",
+    subtitle: "Choose your items and mark your pickup address on the map.",
+    heroGraphic: "/illustrations/hero-scene-book-3d.jpg",
+    thumbGraphic: "/illustrations/pickup-van-3d.png",
+    heroAlt: "Studio 3D scene of electric emerald and white scrap pickup mini-truck with cardboard and newspaper bundles",
     propsImages: [
       { src: "/rates/split_ac.png", label: "ACs" },
       { src: "/rates/fridge_sidebyside.png", label: "Fridges" },
@@ -32,9 +34,10 @@ const SCENES: ReelScene[] = [
     id: "weigh",
     step: "02",
     title: "Pickup & Inspection at Door",
-    subtitle: "Zero guesswork — verified unit & digital weight check at home",
-    heroGraphic: "/illustrations/doorstep-scale-3d.png",
-    heroAlt: "Realistic 3D stainless steel digital weighing scale",
+    subtitle: "Check the item count and digital scale reading with your collector.",
+    heroGraphic: "/illustrations/hero-scene-weigh-3d.jpg",
+    thumbGraphic: "/illustrations/doorstep-scale-3d.png",
+    heroAlt: "Studio 3D scene of stainless steel digital weighing scale displaying 12.50 with cardboard bundle and brass weight",
     propsImages: [
       { src: "/rates/washing_front.png", label: "Washers" },
       { src: "/rates/microwave.png", label: "Microwave" },
@@ -47,8 +50,9 @@ const SCENES: ReelScene[] = [
     step: "03",
     title: "Instant UPI or Cash Payout",
     subtitle: "Money sent immediately before our crew leaves",
-    heroGraphic: "/illustrations/process-payout-3d.png",
-    heroAlt: "Realistic 3D instant rupee UPI and cash payout illustration",
+    heroGraphic: "/illustrations/hero-scene-payout-3d.jpg",
+    thumbGraphic: "/illustrations/process-payout-3d.png",
+    heroAlt: "Studio 3D scene of smartphone with emerald checkmark button, banknote bundle, and gold rupee coins",
     propsImages: [
       { src: "/rates/laptop.png", label: "E-Waste" },
       { src: "/rates/battery_inverter.png", label: "Batteries" },
@@ -63,7 +67,7 @@ export function HeroExplainerReel() {
   const [sceneIdx, setSceneIdx] = useState(0);
   const [isPlaying, setIsPlaying] = useState(true);
   const [reducedMotion, setReducedMotion] = useState(false);
-  const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
+  const [tilt, setTilt] = useState({ rx: 0, ry: 0, px: 0, py: 0 });
 
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -90,10 +94,10 @@ export function HeroExplainerReel() {
     const rect = stageRef.current.getBoundingClientRect();
     const px = (e.clientX - rect.left) / rect.width - 0.5;
     const py = (e.clientY - rect.top) / rect.height - 0.5;
-    setTilt({ rx: -py * 5, ry: px * 6 });
+    setTilt({ rx: -py * 4.5, ry: px * 5.5, px, py });
   };
 
-  const handleMouseLeave = () => setTilt({ rx: 0, ry: 0 });
+  const handleMouseLeave = () => setTilt({ rx: 0, ry: 0, px: 0, py: 0 });
 
   const current = SCENES[sceneIdx];
 
@@ -102,94 +106,97 @@ export function HeroExplainerReel() {
       ref={stageRef}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className="bg-white border border-gray-200 rounded-2xl overflow-hidden shadow-[0_20px_60px_rgba(10,15,12,0.06)]"
+      className="relative"
+      style={reducedMotion ? undefined : { perspective: "1200px" }}
     >
-      {/* Top Film Bar */}
-      <div className="px-5 py-3.5 border-b border-gray-200 bg-gray-50 flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5">
-          <span
-            className={`w-2 h-2 rounded-full ${isPlaying ? "bg-brand-green-600 animate-pulse" : "bg-gray-400"}`}
-            aria-hidden="true"
-          />
-          <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-gray-700">
-            How Pickup Works • Visual Guide
-          </span>
-        </div>
+      {/* Floating Layered Z-Depth Micro-Chips (Desktop) */}
+      <div
+        aria-hidden="true"
+        style={
+          reducedMotion
+            ? undefined
+            : {
+                transform: `translate3d(${(-tilt.px * 22).toFixed(1)}px, ${(-tilt.py * 16).toFixed(1)}px, 48px)`,
+              }
+        }
+        className="pointer-events-none hidden lg:flex items-center gap-2 absolute -top-4 -left-5 z-30 px-3.5 py-2 rounded-2xl bg-white/95 backdrop-blur-md border border-brand-green-200/80 shadow-[var(--shadow-card-hover)] transition-transform duration-300 ease-out"
+      >
+        <span className="w-2 h-2 rounded-full bg-brand-green-500 animate-pulse" />
+        <span className="text-xs font-medium text-gray-600">Split AC</span>
+        <span className="text-xs font-semibold text-gray-900 tabular-nums">Up to ₹7,500</span>
+      </div>
+
+      <div
+        aria-hidden="true"
+        style={
+          reducedMotion
+            ? undefined
+            : {
+                transform: `translate3d(${(tilt.px * 26).toFixed(1)}px, ${(tilt.py * 18).toFixed(1)}px, 56px)`,
+              }
+        }
+        className="pointer-events-none hidden lg:flex items-center gap-2 absolute top-[38%] -right-6 z-30 px-3.5 py-2 rounded-2xl bg-white/95 backdrop-blur-md border border-brand-green-200/80 shadow-[var(--shadow-card-hover)] transition-transform duration-300 ease-out"
+      >
+        <span className="w-2 h-2 rounded-full bg-brand-orange-500" />
+        <span className="text-xs font-medium text-gray-600">Copper</span>
+        <span className="text-xs font-semibold text-gray-900 tabular-nums">₹505/kg</span>
+      </div>
+
+      <div
+        style={
+          reducedMotion
+            ? undefined
+            : {
+                transform: `rotateX(${tilt.rx.toFixed(2)}deg) rotateY(${tilt.ry.toFixed(2)}deg)`,
+                transformStyle: "preserve-3d",
+              }
+        }
+        className="relative bg-white border border-gray-200/90 rounded-3xl overflow-hidden shadow-[var(--shadow-card-hover)] transition-transform duration-300 ease-out"
+      >
+      <div className="absolute top-3.5 right-3.5 z-20">
         <button
           type="button"
           onClick={() => setIsPlaying((p) => !p)}
           aria-label={isPlaying ? "Pause visual guide" : "Play visual guide"}
-          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-gray-200 bg-white text-[11px] font-bold text-gray-700 hover:border-gray-400 transition-colors cursor-pointer"
+          className="inline-flex items-center justify-center w-9 h-9 rounded-xl border border-white/60 bg-black/45 backdrop-blur-md text-white hover:bg-black/65 transition-colors cursor-pointer"
         >
-          {isPlaying ? <Pause size={12} aria-hidden="true" /> : <Play size={12} aria-hidden="true" />}
-          <span>{isPlaying ? "Playing" : "Paused"}</span>
+          {isPlaying ? <Pause size={13} aria-hidden="true" /> : <Play size={13} aria-hidden="true" />}
         </button>
       </div>
 
       {/* Main Visual Motion Viewport */}
-      <div className="relative p-6 sm:p-8 bg-white bg-eco-grid">
-        <div
-          style={
-            reducedMotion
-              ? undefined
-              : {
-                  transform: `perspective(1100px) rotateX(${tilt.rx.toFixed(2)}deg) rotateY(${tilt.ry.toFixed(2)}deg)`,
-                  transformStyle: "preserve-3d",
-                }
-          }
-          className="transition-transform duration-300 ease-out"
-        >
-          {/* Floating Visual Frame */}
-          <div className="relative h-56 sm:h-64 rounded-2xl bg-gradient-to-br from-brand-green-50/70 via-white to-gray-50 border border-gray-200/90 flex items-center justify-center overflow-hidden p-4">
+      <div className="relative bg-white">
+        <div className="transition-transform duration-300 ease-out">
+          {/* Full-Bleed Studio 3D Scene Frame */}
+          <div className="relative aspect-[4/3] sm:aspect-auto sm:h-[26rem] flex items-center justify-center overflow-hidden bg-gradient-to-br from-[#f4fbf6] to-[#e2f5e8]">
+            {SCENES.map((scene, idx) => (
+              <img
+                key={scene.id}
+                src={scene.heroGraphic}
+                alt={idx === sceneIdx ? scene.heroAlt : ""}
+                aria-hidden={idx !== sceneIdx}
+                loading="eager"
+                className={`absolute inset-0 w-full h-full object-cover object-center transition-all duration-300 ease-out ${
+                  idx === sceneIdx
+                    ? "opacity-100 scale-100 z-[1]"
+                    : "opacity-0 scale-[0.98] pointer-events-none z-0"
+                }`}
+              />
+            ))}
             <div
-              className="absolute w-48 h-48 sm:w-56 sm:h-56 rounded-full border border-brand-green-200/60"
               aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 bottom-0 z-[2] h-20 bg-gradient-to-t from-black/10 to-transparent"
             />
 
-            <div className="relative z-10 flex items-center justify-center gap-4 sm:gap-7 w-full">
-              <div
-                key={`${current.id}-p1`}
-                className="hidden sm:flex w-16 h-16 rounded-2xl bg-white border border-gray-200 p-2 shadow-sm items-center justify-center animate-float-slow"
-              >
-                <img src={current.propsImages[0].src} alt="" aria-hidden="true" className="w-full h-full object-contain" />
-              </div>
-
-              <div
-                key={`${current.id}-main`}
-                className="w-40 h-36 sm:w-48 sm:h-44 rounded-2xl bg-white border border-brand-green-200 p-3 shadow-md flex items-center justify-center animate-zoom-in"
-              >
-                <img src={current.heroGraphic} alt={current.heroAlt} className="w-full h-full object-contain" />
-              </div>
-
-              <div
-                key={`${current.id}-p2`}
-                className="hidden sm:flex w-16 h-16 rounded-2xl bg-white border border-gray-200 p-2 shadow-sm items-center justify-center animate-float-delayed"
-              >
-                <img src={current.propsImages[1].src} alt="" aria-hidden="true" className="w-full h-full object-contain" />
-              </div>
-            </div>
-
-            <div className="absolute top-3 left-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-gray-900 text-white text-[11px] font-mono font-bold">
-              <span>STEP {current.step} / 03</span>
-            </div>
-
-            <div className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-white border border-brand-green-200 text-brand-green-800 text-xs font-bold shadow-xs">
-              <CheckCircle2 size={13} className="text-brand-green-700" aria-hidden="true" />
-              <span>{current.highlightText}</span>
-            </div>
-          </div>
-
-          <div className="mt-5 flex items-center justify-between gap-4">
-            <div>
-              <h3 className="text-lg sm:text-xl font-extrabold text-gray-900 font-display">{current.title}</h3>
-              <p className="text-xs sm:text-sm text-gray-600 mt-0.5">{current.subtitle}</p>
-            </div>
+            <span className="absolute left-4 bottom-4 z-10 px-3 py-1.5 rounded-xl bg-white/92 backdrop-blur-md border border-white/80 shadow-xs text-xs font-semibold text-brand-green-800 tabular-nums">
+              <span className="font-mono">{current.step}</span> / 03
+            </span>
             <Link
               to="/book"
-              className="shrink-0 w-10 h-10 rounded-xl bg-brand-green-700 hover:bg-brand-green-800 text-white flex items-center justify-center transition-colors"
+              className="absolute right-4 bottom-4 z-10 w-11 h-11 rounded-xl bg-brand-green-700 hover:bg-brand-green-800 text-white flex items-center justify-center shadow-lg transition-all hover:scale-105"
               aria-label="Book pickup now"
             >
-              <ArrowRight size={17} aria-hidden="true" />
+              <ArrowRight size={18} aria-hidden="true" />
             </Link>
           </div>
         </div>
@@ -213,26 +220,32 @@ export function HeroExplainerReel() {
                 setSceneIdx(idx);
                 setIsPlaying(false);
               }}
-              className={`p-3 flex items-center justify-center gap-2.5 text-left transition-colors cursor-pointer ${
+              className={`px-2 py-3 sm:p-3.5 flex items-center justify-center gap-1.5 sm:gap-2.5 text-left transition-colors cursor-pointer ${
                 isActive ? "bg-white border-t-2 border-t-brand-green-700" : "hover:bg-gray-100/80"
               }`}
             >
-              <img src={scene.heroGraphic} alt="" aria-hidden="true" className="w-7 h-7 object-contain shrink-0" />
+              <img src={scene.thumbGraphic} alt="" aria-hidden="true" className="w-6 h-6 sm:w-7 sm:h-7 object-contain shrink-0" />
               <div className="min-w-0">
-                <span className="text-[10px] font-mono font-bold text-brand-green-700 block leading-none">
+                <span className="text-xs font-mono font-semibold text-brand-green-700 block leading-none">
                   {scene.step}
                 </span>
                 <span
-                  className={`text-xs font-bold block truncate mt-0.5 ${
+                  className={`text-xs font-semibold block whitespace-nowrap mt-0.5 ${
                     isActive ? "text-gray-900" : "text-gray-600"
                   }`}
                 >
-                  {scene.id === "book" ? "Book" : scene.id === "weigh" ? "Weigh" : "Get Paid"}
+                  {scene.id === "book" ? "Book" : scene.id === "weigh" ? "Weigh" : (
+                    <>
+                      <span className="sm:hidden">Paid</span>
+                      <span className="hidden sm:inline">Get Paid</span>
+                    </>
+                  )}
                 </span>
               </div>
             </button>
           );
         })}
+      </div>
       </div>
     </div>
   );

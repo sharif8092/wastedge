@@ -1,8 +1,9 @@
+import { useRates } from "../../RateProvider";
 import { WhatsAppOptIn } from "../WhatsApp";
 import { PickupLocation, usePickupLocation } from "../PickupLocation";
 import { mapLink } from "../../lib/pickupLocation";
 import React, { useState, useRef } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import {
   ArrowRight,
   CheckCircle2,
@@ -20,7 +21,7 @@ import {
   MessageCircle,
 } from "lucide-react";
 import { Profile, PickupRequest } from "../../types";
-import { SEED_CATEGORIES, SCRAP_OBJECTS } from "../../data";
+import { SEED_CATEGORIES } from "../../data";
 import { usePageMeta } from "../../hooks/usePageMeta";
 import { ScrollReveal } from "../motion/ScrollReveal";
 
@@ -70,15 +71,25 @@ interface BookedReceipt {
 
 export function BookPage({ activeUser, onInstantDirectBooking }: BookPageProps) {
   usePageMeta(
-    "Book Doorstep Pickup | Wastedge Global Solutions PVT. LTD.",
-    "Calculate your scrap payout and schedule a free doorstep pickup across Delhi NCR with Wastedge Global Solutions PVT. LTD.",
+    "Book Doorstep Pickup | Wastedge Global Solutions Private Limited",
+    "Calculate your scrap payout and schedule a free doorstep pickup across Delhi NCR with Wastedge Global Solutions Private Limited.",
     "/book"
   );
 
-  const [bookCategory, setBookCategory] = useState<string>("cat-4");
-  const [basketItems, setBasketItems] = useState<{ id: string; weight: number }[]>([
-    { id: "appliances_ac", weight: 1 },
-  ]);
+  const { booking: SCRAP_OBJECTS } = useRates();
+  const [searchParams] = useSearchParams();
+  const isCommercial = searchParams.get("type") === "commercial";
+  const quantity = searchParams.get("qty") ?? "";
+  const selected = !isCommercial && /^[1-9][0-9]{0,3}$/.test(quantity)
+    ? SCRAP_OBJECTS.find(item => item.id === searchParams.get("item"))
+    : undefined;
+  const [bookCategory, setBookCategory] = useState(isCommercial ? "cat-7" : selected?.category_id ?? "cat-4");
+  const [basketItems, setBasketItems] = useState<{ id: string; weight: number }[]>(() =>
+    selected ? [{ id: selected.id, weight: Number(quantity) }] : []
+  );
+  React.useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }, []);
   const location = usePickupLocation();
   const [bookDescription, setBookDescription] = useState<string>("");
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
@@ -113,10 +124,35 @@ export function BookPage({ activeUser, onInstantDirectBooking }: BookPageProps) 
     );
   };
 
+  const previousProducts = useRef(SCRAP_OBJECTS);
+  React.useEffect(() => {
+    const previous = previousProducts.current;
+    previousProducts.current = SCRAP_OBJECTS;
+    if (isSubmitting || !basketItems.length || previous === SCRAP_OBJECTS) return;
+    const retained = basketItems.filter(item => {
+      const old = previous.find(o => o.id === item.id);
+      const current = SCRAP_OBJECTS.find(o => o.id === item.id);
+      return current && old?.unit === current.unit;
+    });
+    const changed = retained.some(item => {
+      const old = previous.find(o => o.id === item.id);
+      const current = SCRAP_OBJECTS.find(o => o.id === item.id);
+      return old?.rate !== current?.rate || old?.name !== current?.name;
+    });
+    if (retained.length !== basketItems.length || changed) {
+      setShowOptionalPhotoStep(false);
+      setShowAuthOverlay(false);
+      setBasketItems(retained);
+      setFormErrors({ basket: retained.length !== basketItems.length
+        ? "An item was removed because it is unavailable or its unit changed. Please review your basket."
+        : "Product details changed. Please review the updated amount before continuing." });
+    }
+  }, [SCRAP_OBJECTS, basketItems, isSubmitting]);
+
   const calculatedPayout = basketItems.reduce((acc, item) => {
     const obj = SCRAP_OBJECTS.find((o) => o.id === item.id);
-    return acc + (obj ? obj.rate * item.weight : 0);
-  }, 0);
+    return acc + (obj ? Math.round(obj.rate * 100) * item.weight : 0);
+  }, 0) / 100;
 
   const handleProceedBooking = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -153,7 +189,7 @@ export function BookPage({ activeUser, onInstantDirectBooking }: BookPageProps) 
   };
 
   const handleFinalBookingSubmit = async (skipPhotos = false) => {
-    if (!location.pin || isSubmitting) return;
+    if (!location.pin || isSubmitting || !basketItems.length || basketItems.some(item => !SCRAP_OBJECTS.some(o=>o.id===item.id))) return;
     const imagesToUse = skipPhotos ? [] : postAuthImages;
     const basketDesc = basketItems
       .map((item) => {
@@ -166,8 +202,8 @@ export function BookPage({ activeUser, onInstantDirectBooking }: BookPageProps) 
     setIsSubmitting(true);
     try {
       const requestPayload = {
-        category_id: bookCategory,
-        description: bookDescription.trim() || `Multi-item Basket: ${basketDesc}`,
+        category_id: isCommercial ? "cat-7" : SCRAP_OBJECTS.find(o => o.id === basketItems[0]?.id)?.category_id ?? bookCategory,
+        description: [`Multi-item Basket: ${basketDesc}`, bookDescription.trim()].filter(Boolean).join("\n"),
         ...location.payload,
         ...location.pin,
         image_urls: imagesToUse,
@@ -196,7 +232,7 @@ export function BookPage({ activeUser, onInstantDirectBooking }: BookPageProps) 
         customerPhone: activeUser?.phone || authFormPhone.trim(),
         pinUrl: mapLink(location.pin),
         items: basketItems.map((item) => {
-          const obj = SCRAP_OBJECTS.find((o) => o.id === item.id) || SCRAP_OBJECTS[0];
+          const obj = SCRAP_OBJECTS.find((o) => o.id === item.id)!;
           return { name: obj.name, weight: item.weight, unit: obj.unit, rate: obj.rate };
         }),
       });
@@ -245,7 +281,7 @@ export function BookPage({ activeUser, onInstantDirectBooking }: BookPageProps) 
               Schedule Your <span className="text-brand-green-700">Doorstep Pickup</span>
             </h1>
             <p className="text-gray-600 mt-3 text-base sm:text-lg max-w-2xl">
-              Add materials to estimate your payout, enter your pickup address, and confirm via WhatsApp or account dispatch.
+              Check your basket, add any other items and confirm your pickup address.
             </p>
           </div>
           <div className="lg:col-span-4 flex lg:justify-end">
@@ -423,7 +459,7 @@ export function BookPage({ activeUser, onInstantDirectBooking }: BookPageProps) 
                                   type="button"
                                   aria-label={`Decrease ${obj.name} quantity`}
                                   onClick={() =>
-                                    handleUpdateBasketItemWeight(obj.id, basketItem.weight - (obj.unit === "kg" ? 5 : 1))
+                                    handleUpdateBasketItemWeight(obj.id, basketItem.weight - 1)
                                   }
                                   className="p-1.5 text-gray-500 hover:text-brand-green-700 rounded-lg transition cursor-pointer"
                                 >
@@ -437,7 +473,7 @@ export function BookPage({ activeUser, onInstantDirectBooking }: BookPageProps) 
                                   type="button"
                                   aria-label={`Increase ${obj.name} quantity`}
                                   onClick={() =>
-                                    handleUpdateBasketItemWeight(obj.id, basketItem.weight + (obj.unit === "kg" ? 5 : 1))
+                                    handleUpdateBasketItemWeight(obj.id, basketItem.weight + 1)
                                   }
                                   className="p-1.5 text-gray-500 hover:text-brand-green-700 rounded-lg transition cursor-pointer"
                                 >
@@ -494,7 +530,7 @@ export function BookPage({ activeUser, onInstantDirectBooking }: BookPageProps) 
                             className="flex items-center justify-between text-xs p-2.5 bg-white rounded-xl border border-gray-200/80"
                           >
                             <div className="flex items-center gap-2.5">
-                              <img src={getCategoryImage(obj.category_id)} alt="" aria-hidden="true" className="w-6 h-6 object-contain" />
+                              <img src={obj.image} alt="" aria-hidden="true" className="w-6 h-6 object-contain" />
                               <div>
                                 <span className="font-bold text-gray-800 block">{obj.name}</span>
                                 <span className="text-gray-500 font-mono">
@@ -647,7 +683,7 @@ export function BookPage({ activeUser, onInstantDirectBooking }: BookPageProps) 
             </button>
             <img
               src="/logo-icon.png"
-              alt="Wastedge Global Solutions PVT. LTD. Logo"
+              alt="Wastedge Global Solutions Private Limited Logo"
               className="w-11 h-11 object-contain mb-4"
             />
             <h3 id="booking-modal-title" className="text-xl font-extrabold text-gray-900 font-display">

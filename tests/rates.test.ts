@@ -1,0 +1,65 @@
+﻿import { test } from "node:test";
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import {PGlite} from "@electric-sql/pglite";
+import {type RateRow, catalog, databaseId, resolveRates, validRate} from "../src/rateCatalog.ts";
+
+test("admin edits persist and reach the rate card and booking", async () => {
+  const db = new PGlite();
+  try {
+    await db.exec(`
+      CREATE ROLE anon;
+      CREATE ROLE authenticated;
+      CREATE SCHEMA auth;
+      CREATE FUNCTION auth.uid() RETURNS text LANGUAGE sql AS $$ SELECT current_setting('test.uid') $$;
+      GRANT USAGE ON SCHEMA auth TO authenticated;
+      CREATE TABLE public.profiles (id text PRIMARY KEY, role text);
+      INSERT INTO public.profiles VALUES ('a','admin'),('c','customer');
+      GRANT SELECT ON public.profiles TO authenticated;
+    `);
+    const sql = readFileSync("DATABASE_SCHEMA.sql","utf8").split("-- BEGIN RATE CARD")[1].split("-- END RATE CARD")[0];
+    assert.equal(readFileSync("RATE_CARD_SETUP.sql","utf8").split("-- BEGIN RATE CARD")[1].split("-- END RATE CARD")[0].trim(),sql.trim());
+    await db.exec(sql);
+    const read = async () => (await db.query<RateRow>("SELECT id, rate_per_unit::float8 AS rate_per_unit, unit, updated_at, name, is_hot, card_details FROM scrap_rates")).rows;
+    await db.exec("SET ROLE anon");
+    const initial = await read();
+    assert.equal(initial.length, catalog.length);
+    assert.deepEqual(resolveRates(initial).all.filter(i=>!i.row || i.mismatch),[]);
+    await assert.rejects(db.exec("UPDATE scrap_rates SET rate_per_unit=1"));
+    await db.exec("RESET ROLE; SET ROLE authenticated; SET test.uid='c'");
+    const change = "UPDATE scrap_rates SET rate_per_unit=17.5 WHERE id='p1' AND rate_per_unit=15 RETURNING id";
+    assert.equal((await db.query(change)).rows.length,0);
+    const insert = "INSERT INTO scrap_rates(id,name,category,unit,rate_per_unit) VALUES ('sample','Sample','METAL','kg',10)";
+    await assert.rejects(db.exec(insert));
+    await db.exec("SET test.uid='a'");
+    await db.exec(insert);
+    const details={category:"metals",bookingCategory:"cat-3",active:true,image:"/rates/iron.svg",note:"Clean only"};
+    await db.query("INSERT INTO scrap_rates(id,name,category,unit,rate_per_unit,card_details,is_hot) VALUES ('wc_new_demo','Steel pan','METAL','kg',60,$1,true)",[JSON.stringify(details)]);
+    const added=resolveRates(await read());
+    assert(added.items.some(o=>o.id==="new_demo" && o.name==="Steel pan" && o.popular));
+    assert(added.booking.some(o=>o.id==="new_demo" && o.category_id==="cat-3"));
+    assert(added.ticker.some(o=>o.id==="new_demo"));
+    const version=(await db.query<{stamp:string}>("SELECT updated_at::text AS stamp FROM scrap_rates WHERE id='wc_new_demo'")).rows[0].stamp;
+    await db.query("UPDATE scrap_rates SET name='Kitchen pan', unit='piece', rate_per_unit=80 WHERE id='wc_new_demo'");
+    assert.equal((await db.query("UPDATE scrap_rates SET name='Stale' WHERE id='wc_new_demo' AND updated_at=$1 RETURNING id",[version])).rows.length,0);
+    assert(resolveRates(await read()).booking.some(o=>o.name==="Kitchen pan" && o.unit==="pc" && o.rate===80));
+    await db.query("UPDATE scrap_rates SET card_details=$1 WHERE id='wc_new_demo'",[JSON.stringify({...details,active:false})]);
+    const hidden=resolveRates(await read());
+    for(const list of [hidden.items,hidden.booking,hidden.ticker]) assert(!list.some(o=>o.id==="new_demo"));
+    assert(hidden.all.some(o=>o.id==="new_demo" && !o.active));
+    await assert.rejects(db.exec("UPDATE scrap_rates SET card_details='{}' WHERE id='m4'"));
+    assert.equal((await db.query(change)).rows.length,1);
+    assert.equal((await db.query(change)).rows.length,0);
+    await assert.rejects(db.exec("UPDATE scrap_rates SET rate_per_unit=0 WHERE id='p1'"));
+    await assert.rejects(db.exec("DELETE FROM scrap_rates"));
+    await db.exec("RESET ROLE");
+    await db.exec(sql);
+    const result = resolveRates(await read());
+    assert.equal(result.items.find(i=>i.id==="newspaper").rate,17.5);
+    assert.equal(result.booking.find(i=>i.id==="newspapers").rate,17.5);
+    assert.equal(result.price("newspaper"),"\u20b917.5");
+    assert.equal(new Set(catalog.map(i=>databaseId(i.id))).size,catalog.length);
+    assert.equal(resolveRates([{id:"m4",unit:"piece",rate_per_unit:100,updated_at:null}]).all.find(i=>i.id==="brass").mismatch,true);
+    for(const v of [0,-1,Infinity,NaN,2.567]) assert.equal(validRate(v),false);
+  } finally {await db.close();}
+});

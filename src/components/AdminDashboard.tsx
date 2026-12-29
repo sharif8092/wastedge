@@ -1,3 +1,5 @@
+import { AdminRates } from "./AdminRates";
+import { IndianRupee } from "lucide-react";
 import { WhatsAppReport, whatsappEnabled } from "./WhatsApp";
 import { Link } from "react-router-dom";
 import { mapLink, validPoint } from "../lib/pickupLocation";
@@ -61,10 +63,10 @@ interface AdminDashboardProps {
   ) => Promise<boolean>;
 }
 
-type AdminTab = "overview" | "requests" | "vendors" | "collectors" | "customers";
+type AdminTab = "overview" | "requests" | "vendors" | "collectors" | "customers" | "rates";
 
 const ADMIN_TAB_STORAGE_KEY = "wastedge-admin-active-tab";
-const ADMIN_TABS: AdminTab[] = ["overview", "requests", "vendors", "collectors", "customers"];
+const ADMIN_TABS: AdminTab[] = ["overview", "requests", "vendors", "collectors", "customers", "rates"];
 
 export function AdminDashboard({
   profile,
@@ -371,12 +373,12 @@ export function AdminDashboard({
         <div className="flex items-center gap-3 pb-3 md:pb-6 border-b border-slate-100 mb-3 md:mb-6 text-left">
           <img
             src="/logo-icon.png"
-            alt="Wastedge Global Solutions PVT. LTD. Logo"
+            alt="Wastedge Global Solutions Private Limited Logo"
             className="w-8 h-8 md:w-9 md:h-9 object-contain shrink-0"
           />
           <div>
             <span className="text-sm md:text-lg font-bold tracking-tight text-slate-800 font-display">
-              Wastedge Global Solutions PVT. LTD.
+              Wastedge Global Solutions Private Limited
             </span>
           </div>
         </div>
@@ -425,8 +427,9 @@ export function AdminDashboard({
             active={activeTab === "requests"} 
             onClick={() => setActiveTab("requests")} 
             icon={<History size={18} />} 
-            label="Pickup requests" 
+            label="Pickup requests"
           />
+          <SidebarNavBtn active={activeTab === "rates"} onClick={() => setActiveTab("rates")} icon={<IndianRupee size={18} />} label="Rate Card" />
           <SidebarNavBtn 
             active={activeTab === "vendors"} 
             onClick={() => setActiveTab("vendors")} 
@@ -490,7 +493,7 @@ export function AdminDashboard({
         {/* TOP METADATA BAR FOR DESKTOP */}
         <div className="hidden md:flex justify-between items-center border-b border-gray-100 pb-6 mb-8 text-left">
           <div>
-            <h1 className="text-2xl font-extrabold text-gray-900 tracking-tight font-display">Wastedge Global Solutions PVT. LTD. Admin Control Room</h1>
+            <h1 className="text-2xl font-extrabold text-gray-900 tracking-tight font-display">Wastedge Global Solutions Private Limited Admin Control Room</h1>
             <p className="text-xs text-gray-400 mt-1 font-sans">Dispatch garbage collectors, review vendor records, and audit active recycling.</p>
           </div>
           <div className="text-right">
@@ -499,6 +502,7 @@ export function AdminDashboard({
           </div>
         </div>
 
+        {activeTab === "rates" && <AdminRates />}
         {/* TAB 1: STATISTICS OVERVIEW */}
         {activeTab === "overview" && (
           <div className="space-y-8 text-left animate-fade-in">

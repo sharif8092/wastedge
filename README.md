@@ -1,6 +1,6 @@
-# Wastedge Global Solutions PVT. LTD. (`wastedge.in`)
+# Wastedge Global Solutions Private Limited (`wastedge.in`)
 
-Official web platform for **Wastedge Global Solutions PVT. LTD.** — doorstep scrap collection, old appliance buyback, transparent digital weighing, and instant UPI or cash payouts in Delhi NCR.
+Official web platform for **Wastedge Global Solutions Private Limited** — doorstep scrap collection, old appliance buyback, transparent digital weighing, and instant UPI or cash payouts in Delhi NCR.
 
 - **Tagline:** Rethink • Recover • Regenerate
 - **Support Phone:** `+91 96504 66229` (Daily, 8:30 AM – 7:30 PM)

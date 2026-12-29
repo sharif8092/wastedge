@@ -5,8 +5,8 @@ import { ScrollReveal } from "../motion/ScrollReveal";
 
 export function TermsPage() {
   usePageMeta(
-    "Terms of Service & Privacy Policy | Wastedge Global Solutions PVT. LTD.",
-    "Read the Terms of Service and Privacy Policy for doorstep scrap collection and recycling services provided by Wastedge Global Solutions PVT. LTD.",
+    "Terms of Service & Privacy Policy | Wastedge Global Solutions Private Limited",
+    "Read the Terms of Service and Privacy Policy for doorstep scrap collection and recycling services provided by Wastedge Global Solutions Private Limited",
     "/terms"
   );
 
@@ -14,12 +14,12 @@ export function TermsPage() {
     {
       title: "1. Acceptance of Terms",
       content:
-        "By accessing and using Wastedge Global Solutions PVT. LTD.'s services, you accept and agree to be bound by the terms and provisions of this agreement. When using specific Wastedge Global Solutions PVT. LTD. pickup services, you are also subject to any posted guidelines applicable to those services.",
+        "By accessing and using Wastedge Global Solutions Private Limited's services, you accept and agree to be bound by the terms and provisions of this agreement. When using specific Wastedge Global Solutions Private Limited pickup services, you are also subject to any posted guidelines applicable to those services.",
     },
     {
       title: "2. Service Description",
       content:
-        "Wastedge Global Solutions PVT. LTD. provides an online platform connecting households and businesses with verified scrap collectors. Services include doorstep scrap collection, transparent price estimates, calibrated digital weighing, and instant payout via UPI or cash.",
+        "Wastedge Global Solutions Private Limited provides an online platform connecting households and businesses with verified scrap collectors. Services include doorstep scrap collection, transparent price estimates, calibrated digital weighing, and instant payout via UPI or cash.",
     },
     {
       title: "3. User Responsibilities",
@@ -34,7 +34,7 @@ export function TermsPage() {
     {
       title: "5. Collector Conduct",
       content:
-        "All Wastedge Global Solutions PVT. LTD. collectors are verified, trained, and equipped with digital weighing equipment. Collectors maintain professional conduct, provide identification upon request, and complete assigned pickups promptly.",
+        "All Wastedge Global Solutions Private Limited collectors are verified, trained, and equipped with digital weighing equipment. Collectors maintain professional conduct, provide identification upon request, and complete assigned pickups promptly.",
     },
     {
       title: "6. Cancellation Policy",
@@ -44,12 +44,12 @@ export function TermsPage() {
     {
       title: "7. Environmental Commitment",
       content:
-        "Wastedge Global Solutions PVT. LTD. is committed to responsible material recovery. Collected recyclables and appliances are routed to authorized processing partners in accordance with applicable environmental regulations.",
+        "Wastedge Global Solutions Private Limited is committed to responsible material recovery. Collected recyclables and appliances are routed to authorized processing partners in accordance with applicable environmental regulations.",
     },
     {
       title: "8. Limitation of Liability",
       content:
-        "Wastedge Global Solutions PVT. LTD. shall not be liable for any indirect, incidental, special, or consequential damages arising from use of the platform. Total liability for any claim shall not exceed the payout value of the relevant transaction.",
+        "Wastedge Global Solutions Private Limited shall not be liable for any indirect, incidental, special, or consequential damages arising from use of the platform. Total liability for any claim shall not exceed the payout value of the relevant transaction.",
     },
     {
       title: "9. Privacy Policy",
@@ -59,7 +59,7 @@ export function TermsPage() {
     {
       title: "10. Modifications to Terms",
       content:
-        "Wastedge Global Solutions PVT. LTD. may update these terms periodically. Updates will be published on this page, and continued use of our services constitutes acceptance of the revised terms.",
+        "Wastedge Global Solutions Private Limited may update these terms periodically. Updates will be published on this page, and continued use of our services constitutes acceptance of the revised terms.",
     },
     {
       title: "11. Governing Law",
@@ -81,7 +81,7 @@ export function TermsPage() {
             Terms &amp; <span className="text-brand-green-700">Privacy Policy</span>
           </h1>
           <p className="text-gray-600 mt-3 max-w-2xl leading-relaxed text-base sm:text-lg">
-            Please review these service terms before scheduling doorstep scrap or appliance pickup with Wastedge Global Solutions PVT. LTD.
+            Please review these service terms before scheduling doorstep scrap or appliance pickup with Wastedge Global Solutions Private Limited
           </p>
         </div>
       </section>
@@ -110,7 +110,7 @@ export function TermsPage() {
             <div>
               <h3 className="font-extrabold text-gray-900 text-xl font-display mb-1.5">Questions about our terms or privacy?</h3>
               <p className="text-gray-600 text-sm">
-                Reach our compliance and support desk at Wastedge Global Solutions PVT. LTD.
+                Reach our compliance and support desk at Wastedge Global Solutions Private Limited
               </p>
             </div>
 

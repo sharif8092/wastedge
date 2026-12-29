@@ -241,11 +241,11 @@ export function VendorDashboard({
         <div className="flex items-center gap-2">
           <img
             src="/logo-icon.png"
-            alt="Wastedge Global Solutions PVT. LTD. Logo"
+            alt="Wastedge Global Solutions Private Limited Logo"
             className="w-8 h-8 object-contain shrink-0"
           />
           <span className="font-bold text-slate-800 font-display text-sm">
-            Wastedge Global Solutions PVT. LTD.
+            Wastedge Global Solutions Private Limited
           </span>
         </div>
         <div className="flex items-center gap-3">
@@ -331,11 +331,11 @@ export function VendorDashboard({
           <div className="flex items-center gap-2.5 text-left">
             <img
               src="/logo-icon.png"
-              alt="Wastedge Global Solutions PVT. LTD. Logo"
+              alt="Wastedge Global Solutions Private Limited Logo"
               className="w-9 h-9 object-contain shrink-0"
             />
             <span className="text-lg font-bold tracking-tight text-slate-800 font-display">
-              Wastedge Global Solutions PVT. LTD.
+              Wastedge Global Solutions Private Limited
             </span>
           </div>
           <button className="md:hidden text-gray-400 hover:text-gray-600" onClick={() => setMobileMenuOpen(false)}>

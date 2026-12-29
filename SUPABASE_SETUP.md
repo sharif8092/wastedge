@@ -48,3 +48,16 @@ For server actions or route protection, the application references standard cred
 Apply the block from `-- BEGIN ADMIN ACCESS` through `-- END ADMIN ACCESS` in DATABASE_SCHEMA.sql once in the SQL editor before deploying the frontend. The existing tables must have RLS enabled and vendors.account_type must use public.service_account_type. Review any custom policies separately. Do not rerun the table definitions or seeds.
 
 Admin signup uses a separate Auth session. If email confirmation is enabled, the new user must confirm their address. If service profile creation fails after signup, inspect the new identity in Auth before retrying. The two application records are transactional but Auth signup is separate.
+
+## Admin product and price management
+
+Use the existing Wastedge project. Admin access depends on the protected profiles.role described above.
+Run RATE_CARD_SETUP.sql once in the Supabase SQL Editor. It contains only the rate card block from DATABASE_SCHEMA.sql.
+Existing rates are preserved by ID. The script adds product settings, applies read and write policies, and fills missing catalog items.
+No service key is needed in the browser. Refresh Admin Dashboard > Rate Card after applying the script.
+If the setup column is absent the app reads available prices and disables product saves.
+
+Use Add product or Edit to set a price, unit, rate card category, booking category, image path or HTTPS link, note and visibility.
+Older unmatched rows start hidden from this website. Review their units and images before making them available.
+The latest saved price is applied in the current session and other open pages refresh on focus or within a minute.
+Run the local permissions and product tests with node --import tsx --test tests/rates.test.ts.

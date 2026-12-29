@@ -1,3 +1,4 @@
+import { useRates } from "../../RateProvider";
 import React, { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import {
@@ -18,17 +19,6 @@ import { usePageMeta } from "../../hooks/usePageMeta";
 import { ScrollReveal } from "../motion/ScrollReveal";
 import { TiltCard } from "../motion/TiltCard";
 
-interface RateItem {
-  id: string;
-  name: string;
-  rate: number;
-  unit: "kg" | "unit";
-  category: string;
-  note?: string;
-  popular?: boolean;
-  image: string;
-}
-
 const RATE_CATEGORIES = [
   { id: "appliances_large", label: "Large Appliances", icon: Refrigerator },
   { id: "it_ewaste", label: "Laptops & E-Waste", icon: Cpu },
@@ -38,66 +28,10 @@ const RATE_CATEGORIES = [
   { id: "vehicles", label: "Vehicle Scrap", icon: Truck },
 ];
 
-const ALL_RATES: RateItem[] = [
-  // 1. Large Appliances (AC, Fridge, Washing Machine, Microwave FIRST)
-  { id: "split_ac_1_5ton", name: "Split AC (1.5 Ton)", rate: 6500, unit: "unit", category: "appliances_large", popular: true, image: "/rates/split_ac.png" },
-  { id: "split_ac_2ton", name: "Split AC (2 Ton)", rate: 7500, unit: "unit", category: "appliances_large", popular: true, image: "/rates/split_ac.png" },
-  { id: "split_ac_1ton", name: "Split AC (1 Ton)", rate: 5500, unit: "unit", category: "appliances_large", image: "/rates/split_ac.png" },
-  { id: "window_ac_1_5ton", name: "Window AC (1.5 Ton)", rate: 5500, unit: "unit", category: "appliances_large", popular: true, image: "/rates/window_ac.png" },
-  { id: "window_ac_2ton", name: "Window AC (2 Ton)", rate: 6500, unit: "unit", category: "appliances_large", image: "/rates/window_ac.png" },
-  { id: "window_ac_1ton", name: "Window AC (1 Ton)", rate: 4500, unit: "unit", category: "appliances_large", image: "/rates/window_ac.png" },
-  { id: "fridge_sidebyside", name: "Side by Side Fridge", rate: 3000, unit: "unit", category: "appliances_large", popular: true, image: "/rates/fridge_sidebyside.png" },
-  { id: "fridge_double", name: "Double Door Fridge", rate: 1600, unit: "unit", category: "appliances_large", popular: true, image: "/rates/fridge_double.png" },
-  { id: "fridge_single", name: "Single Door Fridge", rate: 1100, unit: "unit", category: "appliances_large", image: "/rates/fridge_single.png" },
-  { id: "washing_front", name: "Fully Automatic Washing Machine (Front Load)", rate: 1700, unit: "unit", category: "appliances_large", popular: true, image: "/rates/washing_front.png" },
-  { id: "washing_top", name: "Fully Automatic Washing Machine (Top Load)", rate: 1100, unit: "unit", category: "appliances_large", image: "/rates/washing_top.png" },
-  { id: "washing_semi", name: "Semi Automatic Washing Machine", rate: 900, unit: "unit", category: "appliances_large", image: "/rates/washing_semi.png" },
-  { id: "microwave", name: "Microwave Oven", rate: 500, unit: "unit", category: "appliances_large", popular: true, image: "/rates/microwave.png" },
-
-  // 2. IT & E-Waste
-  { id: "laptop", name: "Laptop", rate: 700, unit: "unit", category: "it_ewaste", popular: true, image: "/rates/laptop.png" },
-  { id: "computer_cpu", name: "Computer CPU", rate: 700, unit: "unit", category: "it_ewaste", popular: true, image: "/rates/computer_cpu.svg" },
-  { id: "printer", name: "Printer/Scanner/LCD TV/LED TV", rate: 20, unit: "kg", category: "it_ewaste", image: "/rates/printer.png" },
-  { id: "crt_tv", name: "CRT TV", rate: 200, unit: "unit", category: "it_ewaste", image: "/rates/crt_tv.png" },
-  { id: "crt_monitor", name: "CRT Monitor", rate: 150, unit: "unit", category: "it_ewaste", image: "/rates/crt_monitor.png" },
-  { id: "tablet", name: "Tablet", rate: 40, unit: "unit", category: "it_ewaste", image: "/rates/tablet.png" },
-
-  // 3. Small Appliances & Batteries
-  { id: "battery_inverter", name: "Battery (Used with Inverters)", rate: 81, unit: "kg", category: "appliances_small", popular: true, image: "/rates/battery_inverter.png" },
-  { id: "stabiliser", name: "Metal Appliances Heavy (Stabiliser/Inverter)", rate: 40, unit: "kg", category: "appliances_small", image: "/rates/stabiliser.png" },
-  { id: "ups", name: "UPS", rate: 180, unit: "unit", category: "appliances_small", image: "/rates/ups.png" },
-  { id: "ceiling_fan", name: "Ceiling Fan", rate: 100, unit: "unit", category: "appliances_small", image: "/rates/ceiling_fan.png" },
-  { id: "motor_fan", name: "Metal Appliances Medium (Motor)", rate: 35, unit: "kg", category: "appliances_small", image: "/rates/motor_fan.svg" },
-  { id: "metal_light", name: "Metal Appliances Light (DVD/VCR/Iron/Chimney)", rate: 20, unit: "kg", category: "appliances_small", image: "/rates/metal_light.png" },
-  { id: "iron_cooler", name: "Iron Cooler with Motor", rate: 24, unit: "kg", category: "appliances_small", image: "/rates/iron_cooler.png" },
-  { id: "plastic_appliances", name: "Plastic Appliances (Cooler/Mixer/Induction)", rate: 15, unit: "kg", category: "appliances_small", image: "/rates/plastic_appliances.png" },
-  { id: "geyser", name: "Geyser", rate: 20, unit: "kg", category: "appliances_small", image: "/rates/geyser.png" },
-  { id: "gym", name: "Gym Equipment", rate: 20, unit: "kg", category: "appliances_small", image: "/rates/gym.png" },
-
-  // 4. Normal Recyclables
-  { id: "newspaper", name: "Newspaper", rate: 15, unit: "kg", category: "normal", image: "/rates/newspaper.png" },
-  { id: "office_paper", name: "Office Paper (A3/A4)", rate: 14, unit: "kg", category: "normal", image: "/rates/office_paper.png" },
-  { id: "books", name: "Books", rate: 12, unit: "kg", category: "normal", image: "/rates/books.svg" },
-  { id: "cardboard", name: "Cardboard", rate: 8, unit: "kg", category: "normal", image: "/rates/cardboard.png" },
-  { id: "plastic", name: "Plastic", rate: 8, unit: "kg", category: "normal", image: "/rates/plastic.svg" },
-  { id: "copper", name: "Copper", rate: 505, unit: "kg", category: "metals", image: "/rates/copper.svg" },
-  { id: "brass", name: "Brass", rate: 325, unit: "kg", category: "metals", image: "/rates/brass.png" },
-  { id: "aluminium", name: "Aluminium", rate: 112, unit: "kg", category: "metals", image: "/rates/aluminium.svg" },
-  { id: "aluminium_can", name: "Aluminium Can", rate: 40, unit: "kg", category: "metals", image: "/rates/aluminium_can.svg" },
-  { id: "steel", name: "Steel", rate: 42, unit: "kg", category: "metals", image: "/rates/steel.svg" },
-  { id: "iron", name: "Iron", rate: 25, unit: "kg", category: "metals", image: "/rates/iron.svg" },
-  { id: "glass", name: "Glass", rate: 2, unit: "kg", category: "normal", note: "Picked only with other items", image: "/rates/glass.svg" },
-  { id: "clothes", name: "Clothes", rate: 5, unit: "kg", category: "normal", note: "Picked only with other items", image: "/rates/clothes.svg" },
-
-  // 5. Vehicles
-  { id: "scooty", name: "Scooty / Scooter", rate: 1800, unit: "unit", category: "vehicles", image: "/rates/scooty.png" },
-  { id: "bike", name: "Bike", rate: 2500, unit: "unit", category: "vehicles", image: "/rates/bike.svg" },
-  { id: "car", name: "Car", rate: 20000, unit: "unit", category: "vehicles", image: "/rates/car.svg" },
-];
-
 export function RatesPage() {
+  const { items: ALL_RATES } = useRates();
   usePageMeta(
-    "Live Scrap Rates | Wastedge Global Solutions PVT. LTD.",
+    "Live Scrap Rates | Wastedge Global Solutions Private Limited",
     "Check transparent scrap and old appliance buyback prices for paper, plastic, metals, ACs, fridges, washing machines, e-waste, and vehicles in Delhi NCR.",
     "/rates"
   );

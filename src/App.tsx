@@ -8,7 +8,6 @@ import { Footer } from "./components/Footer";
 import { HomePage } from "./components/pages/HomePage";
 import { BookPage } from "./components/pages/BookPage";
 import { AboutPage } from "./components/pages/AboutPage";
-import { RatesPage } from "./components/pages/RatesPage";
 import { TermsPage } from "./components/pages/TermsPage";
 import { usePageMeta } from "./hooks/usePageMeta";
 import {
@@ -22,6 +21,9 @@ import {
 } from "lucide-react";
 import { createSignupClient, supabase } from "./lib/supabase";
 
+const RatesPage = lazy(() =>
+  import("./components/pages/RatesPage").then(({ RatesPage }) => ({ default: RatesPage }))
+);
 const CustomerDashboard = lazy(() =>
   import("./components/CustomerDashboard").then((m) => ({ default: m.CustomerDashboard }))
 );
@@ -82,7 +84,7 @@ function LoginPage({
 }: any) {
   const navigate = useNavigate();
   usePageMeta(
-    "Sign In | Wastedge Global Solutions PVT. LTD.",
+    "Sign In | Wastedge Global Solutions Private Limited",
     "Sign in to manage your scrap pickup requests and track collector dispatch.",
     "/login"
   );
@@ -103,7 +105,7 @@ function LoginPage({
           <div className="mb-6">
             <img
               src="/logo-icon.png"
-              alt="Wastedge Global Solutions PVT. LTD. Logo"
+              alt="Wastedge Global Solutions Private Limited Logo"
               className="w-12 h-12 object-contain mb-4"
             />
             <span className="text-[10px] bg-brand-green-50 border border-brand-green-200 text-brand-green-800 px-3 py-1 rounded-full font-bold uppercase tracking-wider inline-block mb-2">
@@ -216,7 +218,7 @@ function RegisterPage({
 }: any) {
   const navigate = useNavigate();
   usePageMeta(
-    "Create Account | Wastedge Global Solutions PVT. LTD.",
+    "Create Account | Wastedge Global Solutions Private Limited",
     "Register as a customer to schedule doorstep scrap pickups or apply as a verified collection partner.",
     "/register"
   );
@@ -237,7 +239,7 @@ function RegisterPage({
           <div className="mb-5">
             <img
               src="/logo-icon.png"
-              alt="Wastedge Global Solutions PVT. LTD. Logo"
+              alt="Wastedge Global Solutions Private Limited Logo"
               className="w-12 h-12 object-contain mb-4"
             />
             <h1 className="text-3xl font-extrabold text-gray-900 font-display">Create Account</h1>
