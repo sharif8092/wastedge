@@ -61,3 +61,8 @@ Use Add product or Edit to set a price, unit, rate card category, booking catego
 Older unmatched rows start hidden from this website. Review their units and images before making them available.
 The latest saved price is applied in the current session and other open pages refresh on focus or within a minute.
 Run the local permissions and product tests with node --import tsx --test tests/rates.test.ts.
+
+## Granting administrator access
+
+Run ADMIN_PROMOTION_SETUP.sql once in the Wastedge Supabase SQL Editor for an existing installation. Fresh installations include the same block in DATABASE_SCHEMA.sql. The setup grants no user a role.
+An existing admin can search for a registered customer in Manage Admins or Manage Customers and confirm Make Admin. Check the account email and phone before confirming. This grants full admin access including the ability to promote others. The customer must have a confirmed sign-in email matching their profile. Vendor and collector accounts are excluded. Successful promotions are recorded in wastedge_private.admin_promotions.

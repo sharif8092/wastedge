@@ -17,8 +17,8 @@ test("admin edits persist and reach the rate card and booking", async () => {
       INSERT INTO public.profiles VALUES ('a','admin'),('c','customer');
       GRANT SELECT ON public.profiles TO authenticated;
     `);
-    const sql = readFileSync("DATABASE_SCHEMA.sql","utf8").split("-- BEGIN RATE CARD")[1].split("-- END RATE CARD")[0];
-    assert.equal(readFileSync("RATE_CARD_SETUP.sql","utf8").split("-- BEGIN RATE CARD")[1].split("-- END RATE CARD")[0].trim(),sql.trim());
+    const sql = readFileSync("DATABASE_SCHEMA.sql","utf8").replace(/\r\n/g,"\n").split("-- BEGIN RATE CARD")[1].split("-- END RATE CARD")[0];
+    assert.equal(readFileSync("RATE_CARD_SETUP.sql","utf8").replace(/\r\n/g,"\n").split("-- BEGIN RATE CARD")[1].split("-- END RATE CARD")[0].trim(),sql.trim());
     await db.exec(sql);
     const read = async () => (await db.query<RateRow>("SELECT id, rate_per_unit::float8 AS rate_per_unit, unit, updated_at, name, is_hot, card_details FROM scrap_rates")).rows;
     await db.exec("SET ROLE anon");

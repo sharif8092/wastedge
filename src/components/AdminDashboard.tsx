@@ -13,6 +13,7 @@ import {
 } from "../types";
 import { 
   Home,
+  ShieldCheck,
   LayoutDashboard, 
   Truck, 
   CheckCircle, 
@@ -43,6 +44,7 @@ interface AdminDashboardProps {
   onDeleteRequest: (requestId: string) => Promise<void>;
   onApproveVendor: (vendorId: string) => Promise<void>;
   onRejectVendor: (vendorId: string, reason: string) => Promise<void>;
+  onPromoteCustomer: (customer: Profile) => Promise<void>;
   onDeleteUser: (userId: string) => Promise<void>;
   onUpdateAvatar: (userId: string, avatarUrl: string) => Promise<void>;
   onCreateCollector: (
@@ -63,10 +65,10 @@ interface AdminDashboardProps {
   ) => Promise<boolean>;
 }
 
-type AdminTab = "overview" | "requests" | "vendors" | "collectors" | "customers" | "rates";
+type AdminTab = "overview" | "requests" | "vendors" | "collectors" | "customers" | "rates" | "admins";
 
 const ADMIN_TAB_STORAGE_KEY = "wastedge-admin-active-tab";
-const ADMIN_TABS: AdminTab[] = ["overview", "requests", "vendors", "collectors", "customers", "rates"];
+const ADMIN_TABS: AdminTab[] = ["overview", "requests", "vendors", "collectors", "customers", "rates", "admins"];
 
 export function AdminDashboard({
   profile,
@@ -80,6 +82,7 @@ export function AdminDashboard({
   onDeleteRequest,
   onApproveVendor,
   onRejectVendor,
+  onPromoteCustomer,
   onDeleteUser,
   onUpdateAvatar,
   onCreateCollector,
@@ -115,6 +118,32 @@ export function AdminDashboard({
 
   // Delete confirmations states
   const [deleteTargetRequest, setDeleteTargetRequest] = useState<string | null>(null);
+  const [promotion, setPromotion] = useState<Profile | null>(null);
+  const [promoting, setPromoting] = useState(false);
+  const [promotionError, setPromotionError] = useState("");
+  const [adminSearch, setAdminSearch] = useState("");
+
+  function requestPromotion(customer: Profile) {
+    setPromotionError("");
+    setPromotion(customer);
+  }
+
+  async function confirmPromotion() {
+    if (!promotion || promoting) return;
+    setPromoting(true);
+    setPromotionError("");
+    try {
+      await onPromoteCustomer(promotion);
+      setPromotion(null);
+      setAdminSearch("");
+      setActiveTab("admins");
+    } catch (err) {
+      setPromotionError(err instanceof Error ? err.message : "Please refresh and try again.");
+    } finally {
+      setPromoting(false);
+    }
+  }
+
   const [deleteTargetUser, setDeleteTargetUser] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
   const [showCreateCollector, setShowCreateCollector] = useState(false);
@@ -205,6 +234,10 @@ export function AdminDashboard({
     const searchString = `${v.business_name} ${p?.full_name || ""} ${p?.email || ""} ${p?.phone || ""}`.toLowerCase();
     return searchString.includes(vendorSearch.toLowerCase());
   });
+
+  const adminCandidates = activeTab === "admins" && adminSearch.trim() ? localProfiles.filter(p =>
+    p.role === "customer" && [p.full_name, p.email, p.phone].some(value =>
+      value?.toLowerCase().includes(adminSearch.trim().toLowerCase()))) : [];
 
   // Filters customers
   const filteredCustomers = localProfiles
@@ -448,6 +481,7 @@ export function AdminDashboard({
             icon={<Users size={18} />} 
             label="Manage Customers" 
           />
+          <SidebarNavBtn active={activeTab === "admins"} onClick={() => setActiveTab("admins")} icon={<ShieldCheck size={18} />} label="Manage Admins" />
         </nav>
 
         {/* Realtime database status bar */}
@@ -1187,12 +1221,48 @@ Please contact the collector for pickup coordination.`;
         )}
 
         {/* TAB 4: CUSTOMER INDIVIDUALS DIRECTORY */}
+        {activeTab === "admins" && (
+          <section className="text-left space-y-5">
+            <h2 className="text-2xl font-bold">Manage Admins</h2>
+            <div className="bg-white rounded-2xl border border-gray-200 p-5">
+              <h3 className="font-bold">Add an admin</h3>
+              <p className="text-sm text-gray-600 mt-1">Ask the person to register as a customer and confirm their email first.</p>
+              <input type="search" aria-label="Find a customer" placeholder="Search by name, email or phone" value={adminSearch}
+                onChange={e => setAdminSearch(e.target.value)} className="w-full rounded-xl border border-gray-300 p-3 text-sm mt-4" />
+              {adminSearch.trim() && <div className="divide-y divide-gray-100">
+                {adminCandidates.length === 0 && <p className="text-sm text-gray-600 pt-4">No matching customer found.</p>}
+                {adminCandidates.map(p => (
+                  <div key={p.id} className="flex items-center justify-between flex-wrap py-4 gap-3">
+                    <div className="min-w-0 break-words">
+                      <strong>{p.full_name}</strong>
+                      <p className="text-sm text-gray-600">{p.email} &middot; {p.phone}</p>
+                    </div>
+                    <button type="button" className="px-4 py-2 bg-brand-green-700 rounded-xl text-sm font-bold text-white" onClick={() => requestPromotion(p)}>Make Admin</button>
+                  </div>
+                ))}
+              </div>}
+            </div>
+            <h3 className="font-bold">Current admins</h3>
+            <div className="divide-y divide-gray-100 rounded-2xl bg-white px-5 border border-gray-200">
+              {localProfiles.filter(p => p.role === "admin").map(p => (
+                <div key={p.id} className="flex items-center gap-3 py-4">
+                  <ShieldCheck size={20} className="text-brand-green-700 shrink-0" />
+                  <div className="min-w-0 break-words">
+                    <strong>{p.full_name}{p.id === profile.id && " (you)"}</strong>
+                    <p className="text-sm text-gray-600">{p.email}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
         {activeTab === "customers" && (
           <div className="space-y-6 text-left animate-fade-in">
             <div className="pb-4 border-b border-gray-100 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
               <div>
-                <h2 className="text-xl font-bold text-gray-900 font-display">Client Base Registry</h2>
-                <p className="text-xs text-gray-400 mt-1">Audit active citizens directory or manage user profiles safety.</p>
+                <h2 className="text-xl font-bold text-gray-900 font-display">Manage Customers</h2>
+                <p className="text-xs text-gray-400 mt-1">Search by name, email or phone to manage customer accounts.</p>
               </div>
 
               <div className="relative font-sans text-xs w-full sm:w-auto">
@@ -1201,7 +1271,7 @@ Please contact the collector for pickup coordination.`;
                   type="text" 
                   value={customerSearch}
                   onChange={(e) => setCustomerSearch(e.target.value)}
-                  placeholder="Search clean clients..."
+                  placeholder="Name, email or phone"
                   className="w-full sm:w-auto pl-9 pr-4 py-2 bg-white border border-gray-200 rounded-xl"
                 />
               </div>
@@ -1222,7 +1292,7 @@ Please contact the collector for pickup coordination.`;
                       <th className="p-4 font-display font-medium text-gray-600">Contact records</th>
                       <th className="p-4">Requests pile counts</th>
                       <th className="p-4">Registered Date</th>
-                      <th className="p-4 text-right">Row deletion Actions</th>
+                      <th className="p-4 text-right">Actions</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-100">
@@ -1259,6 +1329,13 @@ Please contact the collector for pickup coordination.`;
                             {new Date(customer.created_at).toLocaleDateString("en-IN")}
                           </td>
                           <td className="p-4 text-right">
+                            <button
+                              type="button"
+                              onClick={() => requestPromotion(customer)}
+                              className="mr-2 rounded-xl bg-brand-green-50 text-brand-green-800 px-3 py-2 text-xs font-bold whitespace-nowrap hover:bg-brand-green-100"
+                            >
+                              Make Admin
+                            </button>
                             <button
                               onClick={() => setDeleteTargetUser(customer.id)}
                               aria-label={`Remove ${customer.full_name}`}
@@ -1577,6 +1654,28 @@ Please contact the collector for pickup coordination.`;
             </form>
           </div>
         </div>
+      )}
+
+      {promotion && (
+        <dialog ref={node => { if (node && !node.open) node.showModal(); }}
+          aria-labelledby="promote-title" onCancel={event => { event.preventDefault(); if (!promoting) setPromotion(null); }}
+          className="m-auto w-[calc(100%-2rem)] max-w-md rounded-3xl bg-white text-left text-gray-900 p-6 shadow-xl backdrop:bg-black/50">
+          <h2 id="promote-title" className="text-xl font-bold">Grant full admin access?</h2>
+          <div className="my-4 p-4 rounded-xl bg-gray-50 break-words">
+            <strong>{promotion.full_name}</strong>
+            <p className="text-sm">{promotion.email}</p>
+            <p className="text-sm">{promotion.phone}</p>
+          </div>
+          <p className="text-sm text-gray-700">This person will be able to view customer details, manage pickups, change rates, delete records and give others admin access.</p>
+          {promotionError && <p role="alert" className="text-sm text-red-700 mt-3">{promotionError}</p>}
+          <div className="flex justify-end gap-3 mt-6">
+            <button type="button" disabled={promoting} onClick={() => setPromotion(null)} className="px-4 py-2 rounded-xl border border-gray-300">Cancel</button>
+            <button type="button" disabled={promoting} onClick={confirmPromotion}
+              className="rounded-xl px-4 py-2 bg-brand-green-700 text-white font-bold disabled:opacity-50">
+              {promoting ? "Saving..." : "Confirm admin access"}
+            </button>
+          </div>
+        </dialog>
       )}
 
       {/* CONFIRM DELETE REQUEST ROW MODAL */}

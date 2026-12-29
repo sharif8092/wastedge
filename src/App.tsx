@@ -519,6 +519,10 @@ export default function App() {
             console.error(`${name} refresh failed:`, error.message);
             return;
           }
+          if (name === "profiles" && data) {
+            const current = (data as Profile[]).find(p => p.id === activeUserId);
+            if (current) setActiveUser(prev => prev?.id === current.id && prev.role !== current.role ? current : prev);
+          }
           if (data) setter(data as never);
         });
       } catch (err) {
@@ -974,6 +978,27 @@ export default function App() {
     triggerToast(`${accountLabel} rejected.`, "info");
   };
 
+  const handlePromoteCustomer = async (customer: Profile) => {
+    if (activeUser?.role !== "admin" || customer.role !== "customer" || customer.id === activeUser.id) {
+      throw new Error("Only an admin can promote a customer.");
+    }
+    const { data, error } = await supabase.rpc("promote_customer_to_admin", {
+      target_id: customer.id,
+      expected_email: customer.email,
+    });
+    if (error?.code === "PGRST202") {
+      throw new Error("Run ADMIN_PROMOTION_SETUP.sql once in Supabase to enable this feature.");
+    }
+    if (error?.code === "P0001") {
+      throw new Error("Check that the customer has confirmed this email and is still eligible. Refresh the list before retrying.");
+    }
+    if (error || data !== customer.id) {
+      throw new Error("Could not confirm the role change. Refresh the list and check your admin access.");
+    }
+    setAllProfiles(prev => prev.map(p => p.id === customer.id ? { ...p, role: "admin" } : p));
+    triggerToast(customer.full_name + " is now an admin.");
+  };
+
   const handleDeleteUserByAdmin = async (userId: string) => {
     const { error } = await supabase.from("profiles").delete().eq("id", userId).select("id").single();
     if (error) {
@@ -1173,6 +1198,7 @@ export default function App() {
                     onDeleteRequest={handleDeleteRequestByAdmin}
                     onApproveVendor={handleApproveVendorByAdmin}
                     onRejectVendor={handleRejectVendorByAdmin}
+                    onPromoteCustomer={handlePromoteCustomer}
                     onDeleteUser={handleDeleteUserByAdmin}
                     onUpdateAvatar={handleUpdateAvatar}
                     onCreateCollector={handleCreateCollectorByAdmin}
